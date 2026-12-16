@@ -401,6 +401,7 @@ func _burst(pos: Vector3, team: int) -> void:
 func _game_over(result: int) -> void:
 	state = State.OVER
 	var gen := _generation
+	ui.set_banner("Checkmate" if result == ChessRules.CHECKMATE else "Draw")
 	if result == ChessRules.CHECKMATE:
 		var winner := rules.turn ^ 8
 		audio.play("checkmate")

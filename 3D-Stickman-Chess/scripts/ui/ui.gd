@@ -225,6 +225,8 @@ func _build_hud() -> void:
 	top.add_child(_turn_label)
 	_alert_label = _label("", 34, Color(1.0, 0.25, 0.2))
 	top.add_child(_alert_label)
+	_hover_label = _label("", 24, GOLD)
+	top.add_child(_hover_label)
 
 	for team in [ChessRules.BLACK, ChessRules.WHITE]:
 		var l := _label("", 19)
@@ -246,8 +248,6 @@ func _build_hud() -> void:
 	bottom.offset_bottom = -10
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(bottom)
-	_hover_label = _label("", 26, GOLD)
-	bottom.add_child(_hover_label)
 	bottom.add_child(_label("Right-drag: look around     Scroll: zoom     U: undo     C: reset camera     Esc: menu", 17, Color(0.7, 0.68, 0.64)))
 
 
@@ -255,6 +255,11 @@ func set_turn(team: int, alert: String) -> void:
 	_turn_label.text = team_name(team) + " to move"
 	_turn_label.add_theme_color_override("font_color", Color(0.75, 0.55, 1.0) if team == ChessRules.BLACK else GOLD)
 	_alert_label.text = alert
+
+
+func set_banner(text: String) -> void:
+	_turn_label.text = text
+	_alert_label.text = ""
 
 
 func set_fallen(team: int, types: Array) -> void:
