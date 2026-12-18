@@ -1,0 +1,18 @@
+{
+  "car": {"id":"final_boss","car":"The Pallbearer","driver":"Final Boss","body":"sedan","paint":"#0b0509","neon":"#ff1f3d","speed":10,"accel":9,"handling":9,"wing":false,"boss":true},
+  "voice": {
+    "line_1": "So. You are the little racer who has been making such a mess of my roads.",
+    "line_2": "You conquered the city. You conquered the swamp. You even conquered outer space. Which, frankly, is showing off.",
+    "line_3": "They gave you a trophy. How adorable. They did not tell you about me.",
+    "line_4": "I am the Final Boss. I have never lost a race. I have never touched the brakes. I have never once used a turn signal.",
+    "line_5": "I have eaten frogs faster than you. And they were delicious.",
+    "line_6": "Come then. One road. Two cars. The winner gets eternal glory. The loser gets sauteed.",
+    "lose": "Game over, tadpole.",
+    "defeat": "Impossible. Beaten, by an amphibian enthusiast. This is not over. It is a little bit over.",
+
+    "line_5_other": "I have seen parked cars with more ambition than you. Good cars. With families.",
+    "line_6_other": "Come then. One road. Two cars. The winner gets eternal glory. The loser takes the bus home.",
+    "lose_other": "Game over. I believe your bus is waiting.",
+    "defeat_other": "Impossible. Beaten, by someone with a learner's permit. This is not over. It is a little bit over."
+  }
+}

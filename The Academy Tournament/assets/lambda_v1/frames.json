@@ -1,0 +1,140 @@
+{
+  "_meta": {
+    "canvas": 448,
+    "baseline_y": 416,
+    "pivot_x": 224,
+    "faces": "right"
+  },
+  "idle": {
+    "frames": 6,
+    "fps": 8,
+    "loop": true,
+    "kind": "char",
+    "notes": []
+  },
+  "walk_forward": {
+    "frames": 6,
+    "fps": 10,
+    "loop": true,
+    "kind": "char",
+    "notes": []
+  },
+  "crouch": {
+    "frames": 2,
+    "fps": 10,
+    "loop": false,
+    "kind": "char",
+    "notes": []
+  },
+  "jump": {
+    "frames": 4,
+    "fps": 10,
+    "loop": false,
+    "kind": "char",
+    "notes": [
+      "cell 2: touches the cell edge (may be clipped)",
+      "cell 3: touches the cell edge (may be clipped)"
+    ]
+  },
+  "block": {
+    "frames": 2,
+    "fps": 10,
+    "loop": false,
+    "kind": "char",
+    "notes": []
+  },
+  "jab": {
+    "frames": 4,
+    "fps": 12,
+    "loop": false,
+    "kind": "char",
+    "notes": []
+  },
+  "uppercut": {
+    "frames": 5,
+    "fps": 12,
+    "loop": false,
+    "kind": "char",
+    "notes": [
+      "cell 3: touches the cell edge (may be clipped)"
+    ]
+  },
+  "kick": {
+    "frames": 5,
+    "fps": 12,
+    "loop": false,
+    "kind": "char",
+    "notes": []
+  },
+  "sweep": {
+    "frames": 5,
+    "fps": 12,
+    "loop": false,
+    "kind": "char",
+    "notes": []
+  },
+  "psi_bolt": {
+    "frames": 7,
+    "fps": 10,
+    "loop": false,
+    "kind": "char",
+    "notes": [
+      "cell 4: touches the cell edge (may be clipped)",
+      "cell 5: touches the cell edge (may be clipped)"
+    ]
+  },
+  "tech_drone": {
+    "frames": 6,
+    "fps": 10,
+    "loop": false,
+    "kind": "char",
+    "notes": [
+      "frame 5 clipped by the canvas"
+    ]
+  },
+  "hit": {
+    "frames": 2,
+    "fps": 10,
+    "loop": false,
+    "kind": "char",
+    "notes": []
+  },
+  "ko": {
+    "frames": 5,
+    "fps": 10,
+    "loop": false,
+    "kind": "char",
+    "notes": [
+      "cell 2: touches the cell edge (may be clipped)"
+    ]
+  },
+  "victory": {
+    "frames": 4,
+    "fps": 8,
+    "loop": false,
+    "kind": "char",
+    "notes": []
+  },
+  "fx_psi_projectile": {
+    "frames": 4,
+    "fps": 12,
+    "loop": true,
+    "kind": "fx",
+    "notes": []
+  },
+  "fx_psi_impact": {
+    "frames": 3,
+    "fps": 12,
+    "loop": false,
+    "kind": "fx",
+    "notes": []
+  },
+  "walk_back": {
+    "derived_from": "walk_forward",
+    "reverse": true,
+    "fps": 10,
+    "loop": true,
+    "kind": "char",
+    "frames": 6
+  }
+}

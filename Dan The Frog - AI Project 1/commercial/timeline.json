@@ -1,0 +1,1976 @@
+{
+ "fps": 30,
+ "total": 61.56,
+ "end_card": 55.56,
+ "logo_end": 5.06,
+ "lines": [
+  {
+   "id": "b1",
+   "who": "boss",
+   "name": "FINAL BOSS",
+   "color": "ff1f3d",
+   "portrait": "final_boss",
+   "start": 4.6,
+   "tempo": 1.0,
+   "dur": 4.213,
+   "text": "Three worlds. Twenty-four drivers. Nobody has ever beaten me.",
+   "file": "b1_boss.wav",
+   "words": [
+    [
+     "Three",
+     4.66
+    ],
+    [
+     "worlds,",
+     5.0
+    ],
+    [
+     "24",
+     5.66
+    ],
+    [
+     "drivers.",
+     6.28
+    ],
+    [
+     "Nobody",
+     7.36
+    ],
+    [
+     "has",
+     7.76
+    ],
+    [
+     "ever",
+     7.94
+    ],
+    [
+     "beaten",
+     8.16
+    ],
+    [
+     "me.",
+     8.48
+    ]
+   ]
+  },
+  {
+   "id": "d1",
+   "who": "dan",
+   "name": "DAN THE FROG",
+   "color": "39ff14",
+   "portrait": "kaeru",
+   "start": 8.95,
+   "tempo": 1.1,
+   "dur": 7.626,
+   "text": "Dude! Twenty-four boxy little cars, and every single one has a name plate! Mine says DAN THE FROG! I made them do that.",
+   "file": "d1_dan.wav",
+   "words": [
+    [
+     "Dude,",
+     9.04
+    ],
+    [
+     "24",
+     9.86
+    ],
+    [
+     "boxy",
+     10.6
+    ],
+    [
+     "little",
+     10.95
+    ],
+    [
+     "cars,",
+     11.15
+    ],
+    [
+     "and",
+     11.57
+    ],
+    [
+     "every",
+     11.75
+    ],
+    [
+     "single",
+     11.97
+    ],
+    [
+     "one",
+     12.26
+    ],
+    [
+     "has",
+     12.42
+    ],
+    [
+     "a",
+     12.57
+    ],
+    [
+     "nameplate.",
+     12.68
+    ],
+    [
+     "Mine",
+     13.71
+    ],
+    [
+     "says",
+     13.99
+    ],
+    [
+     "Dan",
+     14.53
+    ],
+    [
+     "the",
+     14.77
+    ],
+    [
+     "Frog.",
+     14.9
+    ],
+    [
+     "I",
+     15.84
+    ],
+    [
+     "made",
+     15.93
+    ],
+    [
+     "them",
+     16.08
+    ],
+    [
+     "do",
+     16.2
+    ],
+    [
+     "that.",
+     16.37
+    ]
+   ]
+  },
+  {
+   "id": "v1",
+   "who": "vera",
+   "name": "VERA NIGHT",
+   "color": "c77dff",
+   "portrait": "yurei",
+   "start": 16.55,
+   "tempo": 1.1,
+   "dur": 5.497,
+   "text": "Hit the boost. Light the night. The trail follows you everywhere.",
+   "file": "v1_vera.wav",
+   "words": [
+    [
+     "Hit",
+     16.6
+    ],
+    [
+     "the",
+     16.79
+    ],
+    [
+     "boost,",
+     16.9
+    ],
+    [
+     "light",
+     17.84
+    ],
+    [
+     "the",
+     18.1
+    ],
+    [
+     "night.",
+     18.22
+    ],
+    [
+     "The",
+     19.79
+    ],
+    [
+     "trail",
+     20.0
+    ],
+    [
+     "follows",
+     20.62
+    ],
+    [
+     "you",
+     21.08
+    ],
+    [
+     "everywhere.",
+     21.42
+    ]
+   ]
+  },
+  {
+   "id": "r1",
+   "who": "rocco",
+   "name": "ROCCO BLAZE",
+   "color": "ff8a1f",
+   "portrait": "tora",
+   "start": 21.95,
+   "tempo": 1.1,
+   "dur": 5.797,
+   "text": "Four cars! One road! ZERO MERCY! Hey Dan, eat my exhaust, buddy!",
+   "file": "r1_rocco.wav",
+   "words": [
+    [
+     "Four",
+     22.08
+    ],
+    [
+     "cars,",
+     22.31
+    ],
+    [
+     "one",
+     22.95
+    ],
+    [
+     "road,",
+     23.19
+    ],
+    [
+     "zero",
+     23.8
+    ],
+    [
+     "mercy.",
+     24.24
+    ],
+    [
+     "Hey,",
+     25.39
+    ],
+    [
+     "Dan,",
+     25.59
+    ],
+    [
+     "eat",
+     26.2
+    ],
+    [
+     "my",
+     26.39
+    ],
+    [
+     "exhaust,",
+     26.55
+    ],
+    [
+     "buddy.",
+     27.3
+    ]
+   ]
+  },
+  {
+   "id": "d2",
+   "who": "dan",
+   "name": "DAN THE FROG",
+   "color": "39ff14",
+   "portrait": "kaeru",
+   "start": 27.75,
+   "tempo": 1.1,
+   "dur": 8.851,
+   "text": "Hey! Ribbit Bayou is MY swamp! Giant mushrooms! Fireflies! And Free Drive has a whole village. I live there now.",
+   "file": "d2_dan.wav",
+   "words": [
+    [
+     "Hey,",
+     28.33
+    ],
+    [
+     "Ribbit",
+     29.1
+    ],
+    [
+     "Bayou",
+     29.33
+    ],
+    [
+     "is",
+     29.73
+    ],
+    [
+     "my",
+     30.06
+    ],
+    [
+     "swamp.",
+     30.46
+    ],
+    [
+     "Giant",
+     31.4
+    ],
+    [
+     "mushrooms,",
+     31.73
+    ],
+    [
+     "fireflies,",
+     32.51
+    ],
+    [
+     "and",
+     33.68
+    ],
+    [
+     "Free",
+     33.91
+    ],
+    [
+     "Drive",
+     34.13
+    ],
+    [
+     "has",
+     34.44
+    ],
+    [
+     "a",
+     34.59
+    ],
+    [
+     "whole",
+     34.64
+    ],
+    [
+     "village.",
+     34.88
+    ],
+    [
+     "I",
+     35.86
+    ],
+    [
+     "live",
+     35.95
+    ],
+    [
+     "there",
+     36.11
+    ],
+    [
+     "now.",
+     36.28
+    ]
+   ]
+  },
+  {
+   "id": "v2",
+   "who": "vera",
+   "name": "VERA NIGHT",
+   "color": "c77dff",
+   "portrait": "yurei",
+   "start": 36.7,
+   "tempo": 1.1,
+   "dur": 4.831,
+   "text": "A rainbow highway. In outer space. Naturally.",
+   "file": "v2_vera.wav",
+   "words": [
+    [
+     "A",
+     36.79
+    ],
+    [
+     "rainbow",
+     36.94
+    ],
+    [
+     "highway",
+     37.46
+    ],
+    [
+     "in",
+     38.72
+    ],
+    [
+     "outer",
+     38.94
+    ],
+    [
+     "space.",
+     39.41
+    ],
+    [
+     "Naturally.",
+     41.03
+    ]
+   ]
+  },
+  {
+   "id": "r2",
+   "who": "rocco",
+   "name": "ROCCO BLAZE",
+   "color": "ff8a1f",
+   "portrait": "tora",
+   "start": 41.4,
+   "tempo": 1.1,
+   "dur": 4.11,
+   "text": "Win all three races, and you get a shot at the champ! If you've got the guts!",
+   "file": "r2_rocco.wav",
+   "words": [
+    [
+     "Win",
+     41.56
+    ],
+    [
+     "all",
+     41.84
+    ],
+    [
+     "three",
+     42.04
+    ],
+    [
+     "races",
+     42.33
+    ],
+    [
+     "and",
+     42.82
+    ],
+    [
+     "you",
+     42.98
+    ],
+    [
+     "get",
+     43.11
+    ],
+    [
+     "a",
+     43.24
+    ],
+    [
+     "shot",
+     43.33
+    ],
+    [
+     "at",
+     43.51
+    ],
+    [
+     "the",
+     43.62
+    ],
+    [
+     "champ,",
+     43.76
+    ],
+    [
+     "if",
+     44.45
+    ],
+    [
+     "you've",
+     44.56
+    ],
+    [
+     "got",
+     44.75
+    ],
+    [
+     "the",
+     44.93
+    ],
+    [
+     "guts.",
+     45.11
+    ]
+   ]
+  },
+  {
+   "id": "b2",
+   "who": "boss",
+   "name": "FINAL BOSS",
+   "color": "ff1f3d",
+   "portrait": "final_boss",
+   "start": 45.7,
+   "tempo": 1.0,
+   "dur": 4.321,
+   "text": "Come then. One road. Two cars. The loser gets sauteed.",
+   "file": "b2_boss.wav",
+   "words": [
+    [
+     "Come",
+     45.78
+    ],
+    [
+     "then.",
+     46.04
+    ],
+    [
+     "One",
+     46.58
+    ],
+    [
+     "road,",
+     46.78
+    ],
+    [
+     "two",
+     47.4
+    ],
+    [
+     "cars.",
+     47.64
+    ],
+    [
+     "The",
+     48.5
+    ],
+    [
+     "loser",
+     48.62
+    ],
+    [
+     "gets",
+     48.96
+    ],
+    [
+     "sauteed.",
+     49.24
+    ]
+   ]
+  },
+  {
+   "id": "d3",
+   "who": "dan",
+   "name": "DAN THE FROG",
+   "color": "39ff14",
+   "portrait": "kaeru",
+   "start": 50.0,
+   "tempo": 1.1,
+   "dur": 3.248,
+   "text": "Oh no. Oh no no no. BOOOOST!",
+   "file": "d3_dan.wav",
+   "words": [
+    [
+     "Oh,",
+     50.07
+    ],
+    [
+     "no.",
+     50.22
+    ],
+    [
+     "Oh,",
+     51.04
+    ],
+    [
+     "no,",
+     51.24
+    ],
+    [
+     "no,",
+     51.44
+    ],
+    [
+     "no.",
+     51.62
+    ],
+    [
+     "Boost!",
+     52.15
+    ]
+   ]
+  },
+  {
+   "id": "b3",
+   "who": "boss",
+   "name": "FINAL BOSS",
+   "color": "ff1f3d",
+   "portrait": "final_boss",
+   "start": 53.3,
+   "tempo": 1.0,
+   "dur": 1.684,
+   "text": "Game over, tadpole.",
+   "file": "b3_boss.wav",
+   "words": [
+    [
+     "Game",
+     53.36
+    ],
+    [
+     "over,",
+     53.68
+    ],
+    [
+     "tadpole.",
+     54.14
+    ]
+   ]
+  },
+  {
+   "id": "d4",
+   "who": "dan",
+   "name": "DAN THE FROG",
+   "color": "39ff14",
+   "portrait": "kaeru",
+   "start": 55.8,
+   "tempo": 1.1,
+   "dur": 3.014,
+   "text": "The Neon Frog Racer! Hop in! Ribbit!",
+   "file": "d4_dan.wav",
+   "words": [
+    [
+     "The",
+     55.91
+    ],
+    [
+     "Neon",
+     56.04
+    ],
+    [
+     "Frog",
+     56.45
+    ],
+    [
+     "Racer.",
+     56.82
+    ],
+    [
+     "Hop",
+     57.51
+    ],
+    [
+     "in.",
+     57.78
+    ],
+    [
+     "Ribbit.",
+     58.53
+    ]
+   ]
+  },
+  {
+   "id": "b4",
+   "who": "boss",
+   "name": "FINAL BOSS",
+   "color": "ff1f3d",
+   "portrait": "final_boss",
+   "start": 59.0,
+   "tempo": 1.0,
+   "dur": 0.969,
+   "text": "If you dare.",
+   "file": "b4_boss.wav",
+   "words": [
+    [
+     "If",
+     59.1
+    ],
+    [
+     "you",
+     59.24
+    ],
+    [
+     "dare.",
+     59.42
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "t": 5.06,
+   "dur": 1.0,
+   "kind": "race",
+   "level": 0,
+   "player": "kaeru",
+   "at": 0.22,
+   "speed": 52,
+   "skill": 0.95,
+   "trail": 2,
+   "tag": "NEON HARBOR",
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      2.5,
+      1.7,
+      -5.5
+     ],
+     [
+      -2.5,
+      2.2,
+      -8.0
+     ]
+    ],
+    "look": [
+     0,
+     1.0,
+     3.0
+    ],
+    "fov": [
+     70,
+     76
+    ],
+    "lag": 0.05
+   }
+  },
+  {
+   "t": 6.06,
+   "dur": 1.0,
+   "kind": "race",
+   "level": 1,
+   "player": "kaeru",
+   "at": 0.28,
+   "speed": 48,
+   "skill": 0.95,
+   "trail": 2,
+   "tag": "RIBBIT BAYOU",
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      1.4,
+      0.9,
+      7.5
+     ],
+     [
+      -1.4,
+      1.1,
+      6.0
+     ]
+    ],
+    "look": [
+     0,
+     0.7,
+     0
+    ],
+    "fov": 70,
+    "lag": 0.04
+   }
+  },
+  {
+   "t": 7.06,
+   "dur": 1.0,
+   "kind": "race",
+   "level": 2,
+   "player": "kaeru",
+   "at": 0.33,
+   "speed": 50,
+   "skill": 0.95,
+   "trail": 2,
+   "tag": "FROGSTAR HIGHWAY",
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      8.5,
+      2.2,
+      -2.5
+     ],
+     [
+      7.5,
+      2.6,
+      2.0
+     ]
+    ],
+    "look": [
+     0,
+     0.8,
+     2.0
+    ],
+    "fov": 66,
+    "lag": 0.04
+   }
+  },
+  {
+   "t": 8.06,
+   "dur": 1.0,
+   "kind": "citadel",
+   "clock": [
+    0.2,
+    0.42
+   ],
+   "tag": ""
+  },
+  {
+   "t": 9.06,
+   "dur": 1.5,
+   "kind": "ui",
+   "scene": "car_select",
+   "cars": [
+    "kaeru",
+    "yurei",
+    "tora",
+    "hikari",
+    "samurai",
+    "oni",
+    "akuma",
+    "koi"
+   ],
+   "tag": "24 DRIVERS",
+   "flash": true
+  },
+  {
+   "t": 10.56,
+   "dur": 1.0,
+   "kind": "studio",
+   "car": "samurai",
+   "spin": 0,
+   "cam": {
+    "off": [
+     [
+      6.5,
+      1.5,
+      6.0
+     ],
+     [
+      -4.0,
+      1.2,
+      7.5
+     ]
+    ],
+    "look": [
+     0,
+     0.7,
+     0
+    ],
+    "fov": 40,
+    "orbit": [
+     0,
+     55
+    ]
+   }
+  },
+  {
+   "t": 11.56,
+   "dur": 1.0,
+   "kind": "studio",
+   "car": "oni",
+   "cam": {
+    "off": [
+     [
+      -3.5,
+      0.7,
+      7.0
+     ],
+     [
+      3.5,
+      0.9,
+      6.0
+     ]
+    ],
+    "look": [
+     0,
+     0.8,
+     0
+    ],
+    "fov": 42
+   }
+  },
+  {
+   "t": 12.56,
+   "dur": 1.0,
+   "kind": "studio",
+   "car": "tora",
+   "plate": true,
+   "tag": "NAME PLATES",
+   "cam": {
+    "off": [
+     [
+      0.0,
+      0.85,
+      -6.4
+     ],
+     [
+      0.0,
+      0.78,
+      -5.6
+     ]
+    ],
+    "look": [
+     0,
+     0.62,
+     -2.4
+    ],
+    "fov": 32
+   }
+  },
+  {
+   "t": 13.56,
+   "dur": 1.0,
+   "kind": "studio",
+   "car": "hikari",
+   "plate": true,
+   "cam": {
+    "off": [
+     [
+      1.2,
+      0.85,
+      -6.4
+     ],
+     [
+      -0.6,
+      0.78,
+      -5.6
+     ]
+    ],
+    "look": [
+     0,
+     0.62,
+     -2.4
+    ],
+    "fov": 32
+   }
+  },
+  {
+   "t": 14.56,
+   "dur": 1.0,
+   "kind": "studio",
+   "car": "kaeru",
+   "plate": true,
+   "cam": {
+    "off": [
+     [
+      0.0,
+      0.9,
+      -6.6
+     ],
+     [
+      0.0,
+      0.74,
+      -5.4
+     ]
+    ],
+    "look": [
+     0,
+     0.62,
+     -2.4
+    ],
+    "fov": 32
+   }
+  },
+  {
+   "t": 15.56,
+   "dur": 1.0,
+   "kind": "studio",
+   "car": "kaeru",
+   "cam": {
+    "off": [
+     [
+      5.5,
+      1.3,
+      6.5
+     ],
+     [
+      -5.5,
+      1.5,
+      6.0
+     ]
+    ],
+    "look": [
+     0,
+     0.7,
+     0
+    ],
+    "fov": 40,
+    "orbit": [
+     0,
+     60
+    ]
+   },
+   "flash": true
+  },
+  {
+   "t": 16.56,
+   "dur": 1.5,
+   "kind": "race",
+   "level": 0,
+   "player": "yurei",
+   "neon": "a020ff",
+   "at": 0.01,
+   "speed": 40,
+   "skill": 0.96,
+   "trail": 2,
+   "tag": "WARP BOOST",
+   "boost": [
+    [
+     0,
+     0.3,
+     2.9
+    ]
+   ],
+   "lineup": [
+    [
+     0,
+     0.0,
+     40
+    ],
+    [
+     30,
+     -3.0,
+     40
+    ],
+    [
+     44,
+     3.0,
+     40
+    ],
+    [
+     56,
+     -2.0,
+     40
+    ]
+   ],
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      0,
+      1.8,
+      -4.8
+     ],
+     [
+      0,
+      1.6,
+      -4.0
+     ]
+    ],
+    "look": [
+     0,
+     0.9,
+     4.0
+    ],
+    "fov": [
+     66,
+     86
+    ],
+    "lag": 0.05
+   }
+  },
+  {
+   "t": 18.06,
+   "dur": 1.5,
+   "kind": "race",
+   "level": 0,
+   "player": "yurei",
+   "neon": "a020ff",
+   "at": 0.04,
+   "speed": 58,
+   "skill": 0.96,
+   "trail": 2,
+   "tag": "TRAIL LIGHTS",
+   "boost": [
+    [
+     0,
+     0.0,
+     3.0
+    ]
+   ],
+   "lineup": [
+    [
+     0,
+     0.0,
+     58
+    ],
+    [
+     34,
+     -3.0,
+     58
+    ],
+    [
+     48,
+     3.0,
+     58
+    ],
+    [
+     60,
+     0.0,
+     58
+    ]
+   ],
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      2.2,
+      0.45,
+      -4.4
+     ],
+     [
+      -2.2,
+      0.5,
+      -4.4
+     ]
+    ],
+    "look": [
+     0,
+     0.5,
+     -1.0
+    ],
+    "fov": 62,
+    "lag": 0.02
+   }
+  },
+  {
+   "t": 19.56,
+   "dur": 1.5,
+   "kind": "ui",
+   "scene": "settings",
+   "trail": 0,
+   "trail_cycle": [
+    0.25,
+    0.95,
+    1.65
+   ],
+   "tag": "LIVE PREVIEW"
+  },
+  {
+   "t": 21.06,
+   "dur": 1.0,
+   "kind": "race",
+   "level": 0,
+   "player": "yurei",
+   "neon": "a020ff",
+   "at": 0.07,
+   "speed": 56,
+   "skill": 0.96,
+   "trail": 2,
+   "boost": [
+    [
+     0,
+     0.0,
+     1.0
+    ]
+   ],
+   "lineup": [
+    [
+     0,
+     0.0,
+     56
+    ],
+    [
+     34,
+     -3.0,
+     56
+    ],
+    [
+     48,
+     3.0,
+     56
+    ],
+    [
+     60,
+     0.0,
+     56
+    ]
+   ],
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      1.6,
+      0.9,
+      8.0
+     ],
+     [
+      -1.2,
+      1.1,
+      6.8
+     ]
+    ],
+    "look": [
+     0,
+     0.7,
+     0.0
+    ],
+    "fov": 62,
+    "lag": 0.03
+   }
+  },
+  {
+   "t": 22.06,
+   "dur": 1.5,
+   "kind": "race",
+   "level": 0,
+   "player": "tora",
+   "rivals": [
+    "kaeru",
+    "oni",
+    "samurai"
+   ],
+   "at": 0.4,
+   "speed": 52,
+   "skill": 0.97,
+   "trail": 2,
+   "tag": "4-CAR RACES",
+   "lineup": [
+    [
+     0,
+     -2.8,
+     52
+    ],
+    [
+     -3,
+     2.8,
+     52
+    ],
+    [
+     -9,
+     -2.8,
+     51
+    ],
+    [
+     -13,
+     2.8,
+     51
+    ]
+   ],
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      7.5,
+      1.1,
+      0.5
+     ],
+     [
+      6.5,
+      1.3,
+      -2.5
+     ]
+    ],
+    "look": [
+     -1.5,
+     0.8,
+     0.5
+    ],
+    "fov": 58,
+    "lag": 0.03
+   }
+  },
+  {
+   "t": 23.56,
+   "dur": 1.5,
+   "kind": "race",
+   "level": 0,
+   "player": "tora",
+   "rivals": [
+    "kaeru",
+    "oni",
+    "samurai"
+   ],
+   "at": 0.47,
+   "speed": 50,
+   "skill": 0.97,
+   "trail": 2,
+   "slow": 0.45,
+   "lineup": [
+    [
+     0,
+     -2.4,
+     50
+    ],
+    [
+     1,
+     2.6,
+     48
+    ],
+    [
+     -7,
+     -2.4,
+     50
+    ],
+    [
+     -12,
+     2.6,
+     49
+    ]
+   ],
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      2.5,
+      2.6,
+      -6.8
+     ],
+     [
+      -2.0,
+      2.4,
+      -6.0
+     ]
+    ],
+    "look": [
+     0,
+     0.9,
+     2.5
+    ],
+    "fov": 58,
+    "lag": 0.03,
+    "shake": 0.03
+   }
+  },
+  {
+   "t": 25.06,
+   "dur": 1.5,
+   "kind": "race",
+   "level": 0,
+   "player": "kaeru",
+   "rivals": [
+    "tora",
+    "oni",
+    "samurai"
+   ],
+   "at": 0.12,
+   "speed": 50,
+   "skill": 0.97,
+   "trail": 2,
+   "boost": [
+    [
+     "tora",
+     0.0,
+     3.0
+    ]
+   ],
+   "tag": "NITRO FLAMES",
+   "lineup": [
+    [
+     -22,
+     0.0,
+     50
+    ],
+    [
+     0,
+     0.0,
+     50
+    ],
+    [
+     -10,
+     -3.0,
+     50
+    ],
+    [
+     -16,
+     3.0,
+     50
+    ]
+   ],
+   "cam": {
+    "follow": "tora",
+    "off": [
+     [
+      1.6,
+      0.55,
+      -3.5
+     ],
+     [
+      -1.2,
+      0.7,
+      -4.4
+     ]
+    ],
+    "look": [
+     0,
+     0.55,
+     -0.5
+    ],
+    "fov": 60,
+    "lag": 0.02
+   }
+  },
+  {
+   "t": 26.56,
+   "dur": 1.0,
+   "kind": "race",
+   "level": 0,
+   "player": "kaeru",
+   "at": 0.0,
+   "speed": 0,
+   "skill": 0.95,
+   "results": true,
+   "tag": "LIVE RESULTS",
+   "cam": {
+    "follow": 0,
+    "off": [
+     0,
+     2.3,
+     -7.0
+    ],
+    "look": [
+     0,
+     1.0,
+     4.0
+    ],
+    "fov": 70
+   }
+  },
+  {
+   "t": 27.56,
+   "dur": 2.0,
+   "kind": "race",
+   "level": 1,
+   "player": "kaeru",
+   "at": 0.1,
+   "speed": 46,
+   "skill": 0.95,
+   "trail": 2,
+   "tag": "RIBBIT BAYOU",
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      0,
+      2.4,
+      -7.5
+     ],
+     [
+      3.0,
+      3.8,
+      -9.5
+     ]
+    ],
+    "look": [
+     0,
+     1.0,
+     4.0
+    ],
+    "fov": 72,
+    "lag": 0.06
+   }
+  },
+  {
+   "t": 29.56,
+   "dur": 1.5,
+   "kind": "race",
+   "level": 1,
+   "player": "kaeru",
+   "at": 0.19,
+   "speed": 46,
+   "skill": 0.95,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      3.2,
+      0.8,
+      4.5
+     ],
+     [
+      3.0,
+      1.0,
+      1.0
+     ]
+    ],
+    "look": [
+     0,
+     0.8,
+     1.0
+    ],
+    "fov": 64,
+    "lag": 0.04
+   }
+  },
+  {
+   "t": 31.06,
+   "dur": 1.5,
+   "kind": "race",
+   "level": 1,
+   "player": "kaeru",
+   "at": 0.43,
+   "speed": 46,
+   "skill": 0.95,
+   "trail": 2,
+   "tag": "GIANT MUSHROOMS",
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      0.0,
+      0.9,
+      6.5
+     ],
+     [
+      0.0,
+      1.4,
+      4.0
+     ]
+    ],
+    "look": [
+     0,
+     5.0,
+     -3.0
+    ],
+    "fov": 76,
+    "lag": 0.04
+   }
+  },
+  {
+   "t": 32.56,
+   "dur": 1.5,
+   "kind": "free",
+   "player": "kaeru",
+   "npcs": 16,
+   "at": "village",
+   "tag": "FREE DRIVE",
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      2.0,
+      1.4,
+      -6.0
+     ],
+     [
+      -2.0,
+      1.8,
+      -7.5
+     ]
+    ],
+    "look": [
+     0,
+     1.0,
+     4.0
+    ],
+    "fov": 72,
+    "lag": 0.05
+   }
+  },
+  {
+   "t": 34.06,
+   "dur": 1.5,
+   "kind": "free",
+   "player": "kaeru",
+   "npcs": 16,
+   "at": "plaza",
+   "cam": {
+    "orbit_center": [
+     0,
+     6,
+     0
+    ],
+    "radius": 30,
+    "height": 7,
+    "deg": [
+     190,
+     280
+    ],
+    "fov": 62
+   }
+  },
+  {
+   "t": 35.56,
+   "dur": 1.0,
+   "kind": "free",
+   "player": "kaeru",
+   "npcs": 23,
+   "at": "oval",
+   "tag": "THE FROG 500",
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      0,
+      70,
+      -90
+     ],
+     [
+      30,
+      55,
+      -60
+     ]
+    ],
+    "look": [
+     0,
+     0,
+     20
+    ],
+    "fov": 60,
+    "lag": 0.08
+   },
+   "flash": true
+  },
+  {
+   "t": 36.56,
+   "dur": 2.0,
+   "kind": "race",
+   "level": 2,
+   "player": "yurei",
+   "at": 0.08,
+   "speed": 52,
+   "skill": 0.95,
+   "trail": 2,
+   "tag": "FROGSTAR HIGHWAY",
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      0,
+      2.3,
+      -7.5
+     ],
+     [
+      0,
+      3.0,
+      -9.5
+     ]
+    ],
+    "look": [
+     0,
+     1.0,
+     4.0
+    ],
+    "fov": 74,
+    "lag": 0.06
+   }
+  },
+  {
+   "t": 38.56,
+   "dur": 1.5,
+   "kind": "race",
+   "level": 2,
+   "player": "yurei",
+   "at": 0.4,
+   "speed": 52,
+   "skill": 0.95,
+   "trail": 2,
+   "boost": [
+    [
+     0,
+     0.3,
+     3.0
+    ]
+   ],
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      1.6,
+      0.8,
+      6.5
+     ],
+     [
+      -1.6,
+      1.0,
+      5.2
+     ]
+    ],
+    "look": [
+     0,
+     0.7,
+     0
+    ],
+    "fov": [
+     68,
+     80
+    ],
+    "lag": 0.03
+   }
+  },
+  {
+   "t": 40.06,
+   "dur": 1.5,
+   "kind": "race",
+   "level": 2,
+   "player": "yurei",
+   "at": 0.62,
+   "speed": 52,
+   "skill": 0.95,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      -7.0,
+      6.0,
+      -10.0
+     ],
+     [
+      -9.0,
+      9.0,
+      -4.0
+     ]
+    ],
+    "look": [
+     0,
+     1.0,
+     5.0
+    ],
+    "fov": 62,
+    "lag": 0.05
+   }
+  },
+  {
+   "t": 41.56,
+   "dur": 2.5,
+   "kind": "ui",
+   "scene": "challenger",
+   "appear": 1.15,
+   "tag": ""
+  },
+  {
+   "t": 44.06,
+   "dur": 1.0,
+   "kind": "citadel",
+   "clock": [
+    0.62,
+    0.66
+   ],
+   "tag": ""
+  },
+  {
+   "t": 45.06,
+   "dur": 1.5,
+   "kind": "citadel",
+   "clock": [
+    0.5,
+    0.64
+   ],
+   "tag": "THE FINAL BOSS",
+   "flash": true
+  },
+  {
+   "t": 46.56,
+   "dur": 1.5,
+   "kind": "race",
+   "boss": true,
+   "level": 0,
+   "player": "kaeru",
+   "at": 0.03,
+   "speed": 0,
+   "skill": 0.95,
+   "trail": 2,
+   "fire_boss": true,
+   "lineup": [
+    [
+     10,
+     -3.6,
+     0
+    ],
+    [
+     10,
+     3.6,
+     0
+    ]
+   ],
+   "cam": {
+    "follow": 1,
+    "off": [
+     [
+      4.2,
+      1.0,
+      5.2
+     ],
+     [
+      -4.4,
+      1.6,
+      6.6
+     ]
+    ],
+    "look": [
+     0,
+     0.9,
+     0
+    ],
+    "fov": 52,
+    "lag": 0.03
+   }
+  },
+  {
+   "t": 48.06,
+   "dur": 2.0,
+   "kind": "race",
+   "boss": true,
+   "level": 0,
+   "player": "kaeru",
+   "at": 0.15,
+   "speed": 44,
+   "skill": 0.95,
+   "trail": 2,
+   "cam": {
+    "static": [
+     30,
+     14,
+     560
+    ],
+    "target": 1,
+    "fov": 60
+   },
+   "tag": "",
+   "throne": true
+  },
+  {
+   "t": 50.06,
+   "dur": 1.5,
+   "kind": "race",
+   "boss": true,
+   "level": 0,
+   "player": "kaeru",
+   "at": 0.02,
+   "speed": 48,
+   "skill": 0.95,
+   "trail": 2,
+   "boss_burn": true,
+   "lineup": [
+    [
+     26,
+     0.0,
+     48
+    ],
+    [
+     14,
+     0.0,
+     48
+    ]
+   ],
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      1.2,
+      1.9,
+      -5.8
+     ],
+     [
+      0.2,
+      1.6,
+      -6.4
+     ]
+    ],
+    "look": [
+     0,
+     1.0,
+     5.0
+    ],
+    "fov": 70,
+    "lag": 0.04
+   }
+  },
+  {
+   "t": 51.56,
+   "dur": 1.5,
+   "kind": "race",
+   "boss": true,
+   "level": 0,
+   "player": "kaeru",
+   "at": 0.03,
+   "speed": 48,
+   "skill": 0.95,
+   "trail": 2,
+   "boss_burn": true,
+   "boost": [
+    [
+     0,
+     1.1,
+     3.0
+    ]
+   ],
+   "lineup": [
+    [
+     40,
+     0.0,
+     48
+    ],
+    [
+     26,
+     0.0,
+     48
+    ]
+   ],
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      0,
+      2.3,
+      -6.5
+     ],
+     [
+      0,
+      2.1,
+      -5.8
+     ]
+    ],
+    "look": [
+     0,
+     1.0,
+     4.0
+    ],
+    "fov": [
+     70,
+     84
+    ],
+    "lag": 0.05
+   }
+  },
+  {
+   "t": 53.06,
+   "dur": 2.5,
+   "kind": "race",
+   "boss": true,
+   "level": 0,
+   "player": "kaeru",
+   "at": 0.04,
+   "speed": 50,
+   "skill": 0.95,
+   "trail": 2,
+   "boss_burn": true,
+   "slow": 0.4,
+   "lineup": [
+    [
+     30,
+     0.0,
+     48
+    ],
+    [
+     4,
+     0.0,
+     53
+    ]
+   ],
+   "cam": {
+    "follow": 1,
+    "off": [
+     [
+      2.4,
+      0.7,
+      7.0
+     ],
+     [
+      -1.0,
+      0.8,
+      4.6
+     ]
+    ],
+    "look": [
+     0,
+     1.0,
+     0
+    ],
+    "fov": [
+     56,
+     62
+    ],
+    "lag": 0.02
+   }
+  }
+ ],
+ "sounds": {
+  "logo_sting": 0.35,
+  "hit": [
+   4.06,
+   55.56,
+   53.25
+  ],
+  "challenger": 42.76
+ }
+}

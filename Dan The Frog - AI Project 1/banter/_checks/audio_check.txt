@@ -1,0 +1,179 @@
+boss_grid_greet_kaminari_1          3.68s peak   -1.5 lufs  -19.5 recall 1.0    | welcome kaz mori i have been expecting you
+boss_grid_greet_raijin_1            3.95s peak   -2.9 lufs  -19.4 recall 1.0    | mika sato your turbo will not save you
+boss_grid_greet_tsubame_1           4.93s peak   -2.0 lufs  -19.6 recall 1.0    | rei tanaka turn up your music i prefer silence
+boss_grid_greet_shogun_1            3.07s peak   -3.9 lufs  -19.4 recall 1.0    | big lou smile while you can
+boss_grid_greet_hotaru_1            4.45s peak   -1.4 lufs  -19.4 recall 1.0    | pip okada small car smaller chance
+boss_grid_greet_oni_1               5.18s peak   -1.3 lufs  -19.5 recall 1.0  ['longer than 5 s']  | jax vega style over speed how tragic
+boss_grid_greet_kitsune_1           3.71s peak   -2.1 lufs  -19.5 recall 1.0    | yuki frost the cold never bothered me
+boss_grid_greet_tanuki_1            4.60s peak   -1.3 lufs  -19.5 recall 1.0    | moose carter your van is no match for the pallbearer
+boss_grid_greet_ryusei_1            4.69s peak   -2.6 lufs  -19.4 recall 1.0    | nova lee burn bright then burn out
+boss_grid_greet_sakura_1            3.93s peak   -1.5 lufs  -19.6 recall 1.0    | hana kimura elegance will not save you
+boss_grid_greet_gaijin_1            4.94s peak   -1.2 lufs  -19.5 recall 1.0    | dex malone take off the sunglasses face your fate
+boss_grid_greet_umi_1               3.63s peak   -1.7 lufs  -19.4 recall 1.0    | coral diaz the tide goes out on you
+boss_grid_greet_kaeru_1             4.47s peak   -3.1 lufs  -19.4 recall 1.0    | dan the frog your little green car amuses me
+boss_grid_greet_kaeru_2             3.74s peak   -2.2 lufs  -19.4 recall 1.0    | dan the frog the swamp ends here
+boss_grid_greet_yurei_1             4.92s peak   -1.3 lufs  -19.4 recall 0.88    | vera knight the darkness is mine not yours
+boss_grid_greet_taifun_1            5.07s peak   -3.3 lufs  -19.4 recall 1.0  ['longer than 5 s']  | omar aziz four wheels drive zero chance
+boss_grid_greet_mecha_1             3.60s peak   -1.4 lufs  -19.5 recall 1.0    | tess volt your spark ends here
+boss_grid_greet_shinobi_1           4.56s peak   -1.4 lufs  -19.4 recall 1.0    | ken arashi a silent opponent i respect that
+boss_grid_greet_hikari_1            4.41s peak   -1.5 lufs  -19.5 recall 1.0    | goldie banks all that glitters finishes second
+boss_grid_greet_tora_1              4.50s peak   -1.5 lufs  -19.4 recall 0.83    | rocko blaze all noise no victory
+boss_grid_greet_koi_1               4.16s peak   -1.8 lufs  -19.4 recall 1.0    | lin zhao blow your bubble i will pop it
+boss_grid_greet_fuji_1              4.59s peak   -3.1 lufs  -19.3 recall 1.0    | bjorn hale cold north colder me
+boss_grid_greet_denki_1             3.13s peak   -1.7 lufs  -19.4 recall 1.0    | glitch i will crash your system
+boss_grid_greet_samurai_1           4.29s peak   -1.4 lufs  -19.5 recall 1.0    | grandpa jin legends make fine trophies
+boss_grid_greet_akuma_1             5.08s peak   -1.5 lufs  -19.4 recall 1.0  ['longer than 5 s']  | zara venom two predators one finish line
+boss_grid_start_1                   3.65s peak   -1.1 lufs  -19.5 recall 1.0    | three tracks and you still came back for more
+boss_grid_start_2                   4.17s peak   -1.5 lufs  -19.4 recall 1.0    | welcome to my citadel do not expect to leave
+boss_grid_start_3                   2.20s peak   -1.5 lufs  -19.8 recall 1.0    | the final race begins
+boss_lead_1                         2.32s peak   -3.0 lufs  -19.5 recall 1.0    | where are you little racer
+boss_lead_2                         3.50s peak   -2.7 lufs  -19.4 recall 1.0    | too slow always too slow
+boss_lead_3                         2.58s peak   -4.0 lufs  -19.4 recall 1.0    | i cannot even see you in my mirror
+boss_lead_4                         4.01s peak   -1.6 lufs  -19.4 recall 1.0    | this is not a race this is a coronation
+boss_lead_5                         3.21s peak   -3.3 lufs  -19.4 recall 1.0    | keep up challenger or do not
+boss_lead_6                         1.98s peak   -4.7 lufs  -19.4 recall 1.0    | you are alone back there
+boss_boost_1                        1.66s peak   -4.9 lufs  -19.4 recall 1.0    | feel the power
+boss_boost_2                        1.95s peak   -4.2 lufs  -19.4 recall 1.0    | witness true speed
+boss_boost_3                        2.52s peak   -2.4 lufs  -19.4 recall 1.0    | behold my engine's fury
+boss_boost_4                        2.05s peak   -2.7 lufs  -19.4 recall 1.0    | the darkness accelerates
+boss_boost_5                        2.61s peak   -3.6 lufs  -19.5 recall 1.0    | try to follow this
+boss_boost_6                        0.99s peak   -5.1 lufs  -19.4 recall 1.0    | burn
+boss_player_passes_boss_1           1.26s peak   -2.2 lufs  -19.4 recall 1.0    | impossible
+boss_player_passes_boss_2           3.56s peak   -1.8 lufs  -19.4 recall 1.0    | a fluke a glorious fluke
+boss_player_passes_boss_3           0.97s peak   -4.8 lufs  -19.4 recall 1.0    | enough
+boss_player_passes_boss_4           2.09s peak   -5.4 lufs  -19.4 recall 1.0    | you dare pass me
+boss_player_passes_boss_5           2.38s peak   -1.4 lufs  -19.4 recall 1.0    | that will not happen twice
+boss_player_passes_boss_6           1.76s peak   -1.5 lufs  -19.4 recall 1.0    | insolent racer
+boss_crash_1                        1.92s peak   -4.6 lufs  -19.5 recall 1.0    | the wall dares
+boss_crash_2                        2.73s peak   -3.2 lufs  -19.4 recall 1.0    | i will remember this wall
+boss_crash_3                        1.88s peak   -3.2 lufs  -19.4 recall 1.0    | who built this wall
+boss_crash_4                        2.67s peak   -1.5 lufs  -19.4 recall 1.0    | a minor setback nothing more
+boss_crash_5                        2.38s peak   -1.4 lufs  -19.7 recall 1.0    | even a throne has its bumps
+boss_final_stretch_1                1.96s peak   -2.6 lufs  -19.5 recall 1.0    | the throne is mine
+boss_final_stretch_2                2.15s peak   -1.3 lufs  -19.4 recall 1.0    | nothing stops me now
+boss_final_stretch_3                3.20s peak   -4.7 lufs  -19.4 recall 1.0    | the end is near for you
+boss_final_stretch_4                2.38s peak   -1.5 lufs  -19.5 recall 1.0    | i can taste the victory
+boss_final_stretch_5                1.48s peak   -4.4 lufs  -19.4 recall 1.0    | almost over
+boss_win_1                          2.35s peak   -1.5 lufs  -19.4 recall 1.0    | another challenger crushed
+boss_win_2                          2.40s peak   -4.2 lufs  -19.5 recall 1.0    | the throne remains mine
+boss_win_3                          3.00s peak   -2.4 lufs  -19.4 recall 1.0    | better luck in your next life
+boss_win_4                          3.24s peak   -3.2 lufs  -19.4 recall 1.0    | beautiful utterly beautiful
+boss_win_5                          2.12s peak   -3.1 lufs  -19.4 recall 1.0    | run home little racer
+boss_lose_1                         4.04s peak   -1.4 lufs  -19.3 recall 1.0    | impossible you've bested me for now
+boss_lose_2                         1.94s peak   -4.1 lufs  -19.4 recall 1.0    | no no
+boss_lose_3                         1.85s peak   -3.4 lufs  -19.4 recall 1.0    | this is not over
+boss_lose_4                         3.05s peak   -1.7 lufs  -19.4 recall 1.0    | i underestimated you
+boss_lose_5                         2.54s peak   -1.4 lufs  -19.7 recall 1.0    | the throne falls
+boss_close_finish_1                 2.96s peak   -2.6 lufs  -19.4 recall 1.0    | so close too close
+boss_close_finish_2                 2.40s peak   -5.0 lufs  -19.5 recall 1.0    | how did you keep pace
+boss_close_finish_3                 2.12s peak   -3.5 lufs  -19.4 recall 1.0    | do not celebrate yet
+boss_comeback_1                     1.30s peak   -3.3 lufs  -19.4 recall 1.0    | i am back
+boss_comeback_2                     1.87s peak   -2.3 lufs  -19.4 recall 1.0    | did you think i was finished
+boss_comeback_3                     3.30s peak   -2.9 lufs  -19.5 recall 1.0    | the pallbearer never rests
+boss_take_lead_1                    2.03s peak   -3.8 lufs  -19.4 recall 1.0    | the lead is mine again
+boss_take_lead_2                    1.88s peak   -1.8 lufs  -19.4 recall 1.0    | back where i belong
+boss_take_lead_3                    0.89s peak   -1.8 lufs  -19.3 recall 1.0    | mine
+boss_taunt_1                        1.76s peak   -5.5 lufs  -19.5 recall 1.0    | is that all you have
+boss_taunt_2                        1.09s peak   -1.4 lufs  -20.5 recall 1.0    | pathetic
+boss_taunt_3                        1.51s peak   -3.3 lufs  -19.4 recall 1.0    | you amuse me
+boss_taunt_4                        1.78s peak   -1.5 lufs  -19.5 recall 1.0    | do try harder
+boss_win_vs_dan_1                   4.07s peak   -1.4 lufs  -19.6 recall 1.0    | dan the frog the swamp is mine
+boss_win_vs_dan_2                   2.13s peak   -2.2 lufs  -19.5 recall 1.0    | back to the pond frog
+boss_win_vs_dan_3                   3.58s peak   -1.4 lufs  -19.8 recall 1.0    | ribbit now be quiet
+boss_lose_vs_dan_1                  2.77s peak   -1.4 lufs  -19.6 recall 1.0    | a frog has beaten me
+boss_lose_vs_dan_2                  4.15s peak   -2.1 lufs  -19.4 recall 1.0    | dan the frog i will remember that name
+boss_pass_driver_yurei_1            2.68s peak   -2.0 lufs  -19.6 recall 1.0    | your night ends here vera
+boss_pass_driver_yurei_2            2.50s peak   -1.4 lufs  -19.5 recall 1.0    | even shadows fall behind me
+boss_pass_driver_kaeru_1            1.73s peak   -2.7 lufs  -19.0 recall 1.0    | move frog
+boss_pass_driver_kaeru_2            3.08s peak   -3.2 lufs  -19.4 recall 1.0    | croak all you want frog
+boss_pass_driver_tora_1             2.89s peak   -3.0 lufs  -19.3 recall 0.8    | your noise ends here rocko
+boss_pass_driver_tora_2             2.60s peak   -2.6 lufs  -19.6 recall 1.0    | louder does not mean faster
+dan_grid_start_1                    2.53s peak   -5.8 lufs  -19.4 recall 1.0    | okay okay okay let's hop to it
+dan_grid_start_2                    3.36s peak   -2.9 lufs  -19.5 recall 1.0    | ribbit wait that's my warm-up let's go
+dan_take_lead_1                     3.02s peak   -4.6 lufs  -19.4 recall 1.0    | i'm in first somebody check i'm in first
+dan_take_lead_2                     1.93s peak   -5.7 lufs  -19.5 recall 1.0    | lead frog reporting for duty
+dan_lose_lead_1                     2.08s peak   -4.4 lufs  -19.4 recall 1.0    | hey i was using that spot
+dan_lose_lead_2                     1.78s peak   -8.2 lufs  -19.1 recall 1.0    | who took my lead
+dan_pass_1                          2.34s peak   -6.3 lufs  -19.5 recall 1.0    | excuse me frog coming through
+dan_pass_2                          2.05s peak   -4.2 lufs  -19.5 recall 1.0    | hop hop hop see ya
+dan_got_passed_1                    2.89s peak   -3.9 lufs  -19.5 recall 1.0    | rude but also nice move
+dan_got_passed_2                    2.35s peak   -6.4 lufs  -19.6 recall 1.0    | hey that was my lane
+dan_boost_use_1                     2.56s peak   -5.3 lufs  -19.5 recall 0.75    | boost ribbit ribbit ribbit
+dan_boost_use_2                     1.75s peak   -8.1 lufs  -19.4 recall 0.8    | hold on to your lily pads
+dan_wall_hit_1                      2.24s peak   -5.1 lufs  -19.4 recall 1.0    | ow the wall started it
+dan_wall_hit_2                      2.55s peak   -5.8 lufs  -19.5 recall 1.0    | who put a wall there
+dan_last_place_1                    3.29s peak   -5.3 lufs  -19.5 recall 1.0    | okay okay i'm just warming up
+dan_last_place_2                    2.75s peak   -2.3 lufs  -19.4 recall 1.0    | last place is just first place from the back
+dan_comeback_1                      2.86s peak   -6.2 lufs  -19.5 recall 1.0    | i'm back baby frog's on the move
+dan_comeback_2                      1.83s peak   -5.0 lufs  -19.5 recall 1.0    | never count out the frog
+dan_final_stretch_1                 1.72s peak   -3.9 lufs  -19.5 recall 1.0    | home stretch hop hop hop
+dan_final_stretch_2                 1.83s peak   -7.2 lufs  -19.5 recall 1.0    | almost there don't blink
+dan_close_finish_1                  3.32s peak   -4.5 lufs  -19.4 recall 1.0    | photo finish photo finish i don't know who won
+dan_close_finish_2                  3.51s peak   -6.1 lufs  -19.5 recall 1.0    | that was too close my lily pads
+dan_race_win_1                      2.42s peak   -6.5 lufs  -19.5 recall 1.0    | i won mom i won
+dan_race_win_2                      3.15s peak   -2.5 lufs  -19.4 recall 1.0    | ribbit champion of the swamp
+dan_race_lose_1                     2.22s peak   -1.4 lufs  -19.4 recall 1.0    | okay okay back to the swamp
+dan_race_lose_2                     3.30s peak   -1.9 lufs  -19.4 recall 1.0    | i'll get you next time ribbit
+dan_pass_driver_yurei_1             3.46s peak   -3.7 lufs  -19.4 recall 1.0    | vera look i'm ahead of you somebody take a picture
+dan_pass_driver_tora_1              5.41s peak   -4.5 lufs  -19.4 recall 1.0  ['longer than 5 s']  | rocco eat my exhaust wait that's your line eat my exhaust
+dan_pass_driver_final_boss_1        2.81s peak   -4.5 lufs  -19.4 recall 1.0    | hey big guy nice jacket bye
+vera_grid_start_1                   2.17s peak   -4.6 lufs  -19.7 recall 1.0    | lights down boost up
+vera_grid_start_2                   1.20s peak   -5.6 lufs  -19.4 recall 1.0    | try to keep up
+vera_take_lead_1                    2.04s peak   -3.4 lufs  -19.4 recall 1.0    | front row naturally
+vera_take_lead_2                    2.36s peak   -4.0 lufs  -19.4 recall 1.0    | quiet up front i like it
+vera_lose_lead_1                    1.42s peak   -6.4 lufs  -19.5 recall 0.5  ['words not clearly heard']  | hmm noted
+vera_lose_lead_2                    2.38s peak   -4.7 lufs  -19.4 recall 1.0    | enjoy it it won't last
+vera_pass_1                         0.98s peak   -3.5 lufs  -19.4 recall 1.0    | excuse me
+vera_pass_2                         3.53s peak   -1.6 lufs  -19.4 recall 1.0    | nothing personal okay a little personal
+vera_got_passed_1                   3.86s peak   -2.8 lufs  -19.4 recall 1.0    | bold i respect it for about three seconds
+vera_got_passed_2                   2.88s peak   -4.3 lufs  -19.5 recall 1.0    | cute do that again and i'll notice
+vera_boost_use_1                    1.92s peak   -4.6 lufs  -19.4 recall 1.0    | boost engaged
+vera_boost_use_2                    0.90s peak   -5.7 lufs  -19.5 recall 1.0    | let's play
+vera_wall_hit_1                     1.96s peak   -7.3 lufs  -19.5 recall 1.0    | that wall was in my way
+vera_wall_hit_2                     2.84s peak   -2.8 lufs  -19.4 recall 1.0    | the wall will be dealt with
+vera_last_place_1                   3.18s peak   -4.8 lufs  -19.4 recall 1.0    | i'm not behind i'm building suspense
+vera_last_place_2                   2.29s peak   -5.7 lufs  -19.4 recall 1.0    | this is inconvenient
+vera_comeback_1                     2.38s peak   -4.5 lufs  -19.4 recall 1.0    | interesting i'll be doing that again
+vera_comeback_2                     1.88s peak   -4.8 lufs  -19.4 recall 1.0    | and now i'm interested
+vera_final_stretch_1                2.13s peak   -1.4 lufs  -19.5 recall 1.0    | quiet now just drive
+vera_final_stretch_2                2.87s peak   -5.6 lufs  -19.4 recall 1.0    | nearly there don't embarrass yourself
+vera_close_finish_1                 3.93s peak   -4.4 lufs  -19.4 recall 1.0    | close too close i dislike close
+vera_close_finish_2                 3.28s peak   -3.6 lufs  -19.5 recall 1.0    | too close for comfort not that i have any
+vera_race_win_1                     1.11s peak   -1.4 lufs  -19.4 recall 1.0    | as expected
+vera_race_win_2                     1.98s peak   -4.4 lufs  -19.4 recall 1.0    | of course next question
+vera_race_lose_1                    3.00s peak   -6.0 lufs  -19.5 recall 1.0    | fine you win this one
+vera_race_lose_2                    3.01s peak   -6.1 lufs  -19.4 recall 1.0    | enjoy your trophy i'll enjoy the rematch
+vera_pass_driver_kaeru_1            4.75s peak   -2.4 lufs  -19.4 recall 1.0    | sorry dan nothing personal okay a little personal
+vera_pass_driver_tora_1             3.80s peak   -2.4 lufs  -19.4 recall 1.0    | rocco you're loud and you're behind pick one
+vera_pass_driver_final_boss_1       3.09s peak   -1.4 lufs  -19.5 recall 1.0    | nice jacket shame about the race times
+rocco_grid_start_1                  1.64s peak   -8.7 lufs  -19.5 recall 0.5  ['words not clearly heard']  | let's go
+rocco_grid_start_2                  2.32s peak   -5.7 lufs  -19.4 recall 0.83    | rocko blaze is in the house
+rocco_take_lead_1                   2.49s peak   -5.8 lufs  -19.4 recall 1.0    | first place baby tell your friends
+rocco_take_lead_2                   2.41s peak   -2.0 lufs  -19.5 recall 1.0    | look at my taillights
+rocco_lose_lead_1                   1.80s peak   -5.4 lufs  -19.5 recall 1.0    | hey that's my spot
+rocco_lose_lead_2                   2.21s peak   -7.2 lufs  -19.4 recall 1.0    | oh you did not just do that
+rocco_pass_1                        0.85s peak   -8.7 lufs  -19.5 recall 0.67  ['words not clearly heard']  | see you buddy
+rocco_pass_2                        3.18s peak   -5.8 lufs  -19.4 recall 1.0    | too slow too slow
+rocco_got_passed_1                  3.68s peak   -6.0 lufs  -19.4 recall 1.0    | cheater i mean nice no cheater
+rocco_got_passed_2                  1.94s peak   -6.6 lufs  -19.5 recall 1.0    | where did you come from
+rocco_boost_use_1                   2.72s peak   -5.3 lufs  -19.5 recall 1.0    | nitro nitro nitro
+rocco_boost_use_2                   1.77s peak   -5.7 lufs  -19.5 recall 1.0    | here comes the thunder
+rocco_wall_hit_1                    1.56s peak   -7.0 lufs  -19.5 recall 1.0    | who put that wall there
+rocco_wall_hit_2                    3.97s peak   -6.5 lufs  -19.4 recall 1.0    | ugh my bumper my beautiful bumper
+rocco_last_place_1                  4.44s peak   -5.5 lufs  -19.5 recall 1.0    | ugh it's a warm-up people i'm back here on purpose
+rocco_last_place_2                  2.81s peak   -5.4 lufs  -19.4 recall 1.0    | don't look at me i'm conserving energy
+rocco_comeback_1                    2.54s peak   -5.1 lufs  -19.5 recall 1.0    | i'm back did you miss me
+rocco_comeback_2                    2.50s peak   -5.1 lufs  -19.4 recall 0.75    | rocko never quits never
+rocco_final_stretch_1               2.24s peak   -5.6 lufs  -19.4 recall 1.0    | finish line i can smell it
+rocco_final_stretch_2               2.18s peak   -7.2 lufs  -19.4 recall 1.0    | last push go go go
+rocco_close_finish_1                2.86s peak   -5.9 lufs  -19.4 recall 1.0    | too close my heart my heart
+rocco_close_finish_2                2.29s peak   -6.5 lufs  -19.4 recall 1.0    | who won who won
+rocco_race_win_1                    2.51s peak   -5.6 lufs  -19.5 recall 1.0    | told you i told all of you
+rocco_race_win_2                    3.25s peak   -6.0 lufs  -19.4 recall 0.67  ['words not clearly heard']  | rocko blaze champion
+rocco_race_lose_1                   1.71s peak   -5.8 lufs  -19.4 recall 1.0    | rematch now
+rocco_race_lose_2                   2.54s peak   -6.1 lufs  -19.4 recall 1.0    | ugh i demand a recount
+rocco_pass_driver_kaeru_1           4.08s peak   -5.1 lufs  -19.4 recall 1.0    | dan eat my exhaust buddy it tastes like victory
+rocco_pass_driver_yurei_1           5.02s peak   -5.0 lufs  -19.6 recall 1.0  ['longer than 5 s']  | vera say something anything okay no cool
+rocco_pass_driver_final_boss_1      4.21s peak   -5.4 lufs  -19.4 recall 1.0    | boss i'm not scared of you i'm a little scared of you
+
+clips checked: 177  flagged: 9

@@ -1,0 +1,13 @@
+{
+ "generic": [
+  "res://assets/audio/boss_stun/boss_stun_1.mp3",
+  "res://assets/audio/boss_stun/boss_stun_2.mp3",
+  "res://assets/audio/boss_stun/boss_stun_3.mp3",
+  "res://assets/audio/boss_stun/boss_stun_4.mp3",
+  "res://assets/audio/boss_stun/boss_stun_5.mp3"
+ ],
+ "dan": [
+  "res://assets/audio/boss_stun/boss_stun_6.mp3",
+  "res://assets/audio/boss_stun/boss_stun_7.mp3"
+ ]
+}

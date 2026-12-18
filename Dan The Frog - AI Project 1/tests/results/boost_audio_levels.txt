@@ -1,0 +1,21 @@
+boost.ogg       peak    3.1 dBFS   loudness   -6.5 LUFS   2.0 s
+boss_boost.ogg  peak    0.6 dBFS   loudness   -6.0 LUFS   2.0 s
+
+Peak level reaching the listener (dBFS of the sound alone; add other sounds on top):
+  YOUR boost, centred:             -4.9   (the old setting was  -0.9: now 3 dB quieter)
+   distance |   a rival |  the Boss
+        3 m |   -8.9 |   -5.4
+        6 m |   -8.9 |   -5.4
+       12 m |   -8.9 |   -5.4
+       25 m |  -15.3 |   -7.3
+       50 m |  -21.3 |  -13.4
+       80 m |  -25.4 |  -17.4
+      110 m |  -28.1 |  -20.2
+      160 m |   silent |  -23.5
+      220 m |   silent |  -26.2
+      260 m |   silent |   silent
+  (the Boss roar's old setting was a centred 1.6: his roar is now 7 dB quieter at close range)
+
+Worst case, all at once, 6 m from the camera, peaks perfectly aligned: 2 rivals + the Boss + your boost + the stun sting
+  summed peak 6.9 dBFS before the engine, music and the SFX/Master volume sliders (clips: lower the numbers)
+  In practice the peaks do not line up and the sounds are staggered by the cooldowns and the cap, so real peaks are lower.

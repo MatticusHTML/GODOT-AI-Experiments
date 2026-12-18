@@ -1,0 +1,529 @@
+{
+  "total": 23,
+  "per_anim": {
+    "idle": 1,
+    "walk_forward": 1,
+    "crouch": 1,
+    "jump": 2,
+    "block": 1,
+    "jab": 2,
+    "uppercut": 3,
+    "kick": 2,
+    "sweep": 1,
+    "psi_bolt": 2,
+    "tech_drone": 1,
+    "hit": 1,
+    "ko": 2,
+    "victory": 1,
+    "fx_psi_projectile": 1,
+    "fx_psi_impact": 1
+  },
+  "events": [
+    {
+      "t": "2026-12-17T13:26:09",
+      "anim": "idle",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "transparent",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1574,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 494
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2706
+      }
+    },
+    {
+      "t": "2026-12-17T13:41:41",
+      "anim": "walk_forward",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1585,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 505
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2717
+      }
+    },
+    {
+      "t": "2026-12-17T13:42:02",
+      "anim": "crouch",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1493,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 413
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2625
+      }
+    },
+    {
+      "t": "2026-12-17T13:42:23",
+      "anim": "jump",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1535,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 455
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2667
+      }
+    },
+    {
+      "t": "2026-12-17T13:42:46",
+      "anim": "block",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1503,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 423
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2635
+      }
+    },
+    {
+      "t": "2026-12-17T13:43:08",
+      "anim": "jab",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1532,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 452
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2664
+      }
+    },
+    {
+      "t": "2026-12-17T13:43:36",
+      "anim": "uppercut",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1570,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 490
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2702
+      }
+    },
+    {
+      "t": "2026-12-17T13:43:58",
+      "anim": "kick",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1576,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 496
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2708
+      }
+    },
+    {
+      "t": "2026-12-17T13:44:22",
+      "anim": "sweep",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1586,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 506
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2718
+      }
+    },
+    {
+      "t": "2026-12-17T13:44:47",
+      "anim": "psi_bolt",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1674,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 594
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2806
+      }
+    },
+    {
+      "t": "2026-12-17T13:45:12",
+      "anim": "tech_drone",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1624,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 544
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2756
+      }
+    },
+    {
+      "t": "2026-12-17T13:45:34",
+      "anim": "hit",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1502,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 422
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2634
+      }
+    },
+    {
+      "t": "2026-12-17T13:45:57",
+      "anim": "ko",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1596,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 516
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2728
+      }
+    },
+    {
+      "t": "2026-12-17T13:46:17",
+      "anim": "victory",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1539,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 459
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2671
+      }
+    },
+    {
+      "t": "2026-12-17T13:46:41",
+      "anim": "fx_psi_projectile",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1317,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 237
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2449
+      }
+    },
+    {
+      "t": "2026-12-17T13:47:03",
+      "anim": "fx_psi_impact",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 1269,
+        "input_tokens_details": {
+          "image_tokens": 1080,
+          "text_tokens": 189
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2401
+      }
+    },
+    {
+      "t": "2026-12-17T14:48:52",
+      "anim": "psi_bolt",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 2669,
+        "input_tokens_details": {
+          "image_tokens": 1864,
+          "text_tokens": 805
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3801
+      }
+    },
+    {
+      "t": "2026-12-17T14:49:14",
+      "anim": "kick",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 2571,
+        "input_tokens_details": {
+          "image_tokens": 1864,
+          "text_tokens": 707
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3703
+      }
+    },
+    {
+      "t": "2026-12-17T14:49:38",
+      "anim": "jab",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 2527,
+        "input_tokens_details": {
+          "image_tokens": 1864,
+          "text_tokens": 663
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3659
+      }
+    },
+    {
+      "t": "2026-12-17T14:49:59",
+      "anim": "uppercut",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 2565,
+        "input_tokens_details": {
+          "image_tokens": 1864,
+          "text_tokens": 701
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3697
+      }
+    },
+    {
+      "t": "2026-12-17T14:50:20",
+      "anim": "jump",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 2530,
+        "input_tokens_details": {
+          "image_tokens": 1864,
+          "text_tokens": 666
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3662
+      }
+    },
+    {
+      "t": "2026-12-17T14:50:45",
+      "anim": "ko",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 2591,
+        "input_tokens_details": {
+          "image_tokens": 1864,
+          "text_tokens": 727
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3723
+      }
+    },
+    {
+      "t": "2026-12-17T14:53:00",
+      "anim": "uppercut",
+      "result": "ok",
+      "counted": true,
+      "endpoint": "edits",
+      "bg": "magenta",
+      "quality": "medium",
+      "usage": {
+        "input_tokens": 2584,
+        "input_tokens_details": {
+          "image_tokens": 1864,
+          "text_tokens": 720
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3716
+      }
+    }
+  ]
+}

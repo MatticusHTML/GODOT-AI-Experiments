@@ -1,0 +1,23 @@
+{
+  "title": "The Neon Frog Racer",
+  "cast": {
+    "boss":  {"name": "FINAL BOSS",   "voice": "N2lVS1w4EtoT3dr4eOWO", "model": "eleven_multilingual_v2", "eight_bit": true,  "portrait": "final_boss", "color": "ff1f3d"},
+    "dan":   {"name": "DAN THE FROG", "voice": "TX3LPaxmHKxFdv7VOQHJ", "model": "eleven_v3", "eight_bit": false, "portrait": "kaeru",      "color": "39ff14", "note": "excitable and goofy, loves the swamp"},
+    "vera":  {"name": "VERA NIGHT",   "voice": "pFZP5JQG7iQjIQuC4Bku", "model": "eleven_v3", "eight_bit": false, "portrait": "yurei",      "color": "c77dff", "note": "cool, smooth, deadpan"},
+    "rocco": {"name": "ROCCO BLAZE",  "voice": "SOYHLrjzK2X1ezoPC6cr", "model": "eleven_v3", "eight_bit": false, "portrait": "tora",       "color": "ff8a1f", "note": "loud trash-talker"}
+  },
+  "lines": [
+    {"id": "b1", "who": "boss",  "say": "Three worlds. Twenty-four drivers. Nobody has ever beaten me."},
+    {"id": "d1", "who": "dan",   "say": "[excited] Dude! Twenty-four boxy little cars, and every single one has a name plate! Mine says DAN THE FROG! [laughs] I made them do that."},
+    {"id": "v1", "who": "vera",  "say": "[deadpan] Hit the boost. Light the night. [softly] The trail follows you everywhere."},
+    {"id": "r1", "who": "rocco", "say": "[shouting] Four cars! One road! ZERO MERCY! Hey Dan, eat my exhaust, buddy!"},
+    {"id": "d2", "who": "dan",   "say": "[gasps] Hey! Ribbit Bayou is MY swamp! [excited] Giant mushrooms! Fireflies! And Free Drive has a whole village. I live there now."},
+    {"id": "v2", "who": "vera",  "say": "[calm] A rainbow highway. In outer space. [dry] Naturally."},
+    {"id": "r2", "who": "rocco", "say": "[loud] Win all three races, and you get a shot at the champ! If you've got the guts!"},
+    {"id": "b2", "who": "boss",  "say": "Come then. One road. Two cars. The loser gets sauteed."},
+    {"id": "d3", "who": "dan",   "say": "[panicked] Oh no. Oh no no no. [yelling] BOOOOST!"},
+    {"id": "b3", "who": "boss",  "say": "Game over, tadpole."},
+    {"id": "d4", "who": "dan",   "say": "[proud] The Neon Frog Racer! Hop in! [cheerful] Ribbit!"},
+    {"id": "b4", "who": "boss",  "say": "If you dare."}
+  ]
+}

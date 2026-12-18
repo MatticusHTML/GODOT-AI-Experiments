@@ -1,0 +1,162 @@
+{
+ "jab": [
+  {
+   "frame": 0,
+   "anchor": [
+    64.6,
+    -245.3
+   ],
+   "flash_centre_offset_px": null
+  },
+  {
+   "frame": 1,
+   "anchor": [
+    131.4,
+    -259.4
+   ],
+   "flash_centre_offset_px": 0.48
+  },
+  {
+   "frame": 2,
+   "anchor": [
+    135.7,
+    -260.2
+   ],
+   "flash_centre_offset_px": 0.26
+  },
+  {
+   "frame": 3,
+   "anchor": [
+    64.9,
+    -244.8
+   ],
+   "flash_centre_offset_px": null
+  }
+ ],
+ "uppercut": [
+  {
+   "frame": 0,
+   "anchor": [
+    71.4,
+    -204.0
+   ],
+   "flash_centre_offset_px": null
+  },
+  {
+   "frame": 1,
+   "anchor": [
+    73.4,
+    -232.5
+   ],
+   "flash_centre_offset_px": null
+  },
+  {
+   "frame": 2,
+   "anchor": [
+    74.9,
+    -237.6
+   ],
+   "flash_centre_offset_px": null
+  },
+  {
+   "frame": 3,
+   "anchor": [
+    71.9,
+    -347.7
+   ],
+   "flash_centre_offset_px": 0.21
+  },
+  {
+   "frame": 4,
+   "anchor": [
+    76.4,
+    -238.2
+   ],
+   "flash_centre_offset_px": null
+  }
+ ],
+ "kick": [
+  {
+   "frame": 0,
+   "anchor": [
+    64.2,
+    -146.3
+   ],
+   "flash_centre_offset_px": null
+  },
+  {
+   "frame": 1,
+   "anchor": [
+    59.3,
+    -211.6
+   ],
+   "flash_centre_offset_px": null
+  },
+  {
+   "frame": 2,
+   "anchor": [
+    157.7,
+    -253.1
+   ],
+   "flash_centre_offset_px": 0.51
+  },
+  {
+   "frame": 3,
+   "anchor": [
+    154.2,
+    -255.9
+   ],
+   "flash_centre_offset_px": 0.43
+  },
+  {
+   "frame": 4,
+   "anchor": [
+    63.3,
+    -164.2
+   ],
+   "flash_centre_offset_px": null
+  }
+ ],
+ "sweep": [
+  {
+   "frame": 0,
+   "anchor": [
+    84.1,
+    -43.1
+   ],
+   "flash_centre_offset_px": null
+  },
+  {
+   "frame": 1,
+   "anchor": [
+    142.8,
+    -26.0
+   ],
+   "flash_centre_offset_px": null
+  },
+  {
+   "frame": 2,
+   "anchor": [
+    197.8,
+    -29.2
+   ],
+   "flash_centre_offset_px": 0.52
+  },
+  {
+   "frame": 3,
+   "anchor": [
+    191.6,
+    -32.0
+   ],
+   "flash_centre_offset_px": 0.18
+  },
+  {
+   "frame": 4,
+   "anchor": [
+    83.2,
+    -137.8
+   ],
+   "flash_centre_offset_px": null
+  }
+ ]
+}

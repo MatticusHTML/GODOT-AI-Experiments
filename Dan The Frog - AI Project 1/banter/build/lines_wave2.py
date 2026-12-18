@@ -1,0 +1,208 @@
+"""Second wave: the other roster drivers' own lines, pair lines, and more Boss lines.
+
+Stage A = every new driver's core lines (13 triggers).  Stage B = pair lines and extra Boss lines.
+Voices are premade stock voices chosen to match each portrait (age, gender presentation, vibe).
+Triggers are the same as wave 1; "pass_driver:<roster id>" is the speaker passing that driver.
+Lines are written PG, short (3 to 10 words), and in the driver's own personality.
+"""
+
+NEW_CAST = {
+    "kaz":    {"name": "Kaz Mori",     "driver_id": "kaminari", "portrait": "kaminari", "color": "#00e5ff", "voice": "IKne3meq5aSn9XLyUdCD", "voice_name": "Charlie",
+               "eight_bit": False, "vibe": "earnest young hero, polite and fired up"},
+    "mika":   {"name": "Mika Sato",    "driver_id": "raijin",   "portrait": "raijin",   "color": "#ff2bd6", "voice": "FGY2WhTYpPnrIDTdsKH5", "voice_name": "Laura",
+               "eight_bit": False, "vibe": "fierce, cold, short sentences"},
+    "jax":    {"name": "Jax Vega",     "driver_id": "oni",      "portrait": "oni",      "color": "#ff0054", "voice": "pNInz6obpgDQGcFmaJgB", "voice_name": "Adam",
+               "eight_bit": False, "vibe": "smug 80s tough guy, all swagger"},
+    "lou":    {"name": "Big Lou",      "driver_id": "shogun",   "portrait": "shogun",   "color": "#ff9f1c", "voice": "nPczCjzI2devNBz1zQrb", "voice_name": "Brian",
+               "eight_bit": False, "vibe": "jolly bruiser, big laugh, loves everyone"},
+    "goldie": {"name": "Goldie Banks", "driver_id": "hikari",   "portrait": "hikari",   "color": "#ff70a6", "voice": "XrExE9yKIg1WjnnlVkGX", "voice_name": "Matilda",
+               "eight_bit": False, "vibe": "glamorous diva, dramatic, everything is about her"},
+    "jin":    {"name": "Grandpa Jin",  "driver_id": "samurai",  "portrait": "samurai",  "color": "#ffd000", "voice": "pqHfZKP75CvOlQylNhV4", "voice_name": "Bill",
+               "eight_bit": False, "vibe": "cheerful old legend, jokes about his age"},
+    "zara":   {"name": "Zara Venom",   "driver_id": "akuma",    "portrait": "akuma",    "color": "#d100d1", "voice": "EXAVITQu4vr4xnSDxMaL", "voice_name": "Sarah",
+               "eight_bit": False, "vibe": "calm predator, quiet and deadly"},
+    "glitch": {"name": "Glitch",       "driver_id": "denki",    "portrait": "denki",    "color": "#00ff9f", "voice": "cgSgspJ2msm6clMCkdW9", "voice_name": "Jessica",
+               "eight_bit": False, "vibe": "hacker gamer, talks in game slang"},
+}
+
+# ---------------------------------------------------------------- Stage A: each driver's own lines
+KAZ = {
+    "grid_start": ["Let's go! This is my race!", "[excited] Okay. Deep breath. Here we go!"],
+    "take_lead": ["I'm in front! Stay with me!", "[excited] Lead position! Let's keep it clean!", "Eyes on the road. Eyes on the road."],
+    "lose_lead": ["Okay, nice move! I'm coming back!", "[gasps] Hey! Not so fast!", "Fair enough. Now it's a race!"],
+    "pass": ["On your left!", "Nothing personal! Great driving!", "[laughs] Thanks for the draft!"],
+    "got_passed": ["Good pass! I'll get you back!", "[gasps] Whoa! Where did you come from?", "You're good! But I'm better today!"],
+    "boost_use": ["Boost! Hang on!", "[shouting] Full power! Let's goooo!"],
+    "wall_hit": ["Ow! Sorry, wall!", "[groans] That was my fault. Totally my fault."],
+    "last_place": ["Okay. Last. That's fine. Still plenty of road!", "[sighs] Don't panic. Don't panic."],
+    "comeback": ["I'm coming through! Never give up!", "[excited] Now that's what I'm talking about!"],
+    "final_stretch": ["Final stretch! Give it everything!", "[excited] Almost there! Don't let up!"],
+    "close_finish": ["Photo finish! That was incredible!", "[gasps] Who won?! That was so close!"],
+    "race_win": ["I did it! We did it!", "[laughs] Yes! That's what training's for!"],
+    "race_lose": ["Good race. I'll train harder.", "[sighs] Next time. I promise, next time."],
+}
+MIKA = {
+    "grid_start": ["Move or get moved.", "Don't blink. You'll miss me."],
+    "take_lead": ["Front row. Where I belong.", "Enjoy the view. Of my taillights.", "Nobody gets past me now."],
+    "lose_lead": ["[whispers] Enjoy that. I bite back.", "[angry] That was MY spot.", "Big mistake."],
+    "pass": ["Move.", "Out of my way.", "[laughs] Too slow."],
+    "got_passed": ["You'll regret that.", "[angry] Do that again. I dare you.", "Cute. Now watch me."],
+    "boost_use": ["Burn.", "[shouting] Hold on tight!"],
+    "wall_hit": ["Who put that there?!", "[groans] My paint. Somebody pays for that."],
+    "last_place": ["Last. For now.", "[sighs] Fine. I'll hunt them one by one."],
+    "comeback": ["Here I come.", "[laughs] You thought I was done?"],
+    "final_stretch": ["Finish line. Mine.", "[angry] Nobody stops me now!"],
+    "close_finish": ["Too close! Way too close!", "[gasps] Did I win? Tell me I won."],
+    "race_win": ["Obviously.", "[laughs] Kneel. Just kidding. Mostly."],
+    "race_lose": ["I'll remember this.", "[sighs] Don't get used to it."],
+}
+JAX = {
+    "grid_start": ["Nobody beats Jax. Nobody.", "Hope you brought your A game, kids."],
+    "take_lead": ["Out front. Where legends drive.", "Check the mirror. Nope, nothing there.", "That's Jax Vega, baby."],
+    "lose_lead": ["Lucky pass, pal.", "[sarcastic] Oh, nice move. Very brave.", "Enjoy it. It won't last."],
+    "pass": ["You call that driving? Cute.", "Smell ya later, pal.", "[laughs] Don't take it personal."],
+    "got_passed": ["You call that a pass? I've seen better in a parking lot.", "[sarcastic] Impressive. For a rookie.", "Hey! Mind the paint, pal!"],
+    "boost_use": ["Turbo time, baby!", "[shouting] Watch the legend!"],
+    "wall_hit": ["That wall jumped out at me!", "[groans] Nobody saw that. Nobody."],
+    "last_place": ["Last? Strategy, pal. Strategy.", "[sighs] Even legends have bad days."],
+    "comeback": ["And the legend returns!", "[laughs] Told you. Never count Jax out."],
+    "final_stretch": ["Finish line's calling my name.", "Smooth. Smooth. Smooth."],
+    "close_finish": ["Close one! Almost lost my hair gel!", "[gasps] Did the legend win? Tell me I won!"],
+    "race_win": ["Jax Vega. Undefeated. Again.", "[laughs] Don't be sad, kid. Be inspired."],
+    "race_lose": ["This is not over, pal.", "[sighs] Judges are blind. Totally blind."],
+}
+LOU = {
+    "grid_start": ["Ha HA! Big Lou's in the house!", "Let's gooo! Who wants a hug? Of speed!"],
+    "take_lead": ["Ha HA! Big Lou's in front!", "[laughs] Look at me go!", "Smooth sailing, friends!"],
+    "lose_lead": ["Oh ho! You got me!", "[laughs] Okay, okay, I'll take it back!", "Hey! Share the road, friend!"],
+    "pass": ["Beep beep! Coming through!", "[laughs] Sorry, friend! Love you!", "See ya at the finish!"],
+    "got_passed": ["Oh, nice one! I'm laughing!", "[laughs] You got me, friend!", "Whoa! Quick little car!"],
+    "boost_use": ["Hold onto your hats!", "[shouting] Big Lou boost!"],
+    "wall_hit": ["Whoops! Wall's fine, I'm fine, everybody's fine!", "[laughs] That wall came out of nowhere!"],
+    "last_place": ["Back here, I get the best view!", "[sighs] Eh, I'll catch up after lunch."],
+    "comeback": ["Big Lou's back, baby!", "[laughs] Never underestimate a happy driver!"],
+    "final_stretch": ["Almost home, everybody!", "[excited] Nothing but road and glory!"],
+    "close_finish": ["Ha! That was a squeaker!", "[gasps] I think I won! Did I win?"],
+    "race_win": ["Ha HA! Big Lou wins! Drinks are on me!", "[laughs] Thank you, thank you! I love you all!"],
+    "race_lose": ["Good race, friends! Great race!", "[laughs] Next time! Next time for sure!"],
+}
+GOLDIE = {
+    "grid_start": ["Darlings, the star has arrived.", "Lights, camera, victory."],
+    "take_lead": ["Darlings, the star is in front.", "[laughs] Everyone look at me! Wonderful!", "Front row, center. Naturally."],
+    "lose_lead": ["How dare you!", "[gasps] Do you know who I am?!", "[sarcastic] Adorable. Truly."],
+    "pass": ["Ta-ta, darling!", "[laughs] Excuse me, I have an audience.", "Do keep up, sweetheart."],
+    "got_passed": ["My paint! Do you know what this costs?!", "[gasps] The audacity!", "Rude. Absolutely rude."],
+    "boost_use": ["And now, the grand finale!", "[shouting] Make way for the star!"],
+    "wall_hit": ["My paint! My beautiful paint!", "[groans] That wall owes me an apology."],
+    "last_place": ["I'm making an entrance. Fashionably late.", "[sighs] The crowd will wait for me."],
+    "comeback": ["The star returns!", "[laughs] Did you think I'd miss the encore?"],
+    "final_stretch": ["And now, the big finish!", "[excited] Take a bow, darling. Soon."],
+    "close_finish": ["Too close! My heart! My hair!", "[gasps] Tell me I won. Tell me now."],
+    "race_win": ["Naturally. Applause, please.", "[laughs] Thank you, thank you. You're too kind."],
+    "race_lose": ["I demand a recount, darling.", "[sighs] The judges have no taste."],
+}
+JIN = {
+    "grid_start": ["Ha ha! Let's dance, youngsters!", "Forty years of racing and still excited!"],
+    "take_lead": ["Ha ha! Still got it!", "[laughs] Look at the old man go!", "Front row! Best seat in the house!"],
+    "lose_lead": ["Oho! Good one, kid!", "[laughs] You remind me of me!", "Hm! Clever. I like it."],
+    "pass": ["Excuse me, youngster!", "[laughs] Beat you by experience!", "Mind the old man, kid!"],
+    "got_passed": ["Ha! Nicely done, kid!", "[laughs] Fast! Like I was, once!", "Oof! You're quick!"],
+    "boost_use": ["Hold my tea!", "[shouting] Banzai! Wait, wrong sport!"],
+    "wall_hit": ["Oof! My knees! Not the car. The actual knees.", "[laughs] That wall is older than me. Almost."],
+    "last_place": ["I'm saving my energy for the end!", "[sighs] Slow and steady. Slowest, actually."],
+    "comeback": ["Never count out the old master!", "[laughs] Experience, my friends!"],
+    "final_stretch": ["Home stretch! My favorite part!", "[excited] Come on, old bones!"],
+    "close_finish": ["Ha! My heart! Doctor said careful!", "[gasps] Who won? My eyes aren't what they were!"],
+    "race_win": ["Ha ha! Another trophy for the shelf!", "[laughs] Tell your grandchildren about this!"],
+    "race_lose": ["Great race! Now I need a nap.", "[laughs] You win today, kid. I win dinner."],
+}
+ZARA = {
+    "grid_start": ["The hunt begins.", "[whispers] Run. I'll give you a head start."],
+    "take_lead": ["Hunt's over. I'm in front.", "[whispers] Nothing left to chase.", "Alone at the top. Peaceful."],
+    "lose_lead": ["Smile now. It'll be brief.", "[whispers] You just made yourself prey.", "Interesting. Run."],
+    "pass": ["Got you in my sights... and gone.", "[whispers] Too easy.", "Don't blink."],
+    "got_passed": ["Brave. Foolish. Brave.", "[whispers] I'll remember your taillights.", "Enjoy it. Briefly."],
+    "boost_use": ["Fangs out.", "[shouting] Strike!"],
+    "wall_hit": ["Hmm. The wall bites.", "[groans] Annoying."],
+    "last_place": ["Patience. The best hunts start slow.", "[whispers] I'm choosing my first target."],
+    "comeback": ["And now I strike.", "[laughs] Did you feel that? That was me."],
+    "final_stretch": ["The kill is near.", "[whispers] Almost over. Almost mine."],
+    "close_finish": ["Too close. I hate losing the bite.", "[gasps] Who flinched first?"],
+    "race_win": ["Another trophy for the den.", "[laughs] Delicious."],
+    "race_lose": ["Hmm. You bite harder than I thought.", "[sighs] I'll hunt again tomorrow."],
+}
+GLITCH = {
+    "grid_start": ["Speedrun mode: ON.", "Loading race dot exe. Ready!"],
+    "take_lead": ["First place unlocked!", "[laughs] Easy mode, activated.", "GG. I'm in front!"],
+    "lose_lead": ["Lag! That was definitely lag.", "[gasps] Hacks! That's hacks!", "Respawning my lead. Hold on!"],
+    "pass": ["Ping you later!", "[laughs] Nerf incoming!", "Overtake successful!"],
+    "got_passed": ["Hey! Pause! Pause the game!", "[gasps] Cheats! Report!", "Okay, that was clean."],
+    "boost_use": ["Turbo glitch, activated!", "[shouting] Frame rate? What frame rate?!"],
+    "wall_hit": ["Hitbox issue! Totally the hitbox.", "[groans] Collision detection? Rude."],
+    "last_place": ["Respawning in three, two, one.", "[sighs] Just a tutorial level."],
+    "comeback": ["Speedrun strats, engage!", "[laughs] Glitched through first place!"],
+    "final_stretch": ["Boss level, baby!", "[excited] Final level. Let's go!"],
+    "close_finish": ["Photo finish! Check the replay!", "[gasps] Who won? Rewind!"],
+    "race_win": ["GG EZ.", "[laughs] New high score!"],
+    "race_lose": ["Rematch. Best of five.", "[sighs] Ping spike. Definitely."],
+}
+
+STAGE_A = [("kaz", KAZ), ("mika", MIKA), ("jax", JAX), ("lou", LOU), ("goldie", GOLDIE), ("jin", JIN), ("zara", ZARA), ("glitch", GLITCH)]
+
+# ---------------------------------------------------------------- Stage B: pair lines + extra Boss lines
+# each new driver passing the already-voiced rivals and the Boss
+PAIRS_B = {
+    "kaz":    {"pass_driver:kaeru": ["Sorry, Dan! Great car though!"], "pass_driver:yurei": ["Excuse me, Vera! Beautiful driving!"],
+               "pass_driver:tora": ["Rocco! Rematch, anytime!"], "pass_driver:final_boss": ["Boss! I'm not afraid of you!"],
+               "pass_driver:raijin": ["Sorry, Mika! Great race!"], "pass_driver:oni": ["Jax, nobody beats Jax? Watch me!"]},
+    "mika":   {"pass_driver:kaeru": ["Out of the way, frog."], "pass_driver:yurei": ["Vera. Keep up or go home."],
+               "pass_driver:tora": ["Rocco. Save your breath for the podium."], "pass_driver:final_boss": ["Boss. Nice hearse. Slow, though."],
+               "pass_driver:kaminari": ["Kaz. Cute hero act."]},
+    "jax":    {"pass_driver:kaeru": ["Hop aside, froggy. The legend's coming through."], "pass_driver:yurei": ["Vera. Dark and quiet. Not fast."],
+               "pass_driver:tora": ["Rocco, we both love noise. I just win."], "pass_driver:final_boss": ["Boss, no offense. Actually, full offense."],
+               "pass_driver:kaminari": ["Nice try, kid."]},
+    "lou":    {"pass_driver:kaeru": ["Hey Dan! Save me a lily pad!"], "pass_driver:yurei": ["Vera! Lighten up, I brought snacks!"],
+               "pass_driver:tora": ["Rocco, my friend! Louder than me, but slower!"], "pass_driver:final_boss": ["Boss! You look like you need a hug!"],
+               "pass_driver:samurai": ["Jin! Old friend! See you at the line!"]},
+    "goldie": {"pass_driver:kaeru": ["Dan, darling, nice shine. I shine more."], "pass_driver:yurei": ["Vera, darling, black is so last season."],
+               "pass_driver:tora": ["Rocco, darling, quieter. I'm performing."], "pass_driver:final_boss": ["Boss, darling, I've had better stage villains."],
+               "pass_driver:akuma": ["Zara, darling, fangs are so last season."]},
+    "jin":    {"pass_driver:kaeru": ["Hello, froggy! Good hopping!"], "pass_driver:yurei": ["Vera! Such style! Reminds me of my youth!"],
+               "pass_driver:tora": ["Rocco! Save your voice, young man!"], "pass_driver:final_boss": ["Hello, Boss! I beat scarier in my day!"],
+               "pass_driver:shogun": ["Lou, my friend! You're faster than lunch!"]},
+    "zara":   {"pass_driver:kaeru": ["Little frog. Run, little frog."], "pass_driver:yurei": ["Vera. Two shadows. One road."],
+               "pass_driver:tora": ["Rocco. Your noise only attracts me."], "pass_driver:final_boss": ["Boss. The hunter hunts the hunter."],
+               "pass_driver:hikari": ["Goldie. All that glitter. Distracting prey."]},
+    "glitch": {"pass_driver:kaeru": ["Dan, nerf your frog!"], "pass_driver:yurei": ["Vera, nice skin. Rare drop."],
+               "pass_driver:tora": ["Rocco, mute yourself!"], "pass_driver:final_boss": ["Boss, your hitbox is huge!"],
+               "pass_driver:kaminari": ["Kaz, you move like an NPC!"]},
+}
+
+# more Boss variants for the boss race. They are appended to the existing Boss triggers, so earlier ids never change.
+BOSS_MORE = {
+    "boss_lead": ["Your effort is... adorable.", "Try harder. Please.", "I grow bored."],
+    "boss_boost": ["Faster! FASTER!", "[laughs] Witness the engine of doom!", "Feel the earth tremble!"],
+    "player_passes_boss": ["Enjoy the view. It will not last.", "[angry] I will crush you for that!", "A mistake. Yours."],
+    "boss_crash": ["Barriers! They are nothing!", "[angry] Careless. I was careless.", "The road itself resists me!"],
+    "boss_final_stretch": ["Victory is within reach!", "Kneel before the finish line!", "[laughs] The crown is mine!"],
+    "boss_win": ["Defeat tastes sweet. Does it not?", "Do not weep, little racer.", "[laughs] As expected."],
+    "boss_lose": ["You... you have taken the crown.", "[angry] I will return!", "Savor this. It is your last."],
+    "boss_taunt": ["Where is your courage now?", "You race like a rookie.", "Is that your best? Truly?"],
+    # what the Boss says to each new driver when he beats them / loses to them (the player's driver is the target)
+    "boss_win_vs:kaminari": ["Kaz Mori. Heroes lose, too."],
+    "boss_win_vs:raijin": ["Mika Sato. Your bite is not enough."],
+    "boss_win_vs:oni": ["Jax Vega. Your swagger has ended."],
+    "boss_win_vs:shogun": ["Big Lou. Laugh now. If you can."],
+    "boss_win_vs:hikari": ["Goldie Banks. The curtain falls."],
+    "boss_win_vs:samurai": ["Grandpa Jin. Your legend ends today."],
+    "boss_win_vs:akuma": ["Zara Venom. The hunter is hunted."],
+    "boss_win_vs:denki": ["Glitch. System failure. Game over."],
+    "boss_lose_vs:kaminari": ["Kaz Mori... the hero wins today."],
+    "boss_lose_vs:raijin": ["Mika Sato... you bit harder than I feared."],
+    "boss_lose_vs:oni": ["Jax Vega... your swagger was earned. For now."],
+    "boss_lose_vs:shogun": ["Big Lou... how can you laugh?!"],
+    "boss_lose_vs:hikari": ["Goldie Banks... you steal my crown."],
+    "boss_lose_vs:samurai": ["Grandpa Jin... the legend lives."],
+    "boss_lose_vs:akuma": ["Zara Venom... you fight like a viper."],
+    "boss_lose_vs:denki": ["Glitch... you broke my game."],
+}

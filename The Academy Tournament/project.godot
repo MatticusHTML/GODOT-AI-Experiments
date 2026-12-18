@@ -1,0 +1,17 @@
+config_version=5
+
+[application]
+
+config/name="The Academy Tournament - Lambda Viewer"
+run/main_scene="res://scenes/viewer.tscn"
+config/features=PackedStringArray("4.8")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+environment/defaults/default_clear_color=Color(0.05, 0.06, 0.09, 1)

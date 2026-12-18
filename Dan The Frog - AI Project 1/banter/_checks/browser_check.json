@@ -1,0 +1,131 @@
+{
+ "checks": [
+  {
+   "name": "every clip file exists and decodes with sound",
+   "pass": true,
+   "detail": "7/7 clips, 2072 buttons, problems: []"
+  },
+  {
+   "name": "the page itself stays small (audio is not embedded)",
+   "pass": true,
+   "detail": "1618 KB of page data and code"
+  },
+  {
+   "name": "page lists every line",
+   "pass": true,
+   "detail": "2072 lines"
+  },
+  {
+   "name": "audio engine running after a click",
+   "pass": true,
+   "detail": "running samples: 30/30"
+  },
+  {
+   "name": "frame pulses with the voice",
+   "pass": true,
+   "detail": "peak pulse 1.00"
+  },
+  {
+   "name": "box hides when the line ends",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "button highlight cleared",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "search finds the right lines",
+   "pass": true,
+   "detail": "'darling' -> 38 (expected 38)"
+  },
+  {
+   "name": "sections without a match disappear",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "counter and Play-all-visible label follow the filter",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Clear filters restores everything",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "driver chip shows only that driver",
+   "pass": true,
+   "detail": "79 lines"
+  },
+  {
+   "name": "driver chip + moment chip combine",
+   "pass": true,
+   "detail": "6 lines"
+  },
+  {
+   "name": "no match shows the message and nothing to play",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Play all visible plays the shown lines in order",
+   "pass": true,
+   "detail": "wanted zara_grid_start_1, zara_grid_start_2, zara_grid_start_3 | played zara_grid_start_1, zara_grid_start_2, zara_grid_start_3"
+  },
+  {
+   "name": "it ends by itself",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Stop silences and hides the box",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "a driver's Play all moves on to the next line by itself",
+   "pass": true,
+   "detail": "rocco_grid_start_1, rocco_grid_start_2"
+  },
+  {
+   "name": "Stop also ends a Play-all run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "Random line plays",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "plays with the radio filter off",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "redo list holds the ticked lines",
+   "pass": true,
+   "detail": "REDO LIST (2) // - boss_grid_greet_kaminari_1 | Final Boss | Welcome, Kaz Mori. I have been expecting you. // - boss_grid_greet_oni_1 | Final Boss | Jax Vega. S"
+  },
+  {
+   "name": "redo counter updates",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "name": "no script errors",
+   "pass": true,
+   "detail": ""
+  }
+ ],
+ "problems": [],
+ "selftest": {
+  "lines": 7,
+  "buttons": 2072,
+  "problems": [],
+  "clips": 7
+ }
+}

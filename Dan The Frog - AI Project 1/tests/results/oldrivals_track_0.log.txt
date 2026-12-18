@@ -1,0 +1,10 @@
+RESULT  track 0  Dan The Frog bot 0.90  win 100%  avg pos 1.00  margin to best rival  +4.97s  rival boost 0.0s/race  positions [30, 0, 0, 0]
+RESULT  track 0  Dan The Frog bot 0.95  win 100%  avg pos 1.00  margin to best rival  +7.54s  rival boost 0.0s/race  positions [30, 0, 0, 0]
+RESULT  track 0  Dan The Frog bot 0.99  win 100%  avg pos 1.00  margin to best rival  +9.22s  rival boost 0.0s/race  positions [30, 0, 0, 0]
+RESULT  track 0  Kaz Mori     bot 0.90  win 100%  avg pos 1.00  margin to best rival  +4.17s  rival boost 0.0s/race  positions [30, 0, 0, 0]
+RESULT  track 0  Kaz Mori     bot 0.95  win 100%  avg pos 1.00  margin to best rival  +6.60s  rival boost 0.0s/race  positions [30, 0, 0, 0]
+RESULT  track 0  Kaz Mori     bot 0.99  win 100%  avg pos 1.00  margin to best rival  +8.40s  rival boost 0.0s/race  positions [30, 0, 0, 0]
+RESULT  track 0  Moose Carter bot 0.90  win  63%  avg pos 1.43  margin to best rival  +0.40s  rival boost 0.0s/race  positions [19, 9, 2, 0]
+RESULT  track 0  Moose Carter bot 0.95  win 100%  avg pos 1.00  margin to best rival  +2.58s  rival boost 0.0s/race  positions [30, 0, 0, 0]
+RESULT  track 0  Moose Carter bot 0.99  win 100%  avg pos 1.00  margin to best rival  +3.84s  rival boost 0.0s/race  positions [30, 0, 0, 0]
+DONE, failures: 0   (270 races in 353 s)

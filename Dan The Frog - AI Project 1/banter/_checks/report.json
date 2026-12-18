@@ -1,0 +1,12 @@
+{
+ "mika_lose_lead_1": {
+  "speaker": "mika",
+  "seconds": 2.55,
+  "peak_db": -1.9,
+  "rms_db": -22.5,
+  "lufs": -19.5,
+  "flags": [],
+  "heard": "enjoy that i bite back",
+  "word_recall": 1.0
+ }
+}

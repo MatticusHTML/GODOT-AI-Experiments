@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Banter Preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { --bg:#07050f; --pink:#ff2bd6; --cyan:#00e5ff; --yellow:#ffe14a; --ink:#e9e6ff; --dim:#8b86b8; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--ink);
+  font: 700 14px/1.35 Consolas, "Lucida Console", "Courier New", monospace;
+  background: radial-gradient(ellipse at 50% -10%, #1f1247 0%, var(--bg) 62%) fixed;
+  min-height: 100vh;
+}
+body::before { /* faint scanlines over everything, like the game's CRT look */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+}
+img.px { image-rendering: pixelated; display: block; }
+
+/* ---------- top bar ---------- */
+#bar {
+  position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center;
+  padding: 10px 16px; background: rgba(7,5,15,.94); border-bottom: 2px solid #2b1d63;
+  box-shadow: 0 6px 26px rgba(255,43,214,.12);
+}
+#bar .title { height: 30px; margin-right: 8px; filter: drop-shadow(0 0 8px rgba(255,43,214,.7)); }
+.btn {
+  background: #120a2a; border: 2px solid var(--cyan); color: var(--cyan); padding: 6px 11px;
+  font: inherit; text-transform: uppercase; letter-spacing: .05em; cursor: pointer;
+  box-shadow: 0 0 10px rgba(0,229,255,.25);
+}
+.btn:hover { background: #1a1040; box-shadow: 0 0 16px rgba(0,229,255,.7); }
+.btn:active { transform: translateY(1px); }
+.btn.pink { border-color: var(--pink); color: var(--pink); box-shadow: 0 0 10px rgba(255,43,214,.25); }
+.btn.pink:hover { box-shadow: 0 0 16px rgba(255,43,214,.7); }
+.btn.stop { border-color: #ff4b4b; color: #ff6b6b; box-shadow: 0 0 10px rgba(255,75,75,.3); }
+.btn.small { padding: 3px 8px; font-size: 12px; }
+.toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--yellow); cursor: pointer; user-select: none; text-transform: uppercase; letter-spacing: .05em; }
+.toggle input { accent-color: var(--yellow); width: 17px; height: 17px; }
+.vol { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); text-transform: uppercase; }
+.vol input { accent-color: var(--pink); width: 110px; }
+.spacer { flex: 1; }
+#counter { color: var(--dim); }
+#counter b { color: var(--cyan); }
+
+/* ---------- search and filters ---------- */
+#filters { margin: 14px 16px 0; padding: 12px 14px; border: 1px solid #2b1d63; background: rgba(12,7,32,.8); }
+#filters .row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+#filters .row + .row { margin-top: 10px; }
+#search { flex: 1; min-width: 260px; max-width: 560px; background: #0b0620; border: 2px solid var(--yellow); color: var(--ink); padding: 8px 12px; font: inherit; outline: none; box-shadow: 0 0 12px rgba(255,225,74,.2); }
+#search::placeholder { color: var(--dim); font-weight: 400; }
+#search:focus { box-shadow: 0 0 18px rgba(255,225,74,.55); }
+.rowlabel { color: var(--dim); text-transform: uppercase; font-size: 11px; letter-spacing: .08em; width: 78px; flex: none; }
+.chip-btn {
+  --c: var(--cyan); display: inline-flex; align-items: center; gap: 6px; background: #0e0824; color: var(--ink);
+  border: 2px solid color-mix(in srgb, var(--c) 45%, #000); padding: 3px 9px 3px 4px; font: inherit; font-size: 12px; cursor: pointer; text-transform: uppercase;
+}
+.chip-btn.nothumb { padding-left: 9px; }
+.chip-btn img { width: 22px; height: 22px; object-fit: cover; border: 1px solid var(--c); }
+.chip-btn:hover { border-color: var(--c); }
+.chip-btn.on { background: color-mix(in srgb, var(--c) 30%, #0e0824); border-color: var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 60%, transparent); }
+.chip-btn .n { color: var(--dim); font-weight: 400; }
+#shown { color: var(--dim); font-weight: 400; }
+#shown b { color: var(--cyan); }
+
+/* ---------- character sections ---------- */
+main { padding: 8px 0 120px; max-width: 1500px; margin: 0 auto; }
+.intro { margin: 14px 18px 4px; color: var(--dim); max-width: 900px; font-weight: 400; }
+.nomatch { margin: 30px 18px; color: var(--pink); }
+.char {
+  --c: var(--cyan); margin: 20px 16px; border: 2px solid var(--c); background: rgba(10,6,28,.86);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--c) 32%, transparent), inset 0 0 30px color-mix(in srgb, var(--c) 8%, transparent);
+}
+.char-head { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb, var(--c) 45%, transparent); flex-wrap: wrap; }
+.char-head .thumb { width: 76px; height: 76px; object-fit: cover; border: 3px solid var(--c); box-shadow: 0 0 14px var(--c); }
+.char-head .name { height: 28px; filter: drop-shadow(0 0 7px var(--c)); }
+.char-head .meta { color: var(--dim); font-weight: 400; margin-top: 6px; }
+.char-head .meta b { color: var(--c); font-weight: 700; }
+.char-head .grow { flex: 1; }
+details.group { border-bottom: 1px solid color-mix(in srgb, var(--c) 22%, transparent); }
+details.group:last-child { border-bottom: none; }
+details.group > summary { cursor: pointer; padding: 9px 14px; color: var(--c); text-transform: uppercase; letter-spacing: .06em; list-style: none; display: flex; align-items: center; gap: 10px; }
+details.group > summary::-webkit-details-marker { display: none; }
+details.group > summary::before { content: "\25B6"; font-size: 11px; transition: transform .12s; }
+details.group[open] > summary::before { transform: rotate(90deg); }
+details.group > summary:hover { background: color-mix(in srgb, var(--c) 10%, transparent); }
+.count { color: var(--dim); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.lines { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 8px; padding: 4px 14px 14px; }
+.line { display: flex; gap: 6px; align-items: stretch; }
+.redo { width: 40px; flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 9px; color: var(--dim); text-transform: uppercase; gap: 3px; cursor: pointer; border: 1px dashed #3a2f78; }
+.redo input { accent-color: #ff6b6b; width: 16px; height: 16px; margin: 0; cursor: pointer; }
+.redo:has(input:checked) { border-color: #ff6b6b; color: #ff6b6b; background: rgba(255,75,75,.1); }
+button.play {
+  flex: 1; text-align: left; font: inherit; color: var(--ink); cursor: pointer; padding: 8px 10px;
+  background: #0e0824; border: 2px solid color-mix(in srgb, var(--c) 55%, #000);
+}
+button.play:hover { border-color: var(--c); background: #150b34; box-shadow: 0 0 12px color-mix(in srgb, var(--c) 55%, transparent); }
+button.play.on { background: color-mix(in srgb, var(--c) 28%, #0e0824); border-color: var(--c); box-shadow: 0 0 18px var(--c); }
+button.play.loading { opacity: .6; }
+button.play.error { border-color: #ff4b4b; }
+.chip { display: inline-block; font-size: 10px; color: #06030f; background: var(--c); padding: 1px 6px; margin-right: 7px; vertical-align: 1px; text-transform: uppercase; }
+.tag { color: var(--dim); font-weight: 400; }
+
+/* ---------- the comm box (what the player would see top-right in a race) ---------- */
+#comm { --c: var(--cyan); --p: 0; position: fixed; top: 92px; right: 18px; width: 148px; z-index: 40; pointer-events: none; opacity: 0; transform: translateY(-6px); }
+#comm.on { opacity: 1; transform: none; transition: opacity .12s, transform .12s; }
+#comm .frame {
+  position: relative; border: 3px solid var(--c); padding: 3px; background: #05030c;
+  box-shadow: 0 0 calc(10px + var(--p) * 48px) calc(var(--p) * 9px) var(--c), inset 0 0 12px var(--c);
+}
+#comm img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+#comm.on img { animation: scanin .42s steps(14) both; }
+#comm .frame::after { /* scanlines plus one bright sweep line */
+  content: ""; position: absolute; inset: 3px; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px);
+}
+#comm .frame::before {
+  content: ""; position: absolute; left: 3px; right: 3px; top: 3px; height: 8px; z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--c), transparent); opacity: 0;
+}
+#comm.on .frame::before { animation: sweep .5s ease-out 1; }
+@keyframes scanin { from { clip-path: inset(0 0 100% 0); filter: brightness(2.2) saturate(0); } to { clip-path: inset(0 0 0 0); filter: none; } }
+@keyframes sweep { 0% { top: 3px; opacity: .95; } 100% { top: calc(100% - 11px); opacity: 0; } }
+#comm.boss { --c: #ff1f3d; }
+#comm.boss.on .frame { animation: glitch 1.3s infinite steps(1); }
+#comm.boss.on img { filter: contrast(1.15) saturate(1.2); }
+@keyframes glitch {
+  0%   { transform: translate(0,0); filter: none; }
+  8%   { transform: translate(-4px,1px) skewX(-3deg); filter: drop-shadow(4px 0 #ff1f3d) drop-shadow(-4px 0 #00e5ff); }
+  12%  { transform: translate(0,0); filter: none; }
+  47%  { transform: translate(3px,-1px); filter: drop-shadow(-3px 0 #ff1f3d) drop-shadow(3px 0 #00e5ff); clip-path: inset(0 0 55% 0); }
+  50%  { transform: translate(0,0); filter: none; clip-path: inset(0 0 0 0); }
+  83%  { transform: translate(2px,0) skewX(2deg); filter: drop-shadow(3px 0 #ff1f3d); clip-path: inset(40% 0 0 0); }
+  86%  { transform: translate(0,0); filter: none; clip-path: inset(0 0 0 0); }
+  100% { transform: translate(0,0); filter: none; }
+}
+
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 60; background: #1b0f3f; border: 2px solid var(--yellow); color: var(--yellow); padding: 8px 16px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+#toast.on { opacity: 1; }
+pre#selftest { margin: 20px; padding: 12px; background: #000; color: #7CFC7C; white-space: pre-wrap; font-weight: 400; font-size: 12px; }
+@media (max-width: 700px) { .lines { grid-template-columns: 1fr; } #comm { width: 110px; } .rowlabel { width: 100%; } }
+</style>
+</head>
+<body>
+<header id="bar">
+  <img class="px title" id="titleImg" alt="Banter preview">
+  <button class="btn pink" id="btnPlayVisible">&#9654; Play all visible</button>
+  <button class="btn pink" id="btnRandom">&#9654; Random line</button>
+  <button class="btn stop" id="btnStop">&#9632; Stop</button>
+  <label class="toggle"><input type="checkbox" id="radio" checked> Radio filter</label>
+  <label class="vol">Volume <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8"></label>
+  <span class="spacer"></span>
+  <span id="counter"></span>
+  <button class="btn pink" id="btnCopy">Copy redo list (0)</button>
+  <button class="btn" id="btnClear">Clear ticks</button>
+</header>
+
+<section id="filters">
+  <div class="row">
+    <input id="search" type="search" placeholder="Search words, drivers or triggers...  (try: darling, pass, boss)" autocomplete="off">
+    <button class="btn small" id="btnClearFilters">Clear filters</button>
+    <button class="btn small" id="btnExpand">Open all groups</button>
+    <button class="btn small" id="btnCollapse">Close all groups</button>
+    <span id="shown"></span>
+  </div>
+  <div class="row"><span class="rowlabel">Driver</span><span id="charChips" class="row" style="gap:6px"></span></div>
+  <div class="row"><span class="rowlabel">Moment</span><span id="trigChips" class="row" style="gap:6px"></span></div>
+</section>
+
+<main id="main">
+  <p class="intro">Click any line to hear it. The box at the top right is what pops up in a race while that driver talks. Tick <b>REDO</b> on anything that is off, then press <b>Copy redo list</b> and paste it back. The game itself never shows the words.</p>
+</main>
+
+<div id="comm"><div class="frame"><img id="commImg" alt=""></div></div>
+<div id="toast"></div>
+<pre id="selftest" hidden></pre>
+
+<script>
+const DATA = __DATA__;
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+const TRIGGERS = {
+  grid_greet: "Boss welcomes each driver (grid intro)", grid_start: "Grid start", take_lead: "Take the lead", lose_lead: "Lose the lead",
+  pass: "Pass someone", got_passed: "Got passed", boost_use: "Boost", wall_hit: "Hit a wall", last_place: "Last place", comeback: "Comeback",
+  final_stretch: "Final stretch", close_finish: "Close finish", race_win: "Race win", race_lose: "Race lose", pass_driver: "Passing a specific driver",
+  boss_grid_start: "Boss: grid start", boss_lead: "Boss: in the lead", boss_boost: "Boss: boost", player_passes_boss: "Player passes the Boss",
+  boss_crash: "Boss: hits a wall", boss_final_stretch: "Boss: final stretch", boss_win: "Boss: wins", boss_lose: "Boss: loses",
+  boss_close_finish: "Boss: close finish", boss_comeback: "Boss: comeback", boss_take_lead: "Boss: takes the lead", boss_taunt: "Boss: taunts",
+  boss_win_vs_dan: "Boss wins vs Dan", boss_lose_vs_dan: "Boss loses to Dan",
+  boss_stun: "Boss stuns you (USED IN THE GAME NOW)", boss_win_vs: "Boss beats the player's driver (by name)", boss_lose_vs: "Boss loses to the player's driver (by name)"
+};
+// the filter chips group the many exact triggers into a few readable moments
+const FAMILY = {
+  grid_greet: "Grid greeting", grid_start: "Grid start", boss_grid_start: "Grid start",
+  take_lead: "Lead", boss_take_lead: "Lead", boss_lead: "Lead", lose_lead: "Lose the lead", player_passes_boss: "Lose the lead",
+  pass: "Pass", got_passed: "Got passed", boost_use: "Boost", boss_boost: "Boost", wall_hit: "Wall hit", boss_crash: "Wall hit",
+  last_place: "Last place", comeback: "Comeback", boss_comeback: "Comeback", final_stretch: "Final stretch", boss_final_stretch: "Final stretch",
+  close_finish: "Close finish", boss_close_finish: "Close finish",
+  race_win: "Win", boss_win: "Win", boss_win_vs: "Win", boss_win_vs_dan: "Win",
+  race_lose: "Lose", boss_lose: "Lose", boss_lose_vs: "Lose", boss_lose_vs_dan: "Lose",
+  pass_driver: "Pair lines", boss_taunt: "Taunt", boss_stun: "Taunt"
+};
+const FAMILY_ORDER = ["Grid greeting", "Grid start", "Lead", "Lose the lead", "Pass", "Got passed", "Boost", "Wall hit", "Last place", "Comeback", "Final stretch", "Close finish", "Win", "Lose", "Pair lines", "Taunt"];
+const SHORT = { boss: "Boss", dan: "Dan", vera: "Vera", rocco: "Rocco", kaz: "Kaz", mika: "Mika", jax: "Jax", lou: "Big Lou", goldie: "Goldie", jin: "Jin", zara: "Zara", glitch: "Glitch",
+                rei: "Rei", pip: "Pip", yuki: "Yuki", moose: "Moose", nova: "Nova", hana: "Hana", dex: "Dex", coral: "Coral", omar: "Omar", tess: "Tess", ken: "Ken", lin: "Lin", bjorn: "Bjorn" };
+
+const store = { get(k, d) { try { const v = localStorage.getItem("banter_" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem("banter_" + k, JSON.stringify(v)); } catch (e) {} } };
+const ticks = new Set(store.get("ticks", []));
+const nameOf = id => DATA.drivers[id] || id;
+for (const l of DATA.lines) {
+  l.fam = FAMILY[l.trigger] || l.trigger;
+  l.hay = [l.text.replace(/\[[^\]]*\]/g, ""), DATA.cast[l.speaker].name, SHORT[l.speaker], TRIGGERS[l.trigger] || l.trigger, l.trigger.replace(/_/g, " "), l.fam, l.target ? nameOf(l.target) : ""].join(" ").toLowerCase();
+}
+const lineById = new Map(DATA.lines.map(l => [l.id, l]));
+
+// ---------------------------------------------------------------- audio (clips load on demand from small companion files)
+let ctx = null, master = null, analyser = null, noiseBuf = null;
+const cache = new Map(), inflight = new Map(), CACHE_MAX = 24;
+let token = 0, current = null, pulseRaf = 0, seq = 0;
+
+function ensureCtx() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.gain.value = +$("#vol").value;
+  analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+  master.connect(analyser); analyser.connect(ctx.destination);
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+function loadText(l) {                 // a tiny script file per clip; scripts load from a folder where fetch() would be blocked
+  return new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "_page_clips/" + l.id + ".js";
+    s.onload = () => { const store_ = window.__clips || {}; const v = store_[l.id]; delete store_[l.id]; s.remove(); v ? res(v) : rej(new Error("empty clip " + l.id)); };
+    s.onerror = () => { s.remove(); rej(new Error("missing clip file for " + l.id)); };
+    document.head.append(s);
+  });
+}
+function remember(id, buf) { cache.delete(id); cache.set(id, buf); while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value); }
+async function getBuf(l, keep = true) {
+  if (cache.has(l.id)) { const b = cache.get(l.id); remember(l.id, b); return b; }
+  if (inflight.has(l.id)) return inflight.get(l.id);
+  const p = (async () => {
+    const bin = atob(await loadText(l)), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const buf = await ctx.decodeAudioData(u.buffer);
+    if (keep) remember(l.id, buf);
+    return buf;
+  })();
+  inflight.set(l.id, p);
+  try { return await p; } finally { inflight.delete(l.id); }
+}
+function shaperCurve(k) { const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } return c; }
+function radioChain(input) {          // narrow, slightly crunchy "comms" sound
+  const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 380;
+  const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3300;
+  const pk = ctx.createBiquadFilter(); pk.type = "peaking"; pk.frequency.value = 1800; pk.gain.value = 4; pk.Q.value = 0.9;
+  const sh = ctx.createWaveShaper(); sh.curve = shaperCurve(2.2); sh.oversample = "2x";
+  const mk = ctx.createGain(); mk.gain.value = 1.25;
+  input.connect(hp); hp.connect(pk); pk.connect(lp); lp.connect(sh); sh.connect(mk);
+  return { out: mk, nodes: [hp, pk, lp, sh, mk] };
+}
+function noiseBurst(when, dur, level, nodes) {   // radio key click
+  const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+  const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2400; f.Q.value = 0.7;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(level, when + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(when); s.stop(when + dur + 0.02);
+  nodes.push(s, f, g);
+}
+function showComm(l) {
+  const c = DATA.cast[l.speaker], box = $("#comm");
+  $("#commImg").src = DATA.images[c.portrait];
+  box.style.setProperty("--c", c.color);
+  box.classList.toggle("boss", l.speaker === "boss");
+  box.classList.remove("on"); void box.offsetWidth; box.classList.add("on");
+}
+function hideComm() { $("#comm").classList.remove("on"); $("#comm").style.setProperty("--p", 0); cancelAnimationFrame(pulseRaf); }
+function pulseLoop() {
+  const data = new Uint8Array(analyser.fftSize);
+  const tick = () => {
+    analyser.getByteTimeDomainData(data);
+    let sum = 0; for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
+    const rms = Math.sqrt(sum / data.length), v = Math.min(1, rms * 3.1 / Math.max(+$("#vol").value, .2));
+    $("#comm").style.setProperty("--p", v.toFixed(3));
+    pulseRaf = requestAnimationFrame(tick);
+  };
+  cancelAnimationFrame(pulseRaf); tick();
+}
+function stopCurrent() {
+  if (!current) return;
+  const c = current; current = null;
+  try { c.src.onended = null; c.src.stop(); } catch (e) {}
+  clearInterval(c.crackle);
+  c.nodes.forEach(n => { try { n.disconnect(); } catch (e) {} });
+  if (c.btn) c.btn.classList.remove("on");
+}
+function stopAll() { seq++; token++; stopCurrent(); hideComm(); }
+
+async function playLine(l, btn, inSequence) {
+  ensureCtx();
+  if (!inSequence) seq++;
+  const mine = ++token;
+  stopCurrent();
+  if (ctx.state === "suspended") await ctx.resume();
+  if (btn) btn.classList.add("loading");
+  let buf;
+  try { buf = await getBuf(l); }
+  catch (e) { if (btn) { btn.classList.remove("loading"); btn.classList.add("error"); } toast("Could not load " + l.id); return; }
+  if (btn) btn.classList.remove("loading");
+  if (mine !== token) return;
+  const nodes = [], radio = $("#radio").checked;
+  const src = ctx.createBufferSource(); src.buffer = buf; nodes.push(src);
+  let out = src;
+  if (radio) { const r = radioChain(src); out = r.out; nodes.push(...r.nodes); }
+  out.connect(master);
+  const t0 = ctx.currentTime + 0.06;
+  let crackle = 0;
+  if (radio) {
+    noiseBurst(t0 - 0.05, 0.05, 0.10, nodes);                                   // key-down click
+    noiseBurst(t0 + buf.duration, 0.07, 0.12, nodes);                           // key-up squelch
+    const n = ctx.createBufferSource(); n.buffer = noiseBuf; n.loop = true;
+    const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 1800;
+    const g = ctx.createGain(); g.gain.value = 0.004;
+    n.connect(hp); hp.connect(g); g.connect(master); n.start(t0); n.stop(t0 + buf.duration + 0.05); nodes.push(n, hp, g);
+    crackle = setInterval(() => { g.gain.setTargetAtTime(Math.random() < 0.16 ? 0.03 + Math.random() * 0.03 : 0.003, ctx.currentTime, 0.01); }, 70);
+  }
+  current = { src, nodes, line: l, btn, crackle };
+  if (btn) btn.classList.add("on");
+  showComm(l); pulseLoop();
+  src.start(t0);
+  return new Promise(res => {
+    src.onended = () => { if (mine !== token) return res(); stopCurrent(); hideComm(); res(); };
+  });
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const btnOf = l => document.querySelector(`button.play[data-id="${l.id}"]`);
+async function playMany(list) {
+  if (!list.length) { toast("Nothing to play with these filters"); return; }
+  stopCurrent(); hideComm();
+  const run = ++seq;
+  for (let i = 0; i < list.length; i++) {
+    if (run !== seq) return;
+    const l = list[i], btn = btnOf(l);
+    if (btn) btn.scrollIntoView({ block: "center", behavior: "smooth" });
+    ensureCtx();
+    for (const nx of list.slice(i + 1, i + 3)) getBuf(nx).catch(() => {});      // warm up the next two clips
+    await playLine(l, btn, true);
+    if (run !== seq) return;
+    await sleep(380);
+  }
+  toast("Finished " + list.length + " lines");
+}
+
+// ---------------------------------------------------------------- page
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); }
+function updateRedo() { $("#btnCopy").textContent = `Copy redo list (${ticks.size})`; store.set("ticks", [...ticks]); }
+function redoText() {
+  const rows = [...ticks].map(id => lineById.get(id)).filter(Boolean).map(l => `- ${l.id} | ${DATA.cast[l.speaker].name} | ${l.text}`);
+  return `REDO LIST (${rows.length})\n` + rows.join("\n");
+}
+
+const rowEls = [], groupEls = [], sectionEls = [];
+const charSel = new Set(), trigSel = new Set();
+
+function build() {
+  $("#titleImg").src = DATA.images.title;
+  const main = $("#main");
+  for (const sid of DATA.order) {
+    const c = DATA.cast[sid];
+    const mine = DATA.lines.filter(l => l.speaker === sid);
+    const sec = el("section", "char"); sec.style.setProperty("--c", c.color); sec.id = "char_" + sid; sec._sid = sid;
+    const head = el("div", "char-head");
+    const th = el("img", "thumb"); th.src = DATA.images[c.portrait]; th.alt = c.name;
+    const nm = el("img", "px name"); nm.src = DATA.images["name_" + sid]; nm.alt = c.name;
+    const meta = el("div", "meta"); meta.append(el("b", null, mine.length + " lines"), " \u00B7 " + c.vibe);
+    meta.firstChild.className = "metacount";
+    const info = el("div"); info.append(nm, meta);
+    head.append(th, info, el("span", "grow"));
+    const playAll = el("button", "btn", "\u25B6 Play all lines of " + (SHORT[sid] === "Boss" ? "the Boss" : SHORT[sid]));
+    playAll.style.borderColor = c.color; playAll.style.color = c.color;
+    playAll.onclick = () => playMany(mine.filter(l => !btnOf(l).closest(".line").hidden));
+    head.append(playAll);
+    sec.append(head);
+    const groups = new Map();
+    for (const l of mine) { if (!groups.has(l.trigger)) groups.set(l.trigger, []); groups.get(l.trigger).push(l); }
+    for (const [trig, ls] of groups) {
+      const det = el("details", "group"); det._total = ls.length; det._sec = sec;
+      const sum = el("summary", null, TRIGGERS[trig] || trig); const cnt = el("span", "count", ` (${ls.length})`); sum.append(cnt); det._cnt = cnt;
+      det.append(sum);
+      const grid = el("div", "lines");
+      for (const l of ls) {
+        const row = el("div", "line"); row._l = l; row._det = det;
+        const redo = el("label", "redo"); const cb = el("input"); cb.type = "checkbox"; cb.checked = ticks.has(l.id);
+        cb.onchange = () => { cb.checked ? ticks.add(l.id) : ticks.delete(l.id); updateRedo(); };
+        redo.append(cb, el("span", null, "redo"));
+        const b = el("button", "play"); b.dataset.id = l.id;
+        if (l.target) b.append(el("span", "chip", nameOf(l.target)));
+        for (const part of l.text.split(/(\[[^\]]*\])/).filter(Boolean)) {      // [tags] are shown dim, they are not spoken
+          b.append(part.startsWith("[") ? el("span", "tag", part + " ") : document.createTextNode(part));
+        }
+        b.onclick = () => playLine(l, b);
+        row.append(redo, b); grid.append(row); rowEls.push(row);
+      }
+      det.append(grid); sec.append(det); groupEls.push(det);
+    }
+    main.append(sec); sectionEls.push(sec);
+  }
+  main.append(Object.assign(el("p", "nomatch", "No lines match these filters."), { id: "nomatch", hidden: true }));
+
+  // filter chips
+  const charBox = $("#charChips");
+  for (const sid of DATA.order) {
+    const c = DATA.cast[sid], b = el("button", "chip-btn"); b.style.setProperty("--c", c.color); b.type = "button";
+    const im = el("img"); im.src = DATA.images[c.portrait]; im.alt = "";
+    b.append(im, document.createTextNode(SHORT[sid] + " "), el("span", "n", String(DATA.lines.filter(l => l.speaker === sid).length)));
+    b.onclick = () => { charSel.has(sid) ? charSel.delete(sid) : charSel.add(sid); b.classList.toggle("on", charSel.has(sid)); applyFilters(); };
+    b.dataset.sid = sid; charBox.append(b);
+  }
+  const trigBox = $("#trigChips");
+  for (const fam of FAMILY_ORDER) {
+    const n = DATA.lines.filter(l => l.fam === fam).length; if (!n) continue;
+    const b = el("button", "chip-btn nothumb"); b.type = "button"; b.dataset.fam = fam;
+    b.append(document.createTextNode(fam + " "), el("span", "n", String(n)));
+    b.onclick = () => { trigSel.has(fam) ? trigSel.delete(fam) : trigSel.add(fam); b.classList.toggle("on", trigSel.has(fam)); applyFilters(); };
+    trigBox.append(b);
+  }
+  $("#counter").innerHTML = `<b>${DATA.lines.length}</b> lines \u00B7 <b>${DATA.order.length}</b> voices`;
+  updateRedo();
+}
+
+function visibleLines() { return rowEls.filter(r => !r.hidden).map(r => r._l); }
+function applyFilters() {
+  const q = $("#search").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const active = q.length > 0 || charSel.size > 0 || trigSel.size > 0;
+  for (const row of rowEls) {
+    const l = row._l;
+    row.hidden = !((!charSel.size || charSel.has(l.speaker)) && (!trigSel.size || trigSel.has(l.fam)) && q.every(t => l.hay.includes(t)));
+  }
+  for (const det of groupEls) {
+    const vis = [...det.querySelectorAll(".line")].filter(r => !r.hidden).length;
+    det.hidden = vis === 0;
+    det._cnt.textContent = vis === det._total ? ` (${det._total})` : ` (${vis} of ${det._total})`;
+    if (active && vis > 0) det.open = true;
+  }
+  for (const sec of sectionEls) {
+    const vis = [...sec.querySelectorAll(".line")].filter(r => !r.hidden).length;
+    sec.hidden = vis === 0;
+    sec.querySelector(".metacount").textContent = vis === DATA.lines.filter(l => l.speaker === sec._sid).length ? vis + " lines" : vis + " lines shown";
+  }
+  const n = visibleLines().length;
+  $("#shown").innerHTML = active ? `Showing <b>${n}</b> of ${DATA.lines.length} lines` : `Showing all <b>${n}</b> lines`;
+  $("#btnPlayVisible").textContent = `\u25B6 Play all visible (${n})`;
+  $("#nomatch").hidden = n > 0;
+  const bar = $("#bar").getBoundingClientRect().height; $("#comm").style.top = Math.round(bar + 10) + "px";
+}
+function clearFilters() {
+  $("#search").value = ""; charSel.clear(); trigSel.clear();
+  document.querySelectorAll(".chip-btn.on").forEach(b => b.classList.remove("on"));
+  applyFilters();
+}
+function playRandom() {
+  const pool = visibleLines(); if (!pool.length) { toast("Nothing visible to pick from"); return; }
+  const l = pool[Math.floor(Math.random() * pool.length)];
+  playLine(l, btnOf(l));
+}
+
+$("#btnRandom").onclick = playRandom;
+$("#btnPlayVisible").onclick = () => playMany(visibleLines());
+$("#btnStop").onclick = stopAll;
+$("#search").oninput = applyFilters;
+$("#btnClearFilters").onclick = clearFilters;
+$("#vol").oninput = e => { if (master) master.gain.value = +e.target.value; store.set("vol", +e.target.value); };
+$("#radio").onchange = e => store.set("radio", e.target.checked);
+$("#btnExpand").onclick = () => groupEls.forEach(d => { if (!d.hidden) d.open = true; });
+$("#btnCollapse").onclick = () => groupEls.forEach(d => d.open = false);
+$("#btnClear").onclick = () => { ticks.clear(); document.querySelectorAll(".redo input").forEach(c => c.checked = false); updateRedo(); toast("Ticks cleared"); };
+$("#btnCopy").onclick = async () => {
+  const text = redoText();
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const t = el("textarea"); t.value = text; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+  toast(ticks.size ? `Copied ${ticks.size} line${ticks.size === 1 ? "" : "s"}` : "Nothing ticked yet");
+};
+$("#vol").value = store.get("vol", 0.8); $("#radio").checked = store.get("radio", true);
+window.addEventListener("resize", () => applyFilters());
+
+build();
+applyFilters();
+
+// ---------------------------------------------------------------- test hooks (used to check the page without a person)
+const params = new URLSearchParams(location.search);
+if (params.has("demo")) {            // freeze the comm box on for a screenshot
+  const sid = params.get("demo"), c = DATA.cast[sid];
+  if (c) { const l = DATA.lines.find(x => x.speaker === sid); showComm(l); $("#comm").style.setProperty("--p", 0.55);
+    groupEls.forEach((d, i) => d.open = i % 4 === 0);
+    const b = btnOf(l); if (b) b.classList.add("on"); }
+}
+if (params.has("selftest")) {
+  (async () => {
+    ensureCtx();
+    const only = (params.get("selftest") || "").split(",").filter(Boolean);         // ?selftest=id1,id2 checks only those clips
+    const list = only.length ? DATA.lines.filter(l => only.includes(l.id)) : DATA.lines;
+    const out = { lines: list.length, buttons: document.querySelectorAll("button.play").length, problems: [], clips: 0 };
+    for (const [k, v] of Object.entries(DATA.images)) {
+      await new Promise(res => { const im = new Image(); im.onload = () => res(); im.onerror = () => { out.problems.push("image failed: " + k); res(); }; im.src = v; });
+    }
+    for (const l of list) {
+      try {
+        const b = await getBuf(l, false);
+        let peak = 0; const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > peak) peak = a; }
+        if (!(b.duration > 0.3)) out.problems.push(l.id + " too short " + b.duration.toFixed(2));
+        if (b.duration > 5.6) out.problems.push(l.id + " long " + b.duration.toFixed(2));
+        if (peak < 0.05) out.problems.push(l.id + " silent");
+        if (peak > 0.999) out.problems.push(l.id + " clipped");
+        out.clips++;
+      } catch (e) { out.problems.push(l.id + " " + (e.message || "failed")); }
+    }
+    if (out.buttons !== DATA.lines.length) out.problems.push("button count mismatch");
+    const pre = $("#selftest"); pre.hidden = false; pre.textContent = "SELFTEST " + JSON.stringify(out);
+    document.title = out.problems.length ? "SELFTEST PROBLEMS " + out.problems.length : "SELFTEST OK " + out.clips + "/" + out.lines;
+  })();
+}
+</script>
+</body>
+</html>

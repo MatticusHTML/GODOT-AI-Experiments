@@ -1,0 +1,28 @@
+config_version=5
+
+[application]
+
+config/name="The Marble Hunter"
+run/main_scene="res://scenes/main_menu.tscn"
+config/features=PackedStringArray("4.8")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Sound="*res://scripts/sound.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[physics]
+
+common/physics_ticks_per_second=120
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=2
+environment/defaults/default_clear_color=Color(0.02, 0.02, 0.04, 1)
