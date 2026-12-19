@@ -8,6 +8,13 @@ stickman art, original characters, stock voices. Not affiliated with anyone.
 Double-click **Play.bat**. The first start takes a little longer while Godot imports the files.
 If the screen stays black or it crashes, use **Play (safe graphics).bat** instead.
 
+Double-click **The Project So Far.bat** for a progress report: a page with videos, GIFs and screenshots of every
+mechanic, recorded from the game itself. The first time it records them (about 5 minutes, in a hidden Godot window
+that never takes focus). Run `"The Project So Far.bat" rebuild` to record them again after changing the game. The
+videos are kept outside the repo, in `D:\GODOT - Hard Drive Assetts\Stick Crime 6 - Project So Far`.
+
+All three launchers find Godot 4.8 on the work laptop or the home PC (or set `GODOT_EXE` to its path).
+
 ## Who's who
 
 - **Dusty** (you): a broke jet-ski repo man with a bamboo staff.
@@ -49,7 +56,9 @@ ANYWHERE
 - Health, food and drink bars. Run out of food or drink and you start losing health. Lie on a beach towel to heal.
 - Blood: sprays, splats on the ground, wounds on the stickmen, drips when badly hurt (can be turned off in Settings).
 - Cars (sedan, pickup, convertible, buggy, sheriff cruiser) with crash damage, dents, falling bumpers, smoke, fire
-  and explosions. You can run people over and pull drivers out.
+  and explosions. You can pull drivers out.
+- Ragdolls: run someone over and they go fully limp (11 physics bones joined like a skeleton) and fly off with the
+  car's speed, while the car keeps going and takes only a scuff. Explosions throw people too. Survivors get back up.
 - Heat level 0 to 5: deputies on foot, then cruisers that chase you. Hide for a while and it cools off.
 - Crabs, flamingos, iguanas, pelicans, dolphins and a very territorial gator.
 - 84 voiced lines across 16 voices, with subtitles.
@@ -63,11 +72,15 @@ ANYWHERE
 - `assets/anim/` the stickman skeleton (`stick_rig.scn`, 31 bones) and its moves (`stick_moves.res`, 43 clips, under
   1 MB). Baked by `tools/bake_anims.gd` from the Universal Animation Library 1 and 2 by Quaternius (CC0). The raw
   pack is not in this project; the tool reads it from the asset library without changing it.
+  These two files are not in the public repo. Rebuild them with:
+  `ANIM_GLB=<...>/UAL1.glb ANIM_GLB2=<...>/UAL2.glb godot --headless --path . -s tools/bake_anims.gd`
+  (the .glb files are under `3D/Animations/Quaternius_Universal_Animation_Library*/Unreal-Godot/` in the asset library).
 - `tools/` the scripts that wrote and recorded the lines (they read the ElevenLabs key from your key folder, never
   from this project)
+  `tools/report/` builds the progress report (`make_report.ps1` records `tests/showcase.gd`, `report.html` is the page)
 - `design/` cost notes, the Suno prompt, raw voice takes
 - `tests/` checks that run on a scratch copy so your saved settings are never touched:
-  `bash tests/run_tests.sh sync`, then `flow` (headless play-through, 36 checks) or `look` (screenshots). `tests/stick_probe.gd` renders a sheet of
+  `bash tests/run_tests.sh sync`, then `flow` (headless play-through, 38 checks) or `look` (screenshots). `tests/stick_probe.gd` renders a sheet of
   stickmen in every pose.
 
 Settings are saved in Godot's user folder for "Stick Crime 6".

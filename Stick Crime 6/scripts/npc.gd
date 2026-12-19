@@ -323,6 +323,11 @@ func scare(from: Vector3) -> void:
 	facing = atan2(-away.x, -away.z)
 
 
+func on_got_up() -> void:
+	if mode == "downed":
+		body.state = "lie"
+
+
 func die() -> void:
 	if role == "partner":
 		if mode == "downed":

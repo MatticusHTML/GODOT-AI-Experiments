@@ -641,6 +641,11 @@ func explosion_at(pos: Vector3, from_car: Car) -> void:
 			if n is Car:
 				(n as Car).take_hit(dmg * 0.6, pos, from_car)
 			else:
+				if n is Actor and d < 5.5:
+					var away: Vector3 = (n as Node3D).global_position - pos
+					away.y = 0.0
+					var push := 9.0 * (1.0 - d / 7.0) + 2.5
+					(n as Actor).ragdoll(away.normalized() * push + Vector3.UP * (push * 0.6 + 2.5))
 				n.take_damage(dmg, pos, from_car, 1.8, 10.0)
 	noise(pos, 60.0, null)
 

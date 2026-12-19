@@ -89,7 +89,7 @@ func setup(p_model: String, p_paint: Color) -> void:
 	_hit_area.collision_mask = 2 | 8
 	var hs := CollisionShape3D.new()
 	var hb := BoxShape3D.new()
-	hb.size = Vector3(spec["wid"] + 0.4, 1.4, spec["len"] + 0.8)
+	hb.size = Vector3(spec["wid"] + 0.4, 1.6, spec["len"] + 1.2)     # a bit past the bumpers, so people go limp before the car touches them
 	hs.shape = hb
 	hs.position.y = 0.8
 	_hit_area.add_child(hs)
@@ -332,6 +332,8 @@ func _physics_process(delta: float) -> void:
 		angular_velocity.y = lerpf(angular_velocity.y, yaw, minf(1.0, delta * 8.0))
 	if flooded and global_position.y < -0.5:
 		linear_velocity = linear_velocity * (1.0 - delta * 2.0)
+	# people first: a person in the way goes flying and the car keeps going (and that isn't a crash)
+	_run_over(delta)
 	# crashes: a sudden loss of speed means we hit something
 	var dv := (_prev_vel - linear_velocity)
 	dv.y *= 0.3
@@ -347,15 +349,17 @@ func _physics_process(delta: float) -> void:
 			_crash_line_cool = 6.0
 			world.crash_bark(jolt)
 	_prev_vel = linear_velocity
-	_run_over(delta)
 	_update_fx(delta)
 
 
 func _run_over(_delta: float) -> void:
-	var sp := linear_velocity.length()
+	# use the speed from before this physics step: if the car already touched the person this step it lost speed
+	var v := _prev_vel if _prev_vel.length() > linear_velocity.length() else linear_velocity
+	var sp := v.length()
 	if sp < 3.5:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
+	var hit_any := false
 	for b in _hit_area.get_overlapping_bodies():
 		if b == self or not b.has_method("take_damage"):
 			continue
@@ -364,19 +368,27 @@ func _run_over(_delta: float) -> void:
 		if _hit_cool.get(b, 0.0) > now:
 			continue
 		var rel: Vector3 = b.global_position - global_position
-		if rel.dot(linear_velocity) < 0.0:
+		if rel.dot(v) < 0.0:
 			continue
 		_hit_cool[b] = now + 1.0
-		var dir := linear_velocity.normalized()
+		hit_any = true
+		var dir := v.normalized()
 		var dmg := sp * 3.6
+		var actor := b as Actor
+		if actor:
+			# the person goes limp first, so their capsule is gone before the car reaches it
+			actor.ragdoll(v * 0.85 + Vector3(0, 2.5 + sp * 0.22, 0) + dir.cross(Vector3.UP) * randf_range(-1.5, 1.5))
 		b.take_damage(dmg, global_position, driver if driver else self, 1.4, 0.0, b.global_position + Vector3.UP)
-		if b is Actor:
-			(b as Actor).knock = dir * sp * 0.75 + Vector3(0, 3.0 + sp * 0.3, 0)
-		linear_velocity *= 0.92
 		Audio.play_at("bump", b.global_position, 0.0, 0.8)
+		Audio.play_at("hit", b.global_position, 2.0, 0.7)
 		if world:
 			world.noise(global_position, 30.0, driver)
-		take_hit(1.0, global_position - global_basis.z * spec["len"] * 0.5 + Vector3.UP * 0.5, null, true)
+		# a person is soft: a scuff on the bumper, not a crash
+		take_hit(0.4, global_position - global_basis.z * spec["len"] * 0.5 + Vector3.UP * 0.5, null, true)
+	if hit_any:
+		linear_velocity = v * 0.97          # a thump you feel, but the car keeps rolling
+		_prev_vel = linear_velocity
+		_crash_cool = maxf(_crash_cool, 0.25)
 
 
 func _update_fx(delta: float) -> void:

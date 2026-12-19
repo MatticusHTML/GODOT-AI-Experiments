@@ -42,6 +42,7 @@ var _drip := 0.0
 var _pool: Node3D
 var _dead_time := 0.0
 var _was_in_water := false
+var _rag_t := 0.0                 # how long they've been a ragdoll (they get up after a while if alive)
 
 
 func setup(p_look: Dictionary, p_name := "Local") -> void:
@@ -87,6 +88,9 @@ func _physics_process(delta: float) -> void:
 	if in_car != null:
 		return
 	attack_cool = maxf(0.0, attack_cool - delta)
+	if body.ragdolling:
+		_follow_ragdoll(delta)
+		return
 	if dead:
 		_dead_time += delta
 		velocity.x = move_toward(velocity.x, 0.0, delta * 8.0)
@@ -327,6 +331,67 @@ func die() -> void:
 			if is_instance_valid(self) and is_inside_tree():
 				_pool = Fx.splat(global_position + forward() * -0.6, 0.2, 1.0 * look.get("size", 1.0)))
 	died.emit(self)
+
+
+# ------------------------------------------------------------------ ragdoll
+
+## Go limp and fly: hit by a car, blown up. The physics bones take over; this body (and the camera, for you)
+## follows the hips. If still alive they get back up once they stop tumbling.
+func ragdoll(vel: Vector3) -> void:
+	if in_car != null or not is_inside_tree():
+		return
+	knock = Vector3.ZERO
+	velocity = Vector3.ZERO
+	aiming = false
+	attack_cool = 0.6
+	_attack_anim = -1.0
+	body.attack_t = -1.0
+	collision_layer = 0
+	collision_mask = 0
+	_rag_t = 0.0
+	var spin := Vector3(randf_range(-6, 6), randf_range(-3, 3), randf_range(-6, 6))
+	body.ragdoll(vel, spin)
+
+
+func _ground_under(p: Vector3) -> Vector3:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.6, p + Vector3.DOWN * 4.0, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit:
+		return hit.position
+	return Vector3(p.x, maxf(p.y - 0.2, WATER_Y - 1.2), p.z)
+
+
+func _follow_ragdoll(delta: float) -> void:
+	_rag_t += delta
+	if dead:
+		_dead_time += delta
+	var c := body.ragdoll_center()
+	# keep the (invisible) capsule under the hips; the physics bones live in the world and don't move with it
+	var g := _ground_under(c)
+	global_position = Vector3(c.x, maxf(minf(g.y, c.y), -30.0), c.z)
+	if dead:
+		return
+	var settled := _rag_t > 2.2 and body.ragdoll_speed() < 1.2
+	if settled or _rag_t > 7.0:
+		_get_up()
+
+
+func _get_up() -> void:
+	var c := body.ragdoll_center()
+	facing = body.ragdoll_yaw(facing)
+	body.end_ragdoll()
+	global_position = _ground_under(c) + Vector3.UP * 0.05
+	body.rotation.y = facing
+	body.state = "idle"
+	collision_layer = 2
+	collision_mask = 1 | 2 | 4
+	velocity = Vector3.ZERO
+	knock = Vector3.ZERO
+	on_got_up()
+
+
+func on_got_up() -> void:
+	pass
 
 
 # ------------------------------------------------------------------ cars

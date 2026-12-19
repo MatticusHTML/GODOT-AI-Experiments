@@ -225,6 +225,7 @@ func _run() -> void:
 	civ3.process_mode = Node.PROCESS_MODE_INHERIT
 	civ3.global_position = car2.global_position - car2.global_basis.z * 9.0 + Vector3.UP * 0.3
 	var hp3: float = civ3.health
+	var car_hp: float = car2.health
 	for attempt in 3:                     # they can step out of the way, so allow a retry
 		civ3.global_position = car2.global_position - car2.global_basis.z * 7.0 + Vector3.UP * 0.3
 		car2.linear_velocity = -car2.global_basis.z * 16.0
@@ -233,6 +234,8 @@ func _run() -> void:
 			break
 		car2.linear_velocity = Vector3.ZERO
 	check(civ3.health < hp3, "running someone over hurts them (%.0f -> %.0f)" % [hp3, civ3.health])
+	check(civ3.body.ragdolling, "and throws them into a ragdoll")
+	check(car2.health > car_hp - 2.0, "the car barely notices (%.1f -> %.1f)" % [car_hp, car2.health])
 	w.player_vehicle_key()
 	await wait(0.5)
 	check(p.in_car == null, "F gets you out")

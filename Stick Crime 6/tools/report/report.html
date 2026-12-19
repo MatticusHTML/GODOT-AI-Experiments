@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stick Crime 6 · The Project So Far</title>
+<style>
+  :root {
+    --bg: #0f1418; --panel: #172028; --panel2: #1e2a34; --line: #2b3a46;
+    --text: #e9eef2; --muted: #9db0bf; --accent: #ffcf4a; --pink: #ff6fa6; --teal: #3ccfc0; --red: #ff5a52; --green: #7be08a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  a { color: var(--teal); }
+  header { padding: 48px 6vw 28px; background: linear-gradient(160deg, #ff8fb2 0%, #ffcf4a 45%, #3ccfc0 100%); color: #14181c; }
+  header h1 { margin: 0; font-size: clamp(34px, 5vw, 60px); letter-spacing: -1px; }
+  header p { margin: 6px 0 0; font-size: 18px; max-width: 760px; }
+  .built { font-size: 13px; opacity: .75; margin-top: 14px; }
+  nav { position: sticky; top: 0; z-index: 5; background: rgba(15,20,24,.94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
+        display: flex; gap: 4px; padding: 8px 6vw; overflow-x: auto; }
+  nav a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 99px; white-space: nowrap; font-size: 14px; }
+  nav a:hover, nav a.on { background: var(--panel2); color: var(--text); }
+  main { padding: 0 6vw 80px; }
+  section { padding-top: 44px; }
+  h2 { font-size: 28px; margin: 0 0 6px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 820px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 28px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 30px; color: var(--accent); line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: 14px; }
+
+  /* the featured player */
+  .stage { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .stage { grid-template-columns: 1fr; } }
+  .player { background: #000; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+  .player video { width: 100%; display: block; aspect-ratio: 16/9; background: #000; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; background: var(--panel); }
+  button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.on { background: var(--accent); color: #14181c; border-color: var(--accent); }
+  .controls .grow { flex: 1; min-width: 120px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; min-width: 88px; text-align: right; }
+  .picker { display: flex; flex-direction: column; gap: 10px; }
+  .pick { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px; border-radius: 10px; }
+  .pick img { width: 110px; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; flex: none; }
+  .pick b { display: block; font-size: 15px; }
+  .pick small { color: var(--muted); font-size: 13px; line-height: 1.3; display: block; }
+  .pick.on { background: var(--panel2); border-color: var(--accent); color: var(--text); }
+  .note { background: var(--panel); border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin-top: 16px; color: var(--muted); }
+  .note b { color: var(--text); }
+
+  /* the damage toy */
+  .toy { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .card h3 { margin: 0 0 4px; font-size: 18px; }
+  .bar { height: 22px; border-radius: 6px; background: var(--panel2); overflow: hidden; margin: 8px 0 4px; }
+  .bar i { display: block; height: 100%; background: var(--green); transition: width .25s; }
+  .big { font-size: 40px; font-weight: 700; line-height: 1; }
+  .cars { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; min-height: 30px; }
+  .cars span { font-size: 22px; }
+
+  /* the mechanics grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform .15s, border-color .15s; }
+  .tile:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .tile .pic { position: relative; aspect-ratio: 16/9; background: #000; }
+  .tile .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile .pic .play { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,.7); border-radius: 99px; padding: 3px 10px; font-size: 12px; }
+  .tile .txt { padding: 12px 14px 14px; }
+  .tile h3 { margin: 0; font-size: 17px; }
+  .tile p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .keys { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+  kbd { background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font-size: 12px; font-family: inherit; }
+  .tag { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #14181c; background: var(--pink); border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+
+  /* status board */
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .board ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+  .board li { margin: 4px 0; }
+  .board h3 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+  table.ctl { border-collapse: collapse; width: 100%; max-width: 720px; }
+  table.ctl td { padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  table.ctl td:first-child { white-space: nowrap; width: 1%; }
+
+  /* lightbox */
+  .lb { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; z-index: 20; padding: 3vw; }
+  .lb.open { display: flex; }
+  .lb .box { width: min(1200px, 100%); }
+  .lb video, .lb img { width: 100%; border-radius: 10px; display: block; background: #000; }
+  .lb .cap { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-top: 10px; color: var(--muted); }
+  .lb .cap b { color: var(--text); }
+  .lb .x { position: absolute; top: 14px; right: 18px; font-size: 22px; }
+  .lb .nav { display: flex; gap: 8px; }
+  .missing { padding: 40px; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Stick Crime 6: The Project So Far</h1>
+  <p>A stickman crime sandbox in a made-up chain of Florida Keys. Every clip on this page was recorded straight out of the game.</p>
+  <div class="built">Recorded {{BUILT}} · Godot 4.8 · Jolt physics</div>
+</header>
+<nav id="nav">
+  <a href="#new">New: ragdolls</a>
+  <a href="#damage">Car damage</a>
+  <a href="#mechanics">Every mechanic</a>
+  <a href="#gallery">Screenshots</a>
+  <a href="#status">Where it's at</a>
+  <a href="#controls">Controls</a>
+</nav>
+<main>
+  <div class="stats">
+    <div class="stat"><b>4</b><span>islands joined by highway bridges</span></div>
+    <div class="stat"><b>11</b><span>physics bones per ragdoll</span></div>
+    <div class="stat"><b>43</b><span>motion-captured moves</span></div>
+    <div class="stat"><b>84</b><span>voiced lines, 16 voices</span></div>
+    <div class="stat"><b>6</b><span>weapons, fists to shotgun</span></div>
+    <div class="stat"><b>5</b><span>cars you can drive and wreck</span></div>
+  </div>
+
+  <section id="new">
+    <h2>New today: people go full ragdoll</h2>
+    <p class="lede">Running someone over used to stop the car dead and hurt it badly. Now the person goes limp the moment the bumper reaches them: hips, spine, head, arms and legs each become their own physics body, joined like a real skeleton, and they fly off with the car's speed. The car shrugs it off and keeps going. Explosions throw people the same way. If they survive, they get back up once they stop tumbling.</p>
+    <div class="stage">
+      <div class="player">
+        <video id="feat" playsinline preload="auto"></video>
+        <div class="controls">
+          <button id="pp">Pause</button>
+          <button data-rate="0.25">¼×</button><button data-rate="0.5">½×</button><button data-rate="1" class="on">1×</button>
+          <button id="back" title="One frame back (,)">◀ frame</button><button id="fwd" title="One frame forward (.)">frame ▶</button>
+          <button id="loop" class="on">Loop</button>
+          <div class="grow"><input id="seek" type="range" min="0" max="1000" value="0"></div>
+          <span class="time" id="tm">0.0 / 0.0 s</span>
+        </div>
+      </div>
+      <div class="picker" id="picker"></div>
+    </div>
+    <div class="note"><b>Try it yourself:</b> press <kbd>F</kbd> by any car, hit <kbd>W</kbd>, and aim for a sidewalk. Use the speed buttons above or <kbd>,</kbd> <kbd>.</kbd> on your keyboard to step through a hit frame by frame.</div>
+  </section>
+
+  <section id="damage">
+    <h2>Cars don't blow up after two people any more</h2>
+    <p class="lede">Hitting a person used to count as a crash into a wall: the car lost all its speed in one physics step, and the game charged it crash damage for that. Drag the slider to see what each hit cost before and after the fix.</p>
+    <div class="card" style="margin-bottom:16px">
+      <label for="spd"><b>Speed when you hit them: <span id="spdv"></span></b></label>
+      <input id="spd" type="range" min="15" max="120" value="75">
+      <div style="margin-top:6px">
+        <label for="mdl">Car: </label>
+        <select id="mdl" style="font:inherit;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 6px">
+          <option value="100">Sedan (100 hp)</option><option value="130">Pickup (130 hp)</option><option value="85">Convertible (85 hp)</option>
+          <option value="140">Sheriff cruiser (140 hp)</option><option value="70">Buggy (70 hp)</option>
+        </select>
+      </div>
+    </div>
+    <div class="toy">
+      <div class="card">
+        <h3>Before</h3>
+        <div class="big" id="oldDmg"></div><div style="color:var(--muted)">damage per person, and the car stopped dead</div>
+        <div class="bar"><i id="oldBar"></i></div>
+        <div id="oldTxt" style="color:var(--muted)"></div>
+        <div class="cars" id="oldPeople"></div>
+      </div>
+      <div class="card">
+        <h3>Now</h3>
+        <div class="big" id="newDmg"></div><div style="color:var(--muted)">damage per person, and the car keeps 97% of its speed</div>
+        <div class="bar"><i id="newBar"></i></div>
+        <div id="newTxt" style="color:var(--muted)"></div>
+        <div class="cars" id="newPeople"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mechanics">
+    <h2>Every mechanic</h2>
+    <p class="lede">Hover a tile to see it move, click it for the full video with sound.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="gallery">
+    <h2>Screenshots</h2>
+    <p class="lede">One still from each recording. Click to enlarge, then use the arrow keys.</p>
+    <div class="grid" id="shots"></div>
+  </section>
+
+  <section id="status">
+    <h2>Where it's at</h2>
+    <div class="board">
+      <div class="card"><h3><span class="dot" style="background:var(--green)"></span>Working</h3><ul>
+        <li>Four islands, the highway bridges, shallow water you can wade</li>
+        <li>Stickmen on a real skeleton with 43 mocap moves</li>
+        <li>Full ragdolls from car hits and explosions, with getting back up</li>
+        <li>Fists, staff, sword, pistol, SMG, shotgun, head shots</li>
+        <li>Five cars with dents, falling bumpers, smoke, fire, explosions</li>
+        <li>Heat 0 to 5 with deputies on foot and in cruisers</li>
+        <li>Food, drink, health, stamina, the gym, beach towels</li>
+        <li>Voiced partner (Sol or Kay), shopkeepers, subtitles</li>
+      </ul></div>
+      <div class="card"><h3><span class="dot" style="background:var(--accent)"></span>Rough edges</h3><ul>
+        <li>No missions or story yet: it's a sandbox</li>
+        <li>People get up from a ragdoll straight into standing (no get-up animation yet)</li>
+        <li>Shot or stabbed people still fall with a canned death animation, only cars and explosions ragdoll</li>
+        <li>Traffic is simple loops, it doesn't swerve</li>
+        <li>No in-game music (the main menu has the theme)</li>
+      </ul></div>
+      <div class="card"><h3><span class="dot" style="background:var(--teal)"></span>Ideas for next</h3><ul>
+        <li>Ragdoll on big hits from the shotgun and the staff</li>
+        <li>A get-up animation from the pack's IdleToLay in reverse</li>
+        <li>Jobs from Big Deb, Earl and Captain Lou</li>
+        <li>Jet-ski repos (Dusty's actual job)</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="controls">
+    <h2>Controls</h2>
+    <table class="ctl">
+      <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <kbd>Shift</kbd> <kbd>Space</kbd></td><td>Move, run, jump</td></tr>
+      <tr><td>Left / right click</td><td>Attack or shoot / aim a gun</td></tr>
+      <tr><td><kbd>1</kbd>–<kbd>6</kbd> or wheel</td><td>Switch weapons</td></tr>
+      <tr><td><kbd>E</kbd> <kbd>Q</kbd> <kbd>T</kbd></td><td>Talk or use, shop, chat with your partner</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Get in a car, or pull the driver out</td></tr>
+      <tr><td>In a car: <kbd>W</kbd> <kbd>S</kbd> <kbd>A</kbd> <kbd>D</kbd> <kbd>Space</kbd> <kbd>H</kbd></td><td>Gas, brake, steer, handbrake, horn</td></tr>
+      <tr><td><kbd>M</kbd> or <kbd>Tab</kbd>, <kbd>Esc</kbd></td><td>Map, pause</td></tr>
+    </table>
+  </section>
+</main>
+
+<div class="lb" id="lb">
+  <button class="x" id="lbx" title="Close (Esc)">✕</button>
+  <div class="box">
+    <div id="lbmedia"></div>
+    <div class="cap"><div><b id="lbt"></b><br><span id="lbd"></span></div>
+      <div class="nav"><button id="lbp">◀</button><button id="lbn">▶</button></div></div>
+  </div>
+</div>
+
+<script>
+const CLIPS = [
+  {id: "carhit", t: "Running people over", d: "They go limp before the bumper reaches them and fly off with the car's speed. The car keeps going at about the same speed.", keys: ["F", "W"], rag: true, isnew: true},
+  {id: "carhit_slowmo", t: "The same hit, in slow motion", d: "Eleven physics bones per stickman, held together with joints that bend like hips, shoulders, elbows and knees.", keys: [], rag: true, isnew: true},
+  {id: "crowd", t: "Through a crowd", d: "Eight people, one pickup. Watch the car-health readout at the top: it barely moves.", keys: ["F", "W"], rag: true, isnew: true},
+  {id: "explosion", t: "Explosions throw people", d: "Blow up a car and anyone standing close gets thrown, harder the closer they were.", keys: [], rag: true, isnew: true},
+  {id: "explore", t: "Exploring", d: "Run, jump and wade around Mango Key. Your partner follows you everywhere.", keys: ["WASD", "Shift", "Space"]},
+  {id: "melee", t: "Melee", d: "Fists, the bamboo staff and the sword, each with its own motion-captured swings.", keys: ["Click", "1-6"]},
+  {id: "guns", t: "Guns", d: "Pistol, SMG and shotgun. Bullets spark off cars, dent them and set them smoking.", keys: ["Right click", "Click"]},
+  {id: "driving", t: "Driving", d: "Sedan, pickup, convertible, buggy and the sheriff cruiser. Your partner rides shotgun.", keys: ["F", "WASD", "Space", "H"]},
+  {id: "cops", t: "Heat and the deputies", d: "Cause trouble and your heat goes up. Deputies come on foot, then in cruisers. Hide and it cools off.", keys: []},
+  {id: "life", t: "Gym, shops and the beach", d: "Work out with Tank to get stronger, buy snacks at the Kwik Stick, lie on a beach towel to heal.", keys: ["E", "Q"]},
+  {id: "talk", t: "Talking", d: "Shopkeepers and locals talk back with voiced lines and subtitles.", keys: ["E", "T"]},
+  {id: "critters", t: "Wildlife", d: "Crabs, flamingos, iguanas, pelicans, dolphins and a very territorial gator.", keys: []},
+  {id: "map", t: "The map", d: "Mango, Gator and Flamingo Key and Pelican Sandbar, joined by the Overseas Highway.", keys: ["M"]},
+  {id: "menu", t: "Main menu", d: "Pick your partner and settings. The Suno theme plays here.", keys: []},
+];
+const $ = (s) => document.querySelector(s);
+const media = (id, ext) => "media/" + id + "." + ext;
+
+// --- featured player
+const feat = $("#feat"), seek = $("#seek"), tm = $("#tm"), pp = $("#pp");
+const rag = CLIPS.filter(c => c.rag);
+function pick(i) {
+  document.querySelectorAll(".pick").forEach((b, k) => b.classList.toggle("on", k === i));
+  feat.src = media(rag[i].id, "mp4");
+  feat.poster = media(rag[i].id, "png");
+  feat.play().catch(() => {});
+}
+rag.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.className = "pick";
+  b.innerHTML = `<img src="${media(c.id, "png")}" alt=""><div><b>${c.t}</b><small>${c.d}</small></div>`;
+  b.onclick = () => pick(i);
+  $("#picker").appendChild(b);
+});
+feat.muted = true;
+feat.loop = true;
+pick(0);
+pp.onclick = () => feat.paused ? feat.play() : feat.pause();
+feat.onplay = () => pp.textContent = "Pause";
+feat.onpause = () => pp.textContent = "Play";
+document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => {
+  feat.playbackRate = +b.dataset.rate;
+  document.querySelectorAll("[data-rate]").forEach(x => x.classList.toggle("on", x === b));
+});
+const step = (n) => { feat.pause(); feat.currentTime = Math.max(0, feat.currentTime + n / 30); };
+$("#back").onclick = () => step(-1);
+$("#fwd").onclick = () => step(1);
+$("#loop").onclick = (e) => { feat.loop = !feat.loop; e.target.classList.toggle("on", feat.loop); };
+feat.ontimeupdate = () => {
+  if (!feat.duration) return;
+  seek.value = feat.currentTime / feat.duration * 1000;
+  tm.textContent = feat.currentTime.toFixed(1) + " / " + feat.duration.toFixed(1) + " s";
+};
+seek.oninput = () => { if (feat.duration) feat.currentTime = seek.value / 1000 * feat.duration; };
+feat.onclick = () => { feat.muted = !feat.muted; };
+
+// --- damage toy (numbers from car.gd, before and after the fix)
+const spd = $("#spd"), mdl = $("#mdl");
+function toy() {
+  const mph = +spd.value, ms = mph * 0.44704, hp = +mdl.value;
+  $("#spdv").textContent = mph + " mph";
+  // before: the person stopped the car, so the "jolt" was the whole speed: (jolt - 5) * 2.4, plus 1 for the bump
+  const oldD = Math.max(0, ms - 5) * 2.4 + 1;
+  const newD = 0.4;
+  // a car under 20% health catches fire and burns down to an explosion on its own
+  const oldN = Math.max(1, Math.ceil((hp * 0.8) / oldD));
+  const newN = Math.ceil((hp * 0.8) / newD);
+  $("#oldDmg").textContent = oldD.toFixed(0) + " hp";
+  $("#newDmg").textContent = newD.toFixed(1) + " hp";
+  $("#oldBar").style.width = Math.max(0, 100 - oldD / hp * 100) + "%";
+  $("#oldBar").style.background = oldD / hp > 0.45 ? "var(--red)" : "var(--accent)";
+  $("#newBar").style.width = (100 - newD / hp * 100) + "%";
+  $("#oldTxt").textContent = `Car health after one person: ${Math.max(0, hp - oldD).toFixed(0)} / ${hp}. On fire and doomed after ${oldN} ${oldN === 1 ? "person" : "people"}.`;
+  $("#newTxt").textContent = `Car health after one person: ${(hp - newD).toFixed(1)} / ${hp}. It would take ${newN} people to set it on fire.`;
+  $("#oldPeople").innerHTML = "🧍".repeat(Math.min(oldN, 12)) + " 💥";
+  $("#newPeople").innerHTML = "🧍".repeat(12) + " … and counting";
+}
+spd.oninput = toy; mdl.onchange = toy; toy();
+
+// --- mechanics grid and screenshots
+const grid = $("#grid"), shots = $("#shots");
+CLIPS.forEach((c, i) => {
+  const t = document.createElement("div");
+  t.className = "tile";
+  const keys = c.keys.map(k => `<kbd>${k}</kbd>`).join("");
+  t.innerHTML = `<div class="pic"><img src="${media(c.id, "png")}" alt="" loading="lazy"><span class="play">▶ video</span></div>
+    <div class="txt"><h3>${c.t}${c.isnew ? '<span class="tag">new</span>' : ""}</h3><p>${c.d}</p>${keys ? `<div class="keys">${keys}</div>` : ""}</div>`;
+  const img = t.querySelector("img");
+  t.onmouseenter = () => img.src = media(c.id, "gif");
+  t.onmouseleave = () => img.src = media(c.id, "png");
+  img.onerror = () => { if (img.src.endsWith(".gif")) img.src = media(c.id, "png"); };
+  t.onclick = () => openLb(i, "video");
+  grid.appendChild(t);
+  const s = document.createElement("div");
+  s.className = "tile";
+  s.innerHTML = `<div class="pic"><img src="${media(c.id, "png")}" alt="" loading="lazy"></div><div class="txt"><h3>${c.t}</h3></div>`;
+  s.onclick = () => openLb(i, "image");
+  shots.appendChild(s);
+});
+
+// --- lightbox
+let lbI = 0, lbKind = "video";
+function openLb(i, kind) {
+  lbI = (i + CLIPS.length) % CLIPS.length; lbKind = kind;
+  const c = CLIPS[lbI];
+  $("#lbmedia").innerHTML = kind === "video"
+    ? `<video src="${media(c.id, "mp4")}" poster="${media(c.id, "png")}" controls autoplay playsinline></video>`
+    : `<img src="${media(c.id, "png")}" alt="">`;
+  $("#lbt").textContent = c.t;
+  $("#lbd").textContent = c.d;
+  $("#lb").classList.add("open");
+  feat.pause();
+}
+function closeLb() { $("#lb").classList.remove("open"); $("#lbmedia").innerHTML = ""; }
+$("#lbx").onclick = closeLb;
+$("#lb").onclick = (e) => { if (e.target.id === "lb") closeLb(); };
+$("#lbp").onclick = () => openLb(lbI - 1, lbKind);
+$("#lbn").onclick = () => openLb(lbI + 1, lbKind);
+document.addEventListener("keydown", (e) => {
+  if ($("#lb").classList.contains("open")) {
+    if (e.key === "Escape") closeLb();
+    if (e.key === "ArrowLeft") openLb(lbI - 1, lbKind);
+    if (e.key === "ArrowRight") openLb(lbI + 1, lbKind);
+    return;
+  }
+  if (e.key === ",") step(-1);
+  if (e.key === ".") step(1);
+  if (e.key === " " && e.target === document.body) { e.preventDefault(); pp.click(); }
+});
+
+// --- nav highlight
+const secs = [...document.querySelectorAll("section")];
+addEventListener("scroll", () => {
+  let cur = secs[0].id;
+  for (const s of secs) if (s.getBoundingClientRect().top < 120) cur = s.id;
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + cur));
+});
+</script>
+</body>
+</html>

@@ -312,6 +312,9 @@ func build(p_look: Dictionary) -> void:
 	for ch in get_children():
 		ch.queue_free()
 	weapon_node = null
+	ragdolling = false
+	_sim = null
+	_rag_bodies.clear()
 	_surf = null
 	_brows.clear()
 	_wounds = 0
@@ -623,6 +626,10 @@ func _move_len(move: String) -> float:
 func _process(delta: float) -> void:
 	if tree == null:
 		return
+	if ragdolling:
+		# nothing animates the skeleton now, so poke it: the physics bones only reach the mesh when it updates
+		sk.set_bone_pose_rotation(0, sk.get_bone_pose_rotation(0))
+		return
 	_clock += delta
 	# what the whole body does
 	var want: String = look.get("idle", "idle")
@@ -704,3 +711,151 @@ func _process(delta: float) -> void:
 	for brow in _brows:
 		var side: float = brow.get_meta("side")
 		brow.rotation.z = (-0.35 if face_mood == 1 else (0.3 if face_mood == 2 else 0.0)) * side
+
+
+# ------------------------------------------------------------------ ragdoll
+
+## The bones that get a physics body when the stickman goes limp:
+## bone: [the bone (or point) the body reaches to, radius, mass, how far it swings (deg), how far it twists (deg)]
+const RAG := {
+	"pelvis":     ["spine_02", 0.14, 14.0, 0.0, 0.0],
+	"spine_02":   ["neck_01", 0.13, 16.0, 35.0, 25.0],
+	"Head":       ["@head", 0.2, 5.0, 40.0, 40.0],
+	"upperarm_l": ["lowerarm_l", 0.06, 2.5, 80.0, 40.0],
+	"upperarm_r": ["lowerarm_r", 0.06, 2.5, 80.0, 40.0],
+	"lowerarm_l": ["@hand_l", 0.05, 1.8, 70.0, 20.0],
+	"lowerarm_r": ["@hand_r", 0.05, 1.8, 70.0, 20.0],
+	"thigh_l":    ["calf_l", 0.075, 8.0, 60.0, 20.0],
+	"thigh_r":    ["calf_r", 0.075, 8.0, 60.0, 20.0],
+	"calf_l":     ["@foot_l", 0.065, 4.5, 65.0, 10.0],
+	"calf_r":     ["@foot_r", 0.065, 4.5, 65.0, 10.0],
+}
+const RAG_LAYER := 16                # its own layer: hits the ground, the scenery and cars, never other people
+
+var ragdolling := false
+var _sim: PhysicalBoneSimulator3D
+var _rag_bodies: Array[PhysicalBone3D] = []
+
+
+func _rag_end(bone: String, reach: String) -> Vector3:
+	match reach:
+		"@head":
+			return _head_c + Vector3(0, 0.08, 0)
+		"@hand_l", "@hand_r":
+			var sd := reach.right(1)
+			return _p("hand_" + sd).lerp(_p("middle_01_" + sd), 0.6)
+		"@foot_l", "@foot_r":
+			return _p("foot_" + reach.right(1))
+	return _p(reach)
+
+
+## Go fully limp: every main bone becomes a physics body joined to its neighbours, and the whole body
+## takes off at `vel`. Legs get a bit more than the head, so a hit at shin height flips people over.
+func ragdoll(vel: Vector3, spin := Vector3.ZERO) -> void:
+	if sk == null:
+		return
+	if ragdolling:
+		for b in _rag_bodies:
+			if is_instance_valid(b):
+				b.linear_velocity += vel
+		return
+	ragdolling = true
+	if tree:
+		tree.active = false
+	_sim = PhysicalBoneSimulator3D.new()
+	sk.add_child(_sim)
+	_rag_bodies.clear()
+	for bone in RAG:
+		var spec: Array = RAG[bone]
+		var bi := sk.find_bone(bone)
+		if bi < 0:
+			continue
+		var rest := sk.get_bone_global_rest(bi)
+		var a := rest.origin
+		var b: Vector3 = _rag_end(bone, spec[0])
+		var mid_local := rest.affine_inverse() * ((a + b) * 0.5)
+		var dir_local := (rest.basis.inverse() * (b - a)).normalized()
+		var length := a.distance_to(b)
+		var pb := PhysicalBone3D.new()
+		pb.name = "Rag_" + bone
+		pb.bone_name = bone
+		pb.body_offset = Transform3D(Basis(), mid_local)
+		pb.mass = spec[2]
+		pb.friction = 0.9
+		pb.bounce = 0.05
+		pb.linear_damp = 0.1
+		pb.angular_damp = 1.5
+		pb.collision_layer = RAG_LAYER
+		pb.collision_mask = 1 | 4
+		var cs := CollisionShape3D.new()
+		if spec[0] == "@head":
+			var sp := SphereShape3D.new()
+			sp.radius = spec[1]
+			cs.shape = sp
+		else:
+			var cap := CapsuleShape3D.new()
+			cap.radius = spec[1]
+			cap.height = maxf(length, spec[1] * 2.0 + 0.01)
+			cs.shape = cap
+			var y := dir_local
+			var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+			cs.basis = Basis(x, y, x.cross(y))
+		pb.add_child(cs)
+		if bone != "pelvis":
+			pb.joint_type = PhysicalBone3D.JOINT_TYPE_CONE
+			pb.joint_offset = Transform3D(Basis(), -mid_local)        # the joint sits where the bone starts
+			pb.set("joint_constraints/swing_span", spec[3])
+			pb.set("joint_constraints/twist_span", spec[4])
+		_sim.add_child(pb)
+		_rag_bodies.append(pb)
+	_sim.physical_bones_start_simulation()
+	for pb in _rag_bodies:
+		var legs: bool = pb.bone_name.begins_with("thigh") or pb.bone_name.begins_with("calf")
+		var top: bool = pb.bone_name == "Head" or pb.bone_name == "spine_02"
+		var k: float = 1.15 if legs else (0.85 if top else 1.0)
+		pb.linear_velocity = Vector3(vel.x * k, vel.y * (0.9 if legs else 1.0), vel.z * k)
+		pb.angular_velocity = spin
+
+
+func ragdoll_center() -> Vector3:
+	for b in _rag_bodies:
+		if is_instance_valid(b) and b.bone_name == "pelvis":
+			return b.global_position
+	return global_position
+
+
+func ragdoll_speed() -> float:
+	var top := 0.0
+	for b in _rag_bodies:
+		if is_instance_valid(b):
+			top = maxf(top, b.linear_velocity.length())
+	return top
+
+
+## Which way the body lies, pelvis to head (flat), so people get up facing that way.
+func ragdoll_yaw(fallback: float) -> float:
+	var head := Vector3.INF
+	for b in _rag_bodies:
+		if is_instance_valid(b) and b.bone_name == "Head":
+			head = b.global_position
+	if head == Vector3.INF:
+		return fallback
+	var d := head - ragdoll_center()
+	if Vector2(d.x, d.z).length() < 0.2:
+		return fallback
+	return atan2(-d.x, -d.z)
+
+
+func end_ragdoll() -> void:
+	if not ragdolling:
+		return
+	ragdolling = false
+	if _sim:
+		_sim.physical_bones_stop_simulation()
+		_sim.queue_free()
+		_sim = null
+	_rag_bodies.clear()
+	for i in sk.get_bone_count():
+		sk.reset_bone_pose(i)
+	if tree:
+		tree.active = true
