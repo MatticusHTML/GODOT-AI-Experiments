@@ -1,0 +1,14 @@
+{
+  // Matticus HQ Godot game servers: room-code lobby + relay for Godot games.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "matticus-hq-godot-game-servers",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "GameRoom" }]
+  },
+  // The free plan needs SQLite-backed Durable Objects.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom"] }]
+}
