@@ -28,3 +28,6 @@ desktop.ini
 *.key
 *api*key*
 *API*Key*
+
+# Commercial videos live on YouTube, keep them out of git
+Commercial/**/*.mp4
