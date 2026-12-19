@@ -1,0 +1,205 @@
+{
+ "title": "Neon Racers - Commercial 2",
+ "cast": {
+  "host": {
+   "name": "THE HOST",
+   "voice": "DduhIyyKkOosbP8VefhP",
+   "portrait": "host",
+   "color": "ffd34d",
+   "note": "big arena / game-show announcer"
+  },
+  "dan": {
+   "name": "DAN THE FROG",
+   "voice": "TX3LPaxmHKxFdv7VOQHJ",
+   "portrait": "kaeru",
+   "color": "aaff00"
+  },
+  "rocco": {
+   "name": "ROCCO BLAZE",
+   "voice": "SOYHLrjzK2X1ezoPC6cr",
+   "portrait": "tora",
+   "color": "ffff3f"
+  },
+  "vera": {
+   "name": "VERA NIGHT",
+   "voice": "pFZP5JQG7iQjIQuC4Bku",
+   "portrait": "yurei",
+   "color": "c77dff"
+  },
+  "kaz": {
+   "name": "KAZ MORI",
+   "voice": "IKne3meq5aSn9XLyUdCD",
+   "portrait": "kaminari",
+   "color": "00e5ff"
+  },
+  "jax": {
+   "name": "JAX VEGA",
+   "voice": "pNInz6obpgDQGcFmaJgB",
+   "portrait": "oni",
+   "color": "ff0054"
+  },
+  "mika": {
+   "name": "MIKA SATO",
+   "voice": "FGY2WhTYpPnrIDTdsKH5",
+   "portrait": "raijin",
+   "color": "ff2bd6"
+  },
+  "lou": {
+   "name": "BIG LOU",
+   "voice": "nPczCjzI2devNBz1zQrb",
+   "portrait": "shogun",
+   "color": "ff9f1c"
+  },
+  "goldie": {
+   "name": "GOLDIE BANKS",
+   "voice": "XrExE9yKIg1WjnnlVkGX",
+   "portrait": "hikari",
+   "color": "ff70a6"
+  },
+  "glitch": {
+   "name": "GLITCH",
+   "voice": "cgSgspJ2msm6clMCkdW9",
+   "portrait": "denki",
+   "color": "00ff9f"
+  },
+  "zara": {
+   "name": "ZARA VENOM",
+   "voice": "EXAVITQu4vr4xnSDxMaL",
+   "portrait": "akuma",
+   "color": "d100d1"
+  }
+ },
+ "lines": [
+  {
+   "id": "h1",
+   "who": "host",
+   "say": "[excited] Welcome, racing fans, to NEON RACERS! Drop that coin, and let's GO!",
+   "section": "boot"
+  },
+  {
+   "id": "h2",
+   "who": "host",
+   "say": "[excited] Twenty-four wild drivers, twenty-four rides, ZERO chill!",
+   "section": "roster"
+  },
+  {
+   "id": "d1",
+   "who": "dan",
+   "say": "Excuse me, frog coming through!",
+   "section": "roster",
+   "banter": "dan_pass_1"
+  },
+  {
+   "id": "r1",
+   "who": "rocco",
+   "say": "[laughs] Twenty-four? I only count the ones behind me!",
+   "section": "roster"
+  },
+  {
+   "id": "h3",
+   "who": "host",
+   "say": "Battle brand new rivals every race, across three glowing worlds: Neon Harbor, Ribbit Bayou, and Frogstar Highway!",
+   "section": "worlds"
+  },
+  {
+   "id": "d2",
+   "who": "dan",
+   "say": "Bayou's MY swamp! Respect the mushrooms!",
+   "section": "worlds"
+  },
+  {
+   "id": "v1",
+   "who": "vera",
+   "say": "[deadpan] Rainbow road. Pretty, cold, and absolutely unforgiving.",
+   "section": "worlds"
+  },
+  {
+   "id": "h4",
+   "who": "host",
+   "say": "[excited] Hit the warp boost, and paint the night with your trail!",
+   "section": "boost"
+  },
+  {
+   "id": "k1",
+   "who": "kaz",
+   "say": "Here comes the boost!",
+   "section": "boost",
+   "banter": "kaz_boost_use_4"
+  },
+  {
+   "id": "j1",
+   "who": "jax",
+   "say": "[smug] Nice trail, pal. Mine's better.",
+   "section": "boost"
+  },
+  {
+   "id": "h5",
+   "who": "host",
+   "say": "And these drivers TALK! Watch the corner for who's on the radio!",
+   "section": "banter"
+  },
+  {
+   "id": "m1",
+   "who": "mika",
+   "say": "Enjoy that. I bite back.",
+   "section": "banter",
+   "banter": "mika_lose_lead_1"
+  },
+  {
+   "id": "h6",
+   "who": "host",
+   "say": "[excited] Make it yours in the GARAGE! Paint, underglow, plates, tyres, even engine upgrades!",
+   "section": "garage"
+  },
+  {
+   "id": "g1",
+   "who": "goldie",
+   "say": "Darlings, the star has arrived.",
+   "section": "garage",
+   "banter": "goldie_grid_start_1"
+  },
+  {
+   "id": "h7",
+   "who": "host",
+   "say": "Or just cruise Free Drive: a whole village, an oval, and a crowd of new friends!",
+   "section": "free"
+  },
+  {
+   "id": "gl1",
+   "who": "glitch",
+   "say": "Turbo glitch, activated!",
+   "section": "free",
+   "banter": "glitch_boost_use_1"
+  },
+  {
+   "id": "h8",
+   "who": "host",
+   "say": "Keyboard or gamepad, it all just works!",
+   "section": "controls"
+  },
+  {
+   "id": "z1",
+   "who": "zara",
+   "say": "Fine. But I'm still winning.",
+   "section": "controls"
+  },
+  {
+   "id": "h9",
+   "who": "host",
+   "say": "[lower voice] Win every race... and something is waiting at the finish line.",
+   "section": "controls"
+  },
+  {
+   "id": "d3",
+   "who": "dan",
+   "say": "[nervous] Ribbit... what was that?",
+   "section": "tease"
+  },
+  {
+   "id": "h10",
+   "who": "host",
+   "say": "[excited] NEON RACERS! Coming soon!",
+   "section": "card"
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-# The Neon Frog Racer
+# Neon Racers
 
 A retro neon night racing game made in Godot 4.8. 24 drivers, 3 races, one frog.
 

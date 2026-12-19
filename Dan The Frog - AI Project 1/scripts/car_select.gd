@@ -167,7 +167,7 @@ func _show(car: Dictionary) -> void:
 	current = car
 	if model:
 		model.queue_free()
-	model = CarBuilder.build(car)
+	model = CarBuilder.build(Garage.styled(car))   # shows the look you gave this car in the Garage
 	turntable.add_child(model)
 	portrait.texture = Game.portrait(car)
 	driver_label.text = String(car.driver)

@@ -30,6 +30,12 @@ func play_menu() -> void:
 	_play(_choose(MENU_SONGS, Settings.menu_song, "menu"))
 
 
+## Bring the music in gently instead of at full volume (used when the menu appears after the start-up sequence).
+func fade_in(seconds: float) -> void:
+	player.volume_db = -40.0
+	create_tween().tween_property(player, "volume_db", 0.0, seconds)
+
+
 func play_race() -> void:
 	mode = "race"
 	_play(_choose(RACE_SONGS, Settings.race_song, "race"))
@@ -75,4 +81,5 @@ func _play(path: String) -> void:
 	var stream: AudioStream = load(path)
 	stream.set("loop", true)
 	player.stream = stream
+	player.volume_db = 0.0   # a fade-in may have been cut short by a quick scene change
 	player.play()

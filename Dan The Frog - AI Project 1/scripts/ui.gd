@@ -6,6 +6,17 @@ const PINK := Color("ff2bd6")
 const YELLOW := Color("ffe14d")
 
 
+## IMPORTANT: text drawn straight onto the screen with draw_string() comes out as solid blocks unless a Label that uses
+## the same font is alive at the same time (the font's letters are only prepared while some Label holds them).
+## Anything that draws with draw_string (the logo, the start-up screens) calls this first: it puts a Label with every
+## letter just off the top of the screen, under `parent`, and leaves it there until `parent` goes away.
+static func warm_font(parent: Node) -> void:
+	var l := label("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .:-!?/%", 48)
+	l.modulate.a = 0.05
+	l.position.y = -100.0   # off the top of the screen, so nobody sees it
+	parent.add_child(l)
+
+
 static func font() -> Font:
 	return load("res://assets/fonts/retro.fnt")
 

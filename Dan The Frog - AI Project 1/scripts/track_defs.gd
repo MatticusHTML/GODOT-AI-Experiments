@@ -91,14 +91,20 @@ const LEVELS := [
 const RIVAL_BOOST_SHARE := 0.667
 ## How big the Final Boss's boost tank is, compared to yours. 1.0 = exactly the same as the player's.
 const BOSS_BOOST_SHARE := 1.0
-## How long the Final Boss's one-time STUN lasts, in seconds. Your controls are ignored for this long.
+## How many times the Final Boss stuns you in one boss race.
+const STUNS_PER_RACE := 2
+## How long each STUN lasts, in seconds. Your controls are ignored for this long.
 const STUN_DURATION := 1.0
-## When the stun may happen, as a share of the way to the finish line (0.30 = 30 % of the race).
-## It picks a random moment between these two, then waits for a safe stretch of road.
-const STUN_EARLIEST := 0.30
-const STUN_LATEST := 0.70
-## It never happens in the last part of the race (0.85 = the final 15 % is always safe).
+## When each stun may happen, as a share of the way to the finish line (0.25 = 25 % of the race). Each stun has its own
+## window, so they are spaced apart: stun 1 picks a random moment in the first window, stun 2 in the second, then
+## each waits for a safe stretch of road. (STUNS_PER_RACE uses this many windows: add a window to allow more stuns.)
+const STUN_WINDOWS := [Vector2(0.25, 0.45), Vector2(0.55, 0.75)]
+## It never happens in the first part of the race (0.15 = the opening 15 % is always safe)...
+const STUN_NEVER_BEFORE := 0.15
+## ...nor in the last part (0.85 = the final 15 % is always safe).
 const STUN_NEVER_AFTER := 0.85
+## At least this many seconds pass between the end of one stun and the start of the next.
+const STUN_MIN_GAP := 15.0
 
 ## The bonus race against the Final Boss. It isn't one of the LEVELS above:
 ## you get to it from the FINAL CHALLENGER button after winning race 3.

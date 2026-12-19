@@ -1,0 +1,742 @@
+{
+ "speakers": {
+  "dusty": {
+   "name": "Dusty",
+   "title": "you, a broke jet-ski repo man"
+  },
+  "sol": {
+   "name": "Sol",
+   "title": "your partner, ex-bartender, all hustle"
+  },
+  "kay": {
+   "name": "Kay",
+   "title": "your other partner, chaos with a phone"
+  },
+  "earl": {
+   "name": "Earl",
+   "title": "Earl's Bait & Tackle (and other bait)"
+  },
+  "deb": {
+   "name": "Big Deb",
+   "title": "Kwik Stick, night shift since forever"
+  },
+  "tank": {
+   "name": "Tank",
+   "title": "Swole Shoal Gym"
+  },
+  "gary": {
+   "name": "Gator Gary",
+   "title": "lives in a trailer with Chomps"
+  },
+  "moon": {
+   "name": "Moonbeam",
+   "title": "surfer, philosopher, unemployed"
+  },
+  "rosa": {
+   "name": "Rosa",
+   "title": "Rosa's Conch Shack"
+  },
+  "brandi": {
+   "name": "Brandi",
+   "title": "beach influencer, 31 followers"
+  },
+  "lou": {
+   "name": "Captain Lou",
+   "title": "The Salty Stick, stool number 3"
+  },
+  "deputy": {
+   "name": "Deputy",
+   "title": "Stick County Sheriff"
+  },
+  "grumpy": {
+   "name": "Local",
+   "title": ""
+  },
+  "scared_m": {
+   "name": "Local",
+   "title": ""
+  },
+  "scared_f": {
+   "name": "Local",
+   "title": ""
+  },
+  "chill_f": {
+   "name": "Local",
+   "title": ""
+  }
+ },
+ "lines": [
+  {
+   "id": "dusty_eat_1",
+   "speaker": "dusty",
+   "group": "eat",
+   "text": "Mm. Gas station gourmet.",
+   "sub": "Mm. Gas station gourmet.",
+   "file": "res://assets/voices/dusty_eat_1.ogg"
+  },
+  {
+   "id": "dusty_drink_1",
+   "speaker": "dusty",
+   "group": "drink",
+   "text": "[sighs] Oh, that hits the spot.",
+   "sub": "Oh, that hits the spot.",
+   "file": "res://assets/voices/dusty_drink_1.ogg"
+  },
+  {
+   "id": "dusty_crash_1",
+   "speaker": "dusty",
+   "group": "crash",
+   "text": "Who put that there?!",
+   "sub": "Who put that there?!",
+   "file": "res://assets/voices/dusty_crash_1.ogg"
+  },
+  {
+   "id": "dusty_hurt_1",
+   "speaker": "dusty",
+   "group": "hurt",
+   "text": "Ow! Okay, okay!",
+   "sub": "Ow! Okay, okay!",
+   "file": "res://assets/voices/dusty_hurt_1.ogg"
+  },
+  {
+   "id": "dusty_fight_1",
+   "speaker": "dusty",
+   "group": "fight",
+   "text": "You picked the wrong stick, buddy.",
+   "sub": "You picked the wrong stick, buddy.",
+   "file": "res://assets/voices/dusty_fight_1.ogg"
+  },
+  {
+   "id": "dusty_gym_1",
+   "speaker": "dusty",
+   "group": "gym",
+   "text": "One more rep... [grunts] nope.",
+   "sub": "One more rep... nope.",
+   "file": "res://assets/voices/dusty_gym_1.ogg"
+  },
+  {
+   "id": "dusty_carjack_1",
+   "speaker": "dusty",
+   "group": "carjack",
+   "text": "Sorry, pal. I need this more than you.",
+   "sub": "Sorry, pal. I need this more than you.",
+   "file": "res://assets/voices/dusty_carjack_1.ogg"
+  },
+  {
+   "id": "dusty_cops_1",
+   "speaker": "dusty",
+   "group": "cops",
+   "text": "Oh great. The deputies.",
+   "sub": "Oh great. The deputies.",
+   "file": "res://assets/voices/dusty_cops_1.ogg"
+  },
+  {
+   "id": "dusty_broke_1",
+   "speaker": "dusty",
+   "group": "broke",
+   "text": "I'm broke. Like, stick broke.",
+   "sub": "I'm broke. Like, stick broke.",
+   "file": "res://assets/voices/dusty_broke_1.ogg"
+  },
+  {
+   "id": "sol_greet_1",
+   "speaker": "sol",
+   "group": "greet",
+   "text": "Took you long enough. Let's go make some bad decisions.",
+   "sub": "Took you long enough. Let's go make some bad decisions.",
+   "file": "res://assets/voices/sol_greet_1.ogg"
+  },
+  {
+   "id": "sol_chat_1",
+   "speaker": "sol",
+   "group": "chat",
+   "text": "Rule one in the Keys: never trust a guy with a boat and no fish.",
+   "sub": "Rule one in the Keys: never trust a guy with a boat and no fish.",
+   "file": "res://assets/voices/sol_chat_1.ogg"
+  },
+  {
+   "id": "sol_chat_2",
+   "speaker": "sol",
+   "group": "chat",
+   "text": "I used to pour drinks at the Salty Stick. Now I pour gasoline on our problems.",
+   "sub": "I used to pour drinks at the Salty Stick. Now I pour gasoline on our problems.",
+   "file": "res://assets/voices/sol_chat_2.ogg"
+  },
+  {
+   "id": "sol_chat_3",
+   "speaker": "sol",
+   "group": "chat",
+   "text": "You and me, Dusty. Partners in crime, with better tans.",
+   "sub": "You and me, Dusty. Partners in crime, with better tans.",
+   "file": "res://assets/voices/sol_chat_3.ogg"
+  },
+  {
+   "id": "sol_fight_1",
+   "speaker": "sol",
+   "group": "fight",
+   "text": "Oh, you wanna go? Let's go!",
+   "sub": "Oh, you wanna go? Let's go!",
+   "file": "res://assets/voices/sol_fight_1.ogg"
+  },
+  {
+   "id": "sol_hurt_1",
+   "speaker": "sol",
+   "group": "hurt",
+   "text": "[gasps] He hit me! Do something!",
+   "sub": "He hit me! Do something!",
+   "file": "res://assets/voices/sol_hurt_1.ogg"
+  },
+  {
+   "id": "sol_car_1",
+   "speaker": "sol",
+   "group": "car",
+   "text": "Drive like you stole it. Because you did.",
+   "sub": "Drive like you stole it. Because you did.",
+   "file": "res://assets/voices/sol_car_1.ogg"
+  },
+  {
+   "id": "sol_crash_1",
+   "speaker": "sol",
+   "group": "crash",
+   "text": "Dusty! Eyes on the road!",
+   "sub": "Dusty! Eyes on the road!",
+   "file": "res://assets/voices/sol_crash_1.ogg"
+  },
+  {
+   "id": "sol_cops_1",
+   "speaker": "sol",
+   "group": "cops",
+   "text": "Deputies! Lose them, lose them!",
+   "sub": "Deputies! Lose them, lose them!",
+   "file": "res://assets/voices/sol_cops_1.ogg"
+  },
+  {
+   "id": "sol_eat_1",
+   "speaker": "sol",
+   "group": "eat",
+   "text": "Grab me a key lime pie while you're in there.",
+   "sub": "Grab me a key lime pie while you're in there.",
+   "file": "res://assets/voices/sol_eat_1.ogg"
+  },
+  {
+   "id": "kay_greet_1",
+   "speaker": "kay",
+   "group": "greet",
+   "text": "Heyyy! I brought snacks and zero plan!",
+   "sub": "Heyyy! I brought snacks and zero plan!",
+   "file": "res://assets/voices/kay_greet_1.ogg"
+  },
+  {
+   "id": "kay_chat_1",
+   "speaker": "kay",
+   "group": "chat",
+   "text": "I wrestled a gator once. Well, it was a log. But it fought back.",
+   "sub": "I wrestled a gator once. Well, it was a log. But it fought back.",
+   "file": "res://assets/voices/kay_chat_1.ogg"
+  },
+  {
+   "id": "kay_chat_2",
+   "speaker": "kay",
+   "group": "chat",
+   "text": "My followers think I'm a lifestyle influencer. My lifestyle is crimes.",
+   "sub": "My followers think I'm a lifestyle influencer. My lifestyle is crimes.",
+   "file": "res://assets/voices/kay_chat_2.ogg"
+  },
+  {
+   "id": "kay_chat_3",
+   "speaker": "kay",
+   "group": "chat",
+   "text": "If we get caught, I'm saying you kidnapped me. Lovingly.",
+   "sub": "If we get caught, I'm saying you kidnapped me. Lovingly.",
+   "file": "res://assets/voices/kay_chat_3.ogg"
+  },
+  {
+   "id": "kay_fight_1",
+   "speaker": "kay",
+   "group": "fight",
+   "text": "[screams] Get him! Get him!",
+   "sub": "Get him! Get him!",
+   "file": "res://assets/voices/kay_fight_1.ogg"
+  },
+  {
+   "id": "kay_hurt_1",
+   "speaker": "kay",
+   "group": "hurt",
+   "text": "Ow! That's going in my story!",
+   "sub": "Ow! That's going in my story!",
+   "file": "res://assets/voices/kay_hurt_1.ogg"
+  },
+  {
+   "id": "kay_car_1",
+   "speaker": "kay",
+   "group": "car",
+   "text": "Faster! I wanna feel my face peel off!",
+   "sub": "Faster! I wanna feel my face peel off!",
+   "file": "res://assets/voices/kay_car_1.ogg"
+  },
+  {
+   "id": "kay_crash_1",
+   "speaker": "kay",
+   "group": "crash",
+   "text": "[laughs] Again! Do that again!",
+   "sub": "Again! Do that again!",
+   "file": "res://assets/voices/kay_crash_1.ogg"
+  },
+  {
+   "id": "kay_cops_1",
+   "speaker": "kay",
+   "group": "cops",
+   "text": "Oh no, cops! Act natural! [whispers] Natural!",
+   "sub": "Oh no, cops! Act natural! Natural!",
+   "file": "res://assets/voices/kay_cops_1.ogg"
+  },
+  {
+   "id": "kay_eat_1",
+   "speaker": "kay",
+   "group": "eat",
+   "text": "Ooh, get me the blue drink. The radioactive one.",
+   "sub": "Ooh, get me the blue drink. The radioactive one.",
+   "file": "res://assets/voices/kay_eat_1.ogg"
+  },
+  {
+   "id": "earl_chat_1",
+   "speaker": "earl",
+   "group": "chat",
+   "text": "Well, look who washed up. You here for bait, or for the other bait?",
+   "sub": "Well, look who washed up. You here for bait, or for the other bait?",
+   "file": "res://assets/voices/earl_chat_1.ogg"
+  },
+  {
+   "id": "earl_chat_2",
+   "speaker": "earl",
+   "group": "chat",
+   "text": "I sell worms, tackle, and absolutely nothing illegal. [chuckles]",
+   "sub": "I sell worms, tackle, and absolutely nothing illegal.",
+   "file": "res://assets/voices/earl_chat_2.ogg"
+  },
+  {
+   "id": "earl_chat_3",
+   "speaker": "earl",
+   "group": "chat",
+   "text": "Three boats, two ex-wives, one alibi. Life is good in the Keys.",
+   "sub": "Three boats, two ex-wives, one alibi. Life is good in the Keys.",
+   "file": "res://assets/voices/earl_chat_3.ogg"
+  },
+  {
+   "id": "earl_chat_4",
+   "speaker": "earl",
+   "group": "chat",
+   "text": "You want work? Keep your head down and your sunscreen up.",
+   "sub": "You want work? Keep your head down and your sunscreen up.",
+   "file": "res://assets/voices/earl_chat_4.ogg"
+  },
+  {
+   "id": "earl_chat_5",
+   "speaker": "earl",
+   "group": "chat",
+   "text": "Don't touch the cooler. The cooler is not fish.",
+   "sub": "Don't touch the cooler. The cooler is not fish.",
+   "file": "res://assets/voices/earl_chat_5.ogg"
+  },
+  {
+   "id": "earl_shop_1",
+   "speaker": "earl",
+   "group": "shop",
+   "text": "Take a look. Cash only, no questions.",
+   "sub": "Take a look. Cash only, no questions.",
+   "file": "res://assets/voices/earl_shop_1.ogg"
+  },
+  {
+   "id": "deb_chat_1",
+   "speaker": "deb",
+   "group": "chat",
+   "text": "Welcome to Kwik Stick. Don't touch the hot dogs, they bite back.",
+   "sub": "Welcome to Kwik Stick. Don't touch the hot dogs, they bite back.",
+   "file": "res://assets/voices/deb_chat_1.ogg"
+  },
+  {
+   "id": "deb_chat_2",
+   "speaker": "deb",
+   "group": "chat",
+   "text": "Honey, I've worked this register through four hurricanes and one alien.",
+   "sub": "Honey, I've worked this register through four hurricanes and one alien.",
+   "file": "res://assets/voices/deb_chat_2.ogg"
+  },
+  {
+   "id": "deb_chat_3",
+   "speaker": "deb",
+   "group": "chat",
+   "text": "You buyin', or just here for the air conditioning?",
+   "sub": "You buyin', or just here for the air conditioning?",
+   "file": "res://assets/voices/deb_chat_3.ogg"
+  },
+  {
+   "id": "deb_chat_4",
+   "speaker": "deb",
+   "group": "chat",
+   "text": "We got chips, sodas, and a slushie that'll change your life.",
+   "sub": "We got chips, sodas, and a slushie that'll change your life.",
+   "file": "res://assets/voices/deb_chat_4.ogg"
+  },
+  {
+   "id": "deb_robbed_1",
+   "speaker": "deb",
+   "group": "robbed",
+   "text": "Oh, not again. Take it, take it! Just don't touch my scratch-offs!",
+   "sub": "Oh, not again. Take it, take it! Just don't touch my scratch-offs!",
+   "file": "res://assets/voices/deb_robbed_1.ogg"
+  },
+  {
+   "id": "deb_shop_1",
+   "speaker": "deb",
+   "group": "shop",
+   "text": "What'll it be, sugar?",
+   "sub": "What'll it be, sugar?",
+   "file": "res://assets/voices/deb_shop_1.ogg"
+  },
+  {
+   "id": "tank_chat_1",
+   "speaker": "tank",
+   "group": "chat",
+   "text": "Bro! Welcome to Swole Shoal! Do you even lift, bro?",
+   "sub": "Bro! Welcome to Swole Shoal! Do you even lift, bro?",
+   "file": "res://assets/voices/tank_chat_1.ogg"
+  },
+  {
+   "id": "tank_chat_2",
+   "speaker": "tank",
+   "group": "chat",
+   "text": "Leg day is every day when you live on an island, bro.",
+   "sub": "Leg day is every day when you live on an island, bro.",
+   "file": "res://assets/voices/tank_chat_2.ogg"
+  },
+  {
+   "id": "tank_chat_3",
+   "speaker": "tank",
+   "group": "chat",
+   "text": "I named my biceps Salt and Pepper. 'Cause they season the beach.",
+   "sub": "I named my biceps Salt and Pepper. 'Cause they season the beach.",
+   "file": "res://assets/voices/tank_chat_3.ogg"
+  },
+  {
+   "id": "tank_chat_4",
+   "speaker": "tank",
+   "group": "chat",
+   "text": "[sniffles] Sorry bro. I just... I love protein so much.",
+   "sub": "Sorry bro. I just... I love protein so much.",
+   "file": "res://assets/voices/tank_chat_4.ogg"
+  },
+  {
+   "id": "tank_gym_1",
+   "speaker": "tank",
+   "group": "gym",
+   "text": "Push it! Push it! Yeah, bro!",
+   "sub": "Push it! Push it! Yeah, bro!",
+   "file": "res://assets/voices/tank_gym_1.ogg"
+  },
+  {
+   "id": "gary_chat_1",
+   "speaker": "gary",
+   "group": "chat",
+   "text": "Don't mind Chomps. He only eats tourists. You a tourist?",
+   "sub": "Don't mind Chomps. He only eats tourists. You a tourist?",
+   "file": "res://assets/voices/gary_chat_1.ogg"
+  },
+  {
+   "id": "gary_chat_2",
+   "speaker": "gary",
+   "group": "chat",
+   "text": "I been bit forty-two times. Forty-three if you count my ex.",
+   "sub": "I been bit forty-two times. Forty-three if you count my ex.",
+   "file": "res://assets/voices/gary_chat_2.ogg"
+  },
+  {
+   "id": "gary_chat_3",
+   "speaker": "gary",
+   "group": "chat",
+   "text": "Florida ain't a state, man. It's a vibe with a swamp.",
+   "sub": "Florida ain't a state, man. It's a vibe with a swamp.",
+   "file": "res://assets/voices/gary_chat_3.ogg"
+  },
+  {
+   "id": "gary_chat_4",
+   "speaker": "gary",
+   "group": "chat",
+   "text": "[laughs] You ever ride a gator to the drive-thru? Changes ya.",
+   "sub": "You ever ride a gator to the drive-thru? Changes ya.",
+   "file": "res://assets/voices/gary_chat_4.ogg"
+  },
+  {
+   "id": "gary_chat_5",
+   "speaker": "gary",
+   "group": "chat",
+   "text": "Government says I can't keep a gator in my bathtub. Watch me.",
+   "sub": "Government says I can't keep a gator in my bathtub. Watch me.",
+   "file": "res://assets/voices/gary_chat_5.ogg"
+  },
+  {
+   "id": "moon_chat_1",
+   "speaker": "moon",
+   "group": "chat",
+   "text": "Duuude. The waves are flat, but the vibes are gnarly.",
+   "sub": "Duuude. The waves are flat, but the vibes are gnarly.",
+   "file": "res://assets/voices/moon_chat_1.ogg"
+  },
+  {
+   "id": "moon_chat_2",
+   "speaker": "moon",
+   "group": "chat",
+   "text": "The flamingos told me a secret, man. They're not really pink.",
+   "sub": "The flamingos told me a secret, man. They're not really pink.",
+   "file": "res://assets/voices/moon_chat_2.ogg"
+  },
+  {
+   "id": "moon_chat_3",
+   "speaker": "moon",
+   "group": "chat",
+   "text": "I don't own a watch. Time is just a wave you haven't caught.",
+   "sub": "I don't own a watch. Time is just a wave you haven't caught.",
+   "file": "res://assets/voices/moon_chat_3.ogg"
+  },
+  {
+   "id": "moon_chat_4",
+   "speaker": "moon",
+   "group": "chat",
+   "text": "Careful out there, bro. The pelicans are organizing.",
+   "sub": "Careful out there, bro. The pelicans are organizing.",
+   "file": "res://assets/voices/moon_chat_4.ogg"
+  },
+  {
+   "id": "rosa_chat_1",
+   "speaker": "rosa",
+   "group": "chat",
+   "text": "Fresh conch fritters! Fried in love and a little hot sauce.",
+   "sub": "Fresh conch fritters! Fried in love and a little hot sauce.",
+   "file": "res://assets/voices/rosa_chat_1.ogg"
+  },
+  {
+   "id": "rosa_chat_2",
+   "speaker": "rosa",
+   "group": "chat",
+   "text": "My key lime pie is a family secret. Grandma would haunt me.",
+   "sub": "My key lime pie is a family secret. Grandma would haunt me.",
+   "file": "res://assets/voices/rosa_chat_2.ogg"
+  },
+  {
+   "id": "rosa_chat_3",
+   "speaker": "rosa",
+   "group": "chat",
+   "text": "You look hungry, mijo. Too skinny! You're literally a stick!",
+   "sub": "You look hungry, mijo. Too skinny! You're literally a stick!",
+   "file": "res://assets/voices/rosa_chat_3.ogg"
+  },
+  {
+   "id": "rosa_shop_1",
+   "speaker": "rosa",
+   "group": "shop",
+   "text": "Sit, sit. What can I get you?",
+   "sub": "Sit, sit. What can I get you?",
+   "file": "res://assets/voices/rosa_shop_1.ogg"
+  },
+  {
+   "id": "brandi_chat_1",
+   "speaker": "brandi",
+   "group": "chat",
+   "text": "Oh my god, are you in my shot? Move, I'm going live.",
+   "sub": "Oh my god, are you in my shot? Move, I'm going live.",
+   "file": "res://assets/voices/brandi_chat_1.ogg"
+  },
+  {
+   "id": "brandi_chat_2",
+   "speaker": "brandi",
+   "group": "chat",
+   "text": "Hey besties! Today I'm reviewing sand. It's... grainy.",
+   "sub": "Hey besties! Today I'm reviewing sand. It's... grainy.",
+   "file": "res://assets/voices/brandi_chat_2.ogg"
+  },
+  {
+   "id": "brandi_chat_3",
+   "speaker": "brandi",
+   "group": "chat",
+   "text": "If you hit like, I'll let a crab pinch me. Fan request.",
+   "sub": "If you hit like, I'll let a crab pinch me. Fan request.",
+   "file": "res://assets/voices/brandi_chat_3.ogg"
+  },
+  {
+   "id": "brandi_chat_4",
+   "speaker": "brandi",
+   "group": "chat",
+   "text": "[gasps] Is that a fight? Hold on, let me get my ring light.",
+   "sub": "Is that a fight? Hold on, let me get my ring light.",
+   "file": "res://assets/voices/brandi_chat_4.ogg"
+  },
+  {
+   "id": "lou_chat_1",
+   "speaker": "lou",
+   "group": "chat",
+   "text": "Sit down, kid. Let me tell you about the one that got away.",
+   "sub": "Sit down, kid. Let me tell you about the one that got away.",
+   "file": "res://assets/voices/lou_chat_1.ogg"
+  },
+  {
+   "id": "lou_chat_2",
+   "speaker": "lou",
+   "group": "chat",
+   "text": "Fifty years on these waters. Still can't swim. Never needed to.",
+   "sub": "Fifty years on these waters. Still can't swim. Never needed to.",
+   "file": "res://assets/voices/lou_chat_2.ogg"
+  },
+  {
+   "id": "lou_chat_3",
+   "speaker": "lou",
+   "group": "chat",
+   "text": "Bartender! Another one for me, and none for my liver.",
+   "sub": "Bartender! Another one for me, and none for my liver.",
+   "file": "res://assets/voices/lou_chat_3.ogg"
+  },
+  {
+   "id": "lou_shop_1",
+   "speaker": "lou",
+   "group": "shop",
+   "text": "What're you drinking? First round's on you.",
+   "sub": "What're you drinking? First round's on you.",
+   "file": "res://assets/voices/lou_shop_1.ogg"
+  },
+  {
+   "id": "deputy_alert_1",
+   "speaker": "deputy",
+   "group": "alert",
+   "text": "Stop right there, stickman!",
+   "sub": "Stop right there, stickman!",
+   "file": "res://assets/voices/deputy_alert_1.ogg"
+  },
+  {
+   "id": "deputy_alert_2",
+   "speaker": "deputy",
+   "group": "alert",
+   "text": "Put the weapon down! Now!",
+   "sub": "Put the weapon down! Now!",
+   "file": "res://assets/voices/deputy_alert_2.ogg"
+  },
+  {
+   "id": "deputy_alert_3",
+   "speaker": "deputy",
+   "group": "alert",
+   "text": "Freeze! Sheriff's department!",
+   "sub": "Freeze! Sheriff's department!",
+   "file": "res://assets/voices/deputy_alert_3.ogg"
+  },
+  {
+   "id": "deputy_chase_1",
+   "speaker": "deputy",
+   "group": "chase",
+   "text": "Suspect is heading for the bridge!",
+   "sub": "Suspect is heading for the bridge!",
+   "file": "res://assets/voices/deputy_chase_1.ogg"
+  },
+  {
+   "id": "deputy_chat_1",
+   "speaker": "deputy",
+   "group": "chat",
+   "text": "Alright, move along. Nothing to see here.",
+   "sub": "Alright, move along. Nothing to see here.",
+   "file": "res://assets/voices/deputy_chat_1.ogg"
+  },
+  {
+   "id": "grumpy_bump_1",
+   "speaker": "grumpy",
+   "group": "bump",
+   "text": "Hey! Watch where you're going!",
+   "sub": "Hey! Watch where you're going!",
+   "file": "res://assets/voices/grumpy_bump_1.ogg"
+  },
+  {
+   "id": "grumpy_bump_2",
+   "speaker": "grumpy",
+   "group": "bump",
+   "text": "Do you mind?!",
+   "sub": "Do you mind?!",
+   "file": "res://assets/voices/grumpy_bump_2.ogg"
+  },
+  {
+   "id": "grumpy_chat_1",
+   "speaker": "grumpy",
+   "group": "chat",
+   "text": "Unbelievable. Tourists.",
+   "sub": "Unbelievable. Tourists.",
+   "file": "res://assets/voices/grumpy_chat_1.ogg"
+  },
+  {
+   "id": "scared_m_panic_1",
+   "speaker": "scared_m",
+   "group": "panic",
+   "text": "[screams] Help! Somebody help!",
+   "sub": "Help! Somebody help!",
+   "file": "res://assets/voices/scared_m_panic_1.ogg"
+  },
+  {
+   "id": "scared_m_panic_2",
+   "speaker": "scared_m",
+   "group": "panic",
+   "text": "Please! I've got kids! Well... a cat!",
+   "sub": "Please! I've got kids! Well... a cat!",
+   "file": "res://assets/voices/scared_m_panic_2.ogg"
+  },
+  {
+   "id": "scared_m_panic_3",
+   "speaker": "scared_m",
+   "group": "panic",
+   "text": "Don't hurt me, man!",
+   "sub": "Don't hurt me, man!",
+   "file": "res://assets/voices/scared_m_panic_3.ogg"
+  },
+  {
+   "id": "scared_f_panic_1",
+   "speaker": "scared_f",
+   "group": "panic",
+   "text": "[screams] Get away from me!",
+   "sub": "Get away from me!",
+   "file": "res://assets/voices/scared_f_panic_1.ogg"
+  },
+  {
+   "id": "scared_f_panic_2",
+   "speaker": "scared_f",
+   "group": "panic",
+   "text": "Somebody call the deputies!",
+   "sub": "Somebody call the deputies!",
+   "file": "res://assets/voices/scared_f_panic_2.ogg"
+  },
+  {
+   "id": "scared_f_panic_3",
+   "speaker": "scared_f",
+   "group": "panic",
+   "text": "Oh my god, he's crazy!",
+   "sub": "Oh my god, he's crazy!",
+   "file": "res://assets/voices/scared_f_panic_3.ogg"
+  },
+  {
+   "id": "chill_f_chat_1",
+   "speaker": "chill_f",
+   "group": "chat",
+   "text": "Hey there. Nice day, huh?",
+   "sub": "Hey there. Nice day, huh?",
+   "file": "res://assets/voices/chill_f_chat_1.ogg"
+  },
+  {
+   "id": "chill_f_chat_2",
+   "speaker": "chill_f",
+   "group": "chat",
+   "text": "Love the stick figure. Very lean.",
+   "sub": "Love the stick figure. Very lean.",
+   "file": "res://assets/voices/chill_f_chat_2.ogg"
+  },
+  {
+   "id": "chill_f_chat_3",
+   "speaker": "chill_f",
+   "group": "chat",
+   "text": "Beach is that way, hon.",
+   "sub": "Beach is that way, hon.",
+   "file": "res://assets/voices/chill_f_chat_3.ogg"
+  }
+ ]
+}

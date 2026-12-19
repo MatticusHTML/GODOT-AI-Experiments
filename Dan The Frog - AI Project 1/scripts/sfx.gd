@@ -34,7 +34,7 @@ func stop(sound: String) -> void:
 
 
 func _path(sound: String) -> String:
-	for ending in ["ogg", "mp3"]:
+	for ending in ["ogg", "mp3", "wav"]:
 		var path := "res://assets/audio/sfx/%s.%s" % [sound, ending]
 		if ResourceLoader.exists(path):
 			return path

@@ -9,10 +9,11 @@ extends SceneTree
 ##   skills = how well the bot drives (its pace), e.g. 0.90 decent, 0.95 good, 0.99 very good
 ##   rivals=old = races 1 to 3 rivals behave as they did before the rework (no boost, no form roll, no mistakes, the old random +-3 % pace roll),
 ##                so a change can be measured on its own with the same bot
+##   tier=1      = the player has the Garage engine tier from beating one boss (+2 % top speed and acceleration); default 0
 ##   boss_skill  = try a different pace for the Final Boss (e.g. 0.97); rival_scale = multiply the three rivals' pace (e.g. 0.97)
 ## Each race is stepped by calling the race's own physics function in a loop, with no window and no waiting.
 
-var cfg := {"track": "0", "races": "30", "skills": "0.90,0.95,0.99", "cars": "12,0,7", "label": "run", "out": "", "seed0": "1000", "boss_skill": "", "rival_scale": "", "rivals": "new"}
+var cfg := {"track": "0", "races": "30", "skills": "0.90,0.95,0.99", "cars": "12,0,7", "label": "run", "out": "", "seed0": "1000", "boss_skill": "", "rival_scale": "", "rivals": "new", "tier": "0"}
 
 
 func _initialize() -> void:
@@ -75,6 +76,11 @@ func _one_race(game: Node, car_index: int, skill: float, level: int, boss: bool,
 	game.level = level
 	game.boss_race = boss
 	game.bracket = []   # a fresh group of rivals for every simulated race (as before the bracket existed)
+	var garage := root.get_node("Garage")
+	garage.persist = false                      # the simulator never writes a save
+	garage.setups = {}                          # stock look and tyres
+	garage.race_wins = [false, false, false]
+	garage.bosses_beaten = ["final_boss"] if int(cfg.tier) >= 1 else []   # tier=1: the player's engine upgrade is on
 	var race: Node = load("res://scenes/race.tscn").instantiate()
 	root.add_child(race)
 	race.set_physics_process(false)  # we step it ourselves below

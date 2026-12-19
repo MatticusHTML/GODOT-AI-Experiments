@@ -15,6 +15,7 @@ var ai_seed := -1                # -1 = every race is different. A number makes 
 var last_stun_line := ""         # the Final Boss's last stun taunt, so a retry doesn't play the same one twice in a row
 var bracket: Array = []          # this campaign's rivals: three groups of three cars, one group per race (empty until a campaign starts)
 var bracket_for := ""            # the id of the player's car the bracket was made for
+var menu_music_fade := 0.0       # seconds. The start-up sequence sets this so the menu music fades in; the menu then resets it to 0
 var last_device := "keyboard"    # "keyboard" or "controller", whichever was touched last
 
 

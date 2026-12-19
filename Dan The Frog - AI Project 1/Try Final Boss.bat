@@ -7,4 +7,4 @@ if not exist "%GODOT%" (
   pause
   exit /b 1
 )
-start "" "%GODOT%" --path "%~dp0." -- --victory
+start "" "%GODOT%" --path "%~dp0." -- --skip-intro --victory

@@ -31,3 +31,8 @@ desktop.ini
 
 # Commercial videos live on YouTube, keep them out of git
 Commercial/**/*.mp4
+
+# Baked from the paid Quaternius animation pack: keep out of this public repo.
+# Rebuild with Stick Crime 6/tools/bake_anims.gd from the asset library.
+Stick Crime 6/assets/anim/stick_rig.scn
+Stick Crime 6/assets/anim/stick_moves.res

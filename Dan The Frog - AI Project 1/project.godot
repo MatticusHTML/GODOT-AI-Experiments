@@ -2,10 +2,12 @@ config_version=5
 
 [application]
 
-config/name="The Neon Frog Racer"
+config/name="Neon Racers"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="The Neon Frog Racer"
 config/description="A retro neon night racing game."
 config/icon="res://assets/icon/icon.png"
-run/main_scene="res://scenes/main_menu.tscn"
+run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.8")
 
 [autoload]
@@ -15,6 +17,7 @@ Settings="*res://scripts/settings.gd"
 Music="*res://scripts/music.gd"
 Sfx="*res://scripts/sfx.gd"
 Crt="*res://scripts/crt.gd"
+Garage="*res://scripts/garage.gd"
 Banter="*res://scripts/banter.gd"
 
 [display]

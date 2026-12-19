@@ -57,10 +57,13 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var column := UI.centered_column(layer, 11)
-	column.add_child(UI.label("THE NEON FROG", 92, UI.PINK))
-	column.add_child(UI.label("RACER", 92, UI.CYAN))
+	# The game's name is the neon-sign logo (the same piece the start-up splash uses), already lit.
+	var logo := NeonLogo.new()
+	logo.animated = false
+	logo.custom_minimum_size = Vector2(520, 190)
+	column.add_child(logo)
 	var gap := Control.new()
-	gap.custom_minimum_size.y = 12
+	gap.custom_minimum_size.y = 4
 	column.add_child(gap)
 
 	var start := _add_button(column, "START", UI.CYAN)
@@ -71,11 +74,15 @@ func _ready() -> void:
 	_add_button(column, "FREE DRIVE", UI.CYAN).pressed.connect(func():
 		Game.free_drive = true
 		Game.goto("car_select"))
+	_add_button(column, "GARAGE", UI.YELLOW).pressed.connect(Game.goto.bind("garage_select"))
 	_add_button(column, "SETTINGS", UI.PINK).pressed.connect(Game.goto.bind("settings"))
 	_add_button(column, "CONTROLS", UI.PINK).pressed.connect(func(): ControlsScreen.open(self))
 	_add_button(column, "QUIT", UI.PINK).pressed.connect(func(): get_tree().quit())
 	start.grab_focus.call_deferred()
 	Music.play_menu()
+	if Game.menu_music_fade > 0.0:   # we arrived from the start-up sequence: ease the music in
+		Music.fade_in(Game.menu_music_fade)
+		Game.menu_music_fade = 0.0
 
 
 ## Which car "Try Banter.bat --driver=xxx" asks for. Matches the car id or the first name of the driver; Kaz Mori if unknown.

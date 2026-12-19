@@ -1,0 +1,331 @@
+{
+ "version": 1,
+ "palette": [
+  {
+   "id": "hot_pink",
+   "name": "HOT PINK",
+   "color": "#ff2bd6",
+   "unlock": {
+    "type": "race",
+    "n": 1
+   }
+  },
+  {
+   "id": "cyan",
+   "name": "CYAN",
+   "color": "#00e5ff",
+   "unlock": {
+    "type": "race",
+    "n": 1
+   }
+  },
+  {
+   "id": "lime",
+   "name": "LIME",
+   "color": "#aaff00",
+   "unlock": {
+    "type": "race",
+    "n": 1
+   }
+  },
+  {
+   "id": "sunset",
+   "name": "SUNSET",
+   "color": "#ff7a1a",
+   "unlock": {
+    "type": "race",
+    "n": 2
+   }
+  },
+  {
+   "id": "blue",
+   "name": "ELECTRIC BLUE",
+   "color": "#2a6bff",
+   "unlock": {
+    "type": "race",
+    "n": 2
+   }
+  },
+  {
+   "id": "violet",
+   "name": "VIOLET",
+   "color": "#a64bff",
+   "unlock": {
+    "type": "race",
+    "n": 2
+   }
+  },
+  {
+   "id": "yellow",
+   "name": "YELLOW",
+   "color": "#ffe14d",
+   "unlock": {
+    "type": "race",
+    "n": 3
+   }
+  },
+  {
+   "id": "mint",
+   "name": "MINT",
+   "color": "#3dffb0",
+   "unlock": {
+    "type": "race",
+    "n": 3
+   }
+  },
+  {
+   "id": "crimson",
+   "name": "CRIMSON",
+   "color": "#ff1f3d",
+   "unlock": {
+    "type": "race",
+    "n": 3
+   }
+  },
+  {
+   "id": "white",
+   "name": "WHITE",
+   "color": "#f2f2ff",
+   "unlock": {
+    "type": "all_races"
+   }
+  },
+  {
+   "id": "midnight",
+   "name": "MIDNIGHT",
+   "color": "#14122e",
+   "unlock": {
+    "type": "all_races"
+   }
+  },
+  {
+   "id": "teal",
+   "name": "TEAL",
+   "color": "#00b3a4",
+   "unlock": {
+    "type": "all_races"
+   }
+  },
+  {
+   "id": "magenta",
+   "name": "MAGENTA",
+   "color": "#d4005a",
+   "unlock": {
+    "type": "all_races"
+   }
+  },
+  {
+   "id": "peach",
+   "name": "PEACH",
+   "color": "#ffa8a0",
+   "unlock": {
+    "type": "all_races"
+   }
+  },
+  {
+   "id": "ice",
+   "name": "ICE",
+   "color": "#a8e8ff",
+   "unlock": {
+    "type": "all_races"
+   }
+  },
+  {
+   "id": "graphite",
+   "name": "GRAPHITE",
+   "color": "#3b3b4f",
+   "unlock": {
+    "type": "all_races"
+   }
+  },
+  {
+   "id": "champion",
+   "name": "CHAMPION",
+   "color": "#ffcc33",
+   "unlock": {
+    "type": "boss",
+    "id": "final_boss"
+   },
+   "shiny": true
+  }
+ ],
+ "plate_styles": [
+  {
+   "id": "stock",
+   "name": "STOCK",
+   "base": "#d1d1bd",
+   "frame": "",
+   "text": "#050d40",
+   "unlock": {
+    "type": "free"
+   }
+  },
+  {
+   "id": "pink",
+   "name": "NEON PINK",
+   "base": "#d1d1bd",
+   "frame": "#ff2bd6",
+   "text": "#050d40",
+   "unlock": {
+    "type": "race",
+    "n": 1
+   }
+  },
+  {
+   "id": "cyan",
+   "name": "NEON CYAN",
+   "base": "#d1d1bd",
+   "frame": "#00e5ff",
+   "text": "#050d40",
+   "unlock": {
+    "type": "race",
+    "n": 2
+   }
+  },
+  {
+   "id": "lime",
+   "name": "NEON LIME",
+   "base": "#d1d1bd",
+   "frame": "#aaff00",
+   "text": "#050d40",
+   "unlock": {
+    "type": "race",
+    "n": 3
+   }
+  },
+  {
+   "id": "chrome",
+   "name": "CHROME",
+   "base": "#c9d4e0",
+   "frame": "#ffffff",
+   "text": "#10131c",
+   "unlock": {
+    "type": "all_races"
+   }
+  },
+  {
+   "id": "gold",
+   "name": "GOLD",
+   "base": "#e8b923",
+   "frame": "#fff2a8",
+   "text": "#2b1d00",
+   "unlock": {
+    "type": "boss",
+    "id": "final_boss"
+   }
+  }
+ ],
+ "rim_styles": [
+  {
+   "id": "stock",
+   "name": "STOCK",
+   "unlock": {
+    "type": "free"
+   }
+  },
+  {
+   "id": "wide",
+   "name": "WIDE",
+   "unlock": {
+    "type": "race",
+    "n": 1
+   }
+  },
+  {
+   "id": "turbine",
+   "name": "TURBINE",
+   "unlock": {
+    "type": "race",
+    "n": 2
+   }
+  },
+  {
+   "id": "spinner",
+   "name": "SPINNER",
+   "unlock": {
+    "type": "race",
+    "n": 3
+   }
+  },
+  {
+   "id": "ring",
+   "name": "NEON RING",
+   "unlock": {
+    "type": "all_races"
+   }
+  }
+ ],
+ "tires": [
+  {
+   "id": "drift",
+   "name": "DRIFT",
+   "note": "Loose rear. Slides wide, carries speed.",
+   "grip": 0.85,
+   "turn": 1.09,
+   "scrub": 0.03,
+   "unlock": {
+    "type": "free"
+   },
+   "top": 1.009
+  },
+  {
+   "id": "slide",
+   "name": "SLIDE",
+   "note": "A little loose. Lively in corners.",
+   "grip": 0.93,
+   "turn": 1.045,
+   "scrub": 0.02,
+   "unlock": {
+    "type": "free"
+   },
+   "top": 1.0055
+  },
+  {
+   "id": "stock",
+   "name": "STOCK",
+   "note": "The car as built.",
+   "grip": 1.0,
+   "turn": 1.0,
+   "scrub": 0.0,
+   "unlock": {
+    "type": "free"
+   },
+   "top": 1.0
+  },
+  {
+   "id": "grip",
+   "name": "GRIP",
+   "note": "Tighter. Stable, a bit slower round corners.",
+   "grip": 1.15,
+   "turn": 0.97,
+   "scrub": 0.0,
+   "unlock": {
+    "type": "free"
+   },
+   "top": 0.994
+  },
+  {
+   "id": "hard",
+   "name": "TOURING",
+   "note": "Very planted. Safest, slowest turn-in.",
+   "grip": 1.3,
+   "turn": 0.95,
+   "scrub": 0.0,
+   "unlock": {
+    "type": "free"
+   },
+   "top": 0.988
+  }
+ ],
+ "engine": {
+  "top_speed_per_tier": 0.02,
+  "accel_per_tier": 0.02,
+  "bosses": [
+   {
+    "id": "final_boss",
+    "name": "FINAL BOSS"
+   }
+  ],
+  "future_tiers_shown": 2
+ }
+}

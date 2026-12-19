@@ -27,6 +27,7 @@ var top_speed := 75.0  # meters per second
 var accel := 25.0
 var turn_rate := 2.0
 var grip := 7.5
+var tire_scrub := 0.0  # speed lost while sliding sideways (only some Garage tyres have any: the loose "drift" compounds)
 
 # Current state.
 var speed := 0.0       # meters per second, negative = reversing
@@ -49,6 +50,7 @@ func setup(car_data: Dictionary, player: bool) -> void:
 	accel = 14.0 + data.accel * 1.7
 	turn_rate = 1.45 + data.handling * 0.075
 	grip = 4.5 + data.handling * 0.45
+	_apply_garage_options()
 	add_child(CarBuilder.build(data))
 	if Settings.trail_mode != Trail.Mode.OFF:
 		var trail := Trail.new()
@@ -60,6 +62,21 @@ func setup(car_data: Dictionary, player: bool) -> void:
 	var boost_sound := BoostAudio.new()  # rivals' and the Boss's boost sounds come from their car; yours is centred
 	boost_sound.setup(self)
 	add_child(boost_sound)
+
+
+## The player's Garage choices (only present in the data of the player's own car, see Garage.styled):
+## a small engine bonus per boss beaten, and the tyre compound's handling.
+func _apply_garage_options() -> void:
+	var tier: int = int(data.get("engine_tier", 0))
+	if tier > 0:
+		top_speed *= 1.0 + Garage.data.engine.top_speed_per_tier * tier
+		accel *= 1.0 + Garage.data.engine.accel_per_tier * tier
+	if data.has("tire"):
+		var tire: Dictionary = Garage.tire_params(String(data.tire))
+		grip *= float(tire.grip)
+		turn_rate *= float(tire.turn)
+		tire_scrub = float(tire.scrub)
+		top_speed *= float(tire.get("top", 1.0))   # loose tyres carry a little more speed, tight ones a little less: the trade-off is even on lap time
 
 
 ## Puts the car at a spot in the world, stopped. Used by Free Drive.
@@ -102,6 +119,8 @@ func drive(delta: float) -> void:
 
 	# The direction of travel catches up with the nose. Less grip = more drift.
 	move_angle = lerp_angle(move_angle, yaw, 1.0 - exp(-grip * delta))
+	if tire_scrub > 0.0:   # loose tyres: sliding sideways costs a little speed
+		speed -= speed * tire_scrub * absf(sin(yaw - move_angle)) * delta
 	position += Vector3(sin(move_angle), 0, cos(move_angle)) * speed * delta
 
 

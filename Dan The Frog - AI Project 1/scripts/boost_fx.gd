@@ -39,7 +39,7 @@ var base_bloom := -1.0
 func setup(owner_car: Car) -> void:
 	car = owner_car
 	boss = car.data.get("boss", false)
-	color = Color(String(car.data.neon))
+	color = Color(String(car.data.get("flame", car.data.neon)))   # the Garage can pick a boost flame colour for your car
 	rear = -2.75 if boss else -CarBuilder.BODIES[car.data.body].length / 2.0
 	_build_flames()
 	if car.is_player:

@@ -1,0 +1,28 @@
+{
+  "flow_id": "9YITfK1fAeqlrhsvg1Wh",
+  "model": "eleven_v4 (through the ElevenLabs connector, 50% launch discount)",
+  "quoted_credits": {
+    "juno_1": 29, "juno_2": 34, "ines_1": 39, "ines_2": 36, "ozzo_1": 23, "ozzo_2": 48, "pixel_1": 51, "pixel_2": 32,
+    "sefa_1": 40, "sefa_2": 38, "vexra_1": 47, "vexra_2": 30, "hattie_1": 41, "hattie_2": 37, "tomas_1": 47, "tomas_2": 43,
+    "ylva_1": 35, "ylva_2": 33, "nine_1": 43, "nine_2": 33, "zuzu_1": 38, "zuzu_2": 35, "rhys_1": 35, "rhys_2": 37,
+    "priya_1": 42, "priya_2": 40, "grek_1": 47, "grek_2": 30, "mars_1": 43, "mars_2": 39, "selk_1": 37, "selk_2": 49
+  },
+  "generations": {
+    "juno_1": "mYXYQoi6ZFWYq184RO0X", "juno_2": "qwHuQlif8UgprJYzaNaW",
+    "ines_1": "zvcTvaygCgd7fgHcFhR4", "ines_2": "GvLgAcW4gjupnxQikaLr",
+    "ozzo_1": "EQf7rxi9asZbg6kG8ZQJ", "ozzo_2": "Lq9zGGnUwJBOgNPKN2Jz",
+    "pixel_1": "bvsC3UIoJt5ADNnvLmEP", "pixel_2": "ixooVJKE4jfcR0FvX3iL",
+    "sefa_1": "OwA7UkVSxUYzVbzHfdKx", "sefa_2": "JPigR8IqK0x6MIU7f7I3",
+    "vexra_1": "44WLPxm3r1VZQkYX9O0g", "vexra_2": "dhHUZAeQqnOsVpsYxaWp",
+    "hattie_1": "dpYXx380YrjQATCkk8xF", "hattie_2": "3SwMsD9TeGRFgIKwzHNs",
+    "tomas_1": "mRSRlzjhRJEyiCDxvG0u", "tomas_2": "ouCxs0ClZaLL2kDt9lyj",
+    "ylva_1": "5Ah8w5kfCMaId4YE9zBD", "ylva_2": "ZiEvHd37gs72WWuU1ycv",
+    "nine_1": "Z0nCr2MMHsMpj6AWrH5p", "nine_2": "bwWVSD2ifY4q2via6rbp",
+    "zuzu_1": "U5rGNA1myIqucAzu8QdR", "zuzu_2": "lH08MLjy2n9IJaP9vzh1",
+    "rhys_1": "nJT7jIx9NZPhB2hIbhcY", "rhys_2": "okCPvW1hes3obO7ZpwTt",
+    "priya_1": "bXbZfc3FHOjiG0M8Xgkv", "priya_2": "MW7HrCG1N2TzsGhu6NdB",
+    "grek_1": "9a80sowxf905SCKGkOzv", "grek_2": "72fE3sIA2WkJubpTg7cC",
+    "mars_1": "6PWCGdXMZ44hIYyNzbEH", "mars_2": "hUWbkWbSDrS8gBPKObbG",
+    "selk_1": "iIRpJYOwWMospwjM1Csu", "selk_2": "jNIb3jqw7lnaMmA5JUQ2"
+  }
+}

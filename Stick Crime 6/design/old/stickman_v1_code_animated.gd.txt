@@ -1,0 +1,436 @@
+class_name Stickman
+extends Node3D
+## A stick figure built from simple shapes, animated in code. Faces -Z. Feet at y = 0, head top near 1.9 m.
+## The owner sets `speed`, `state`, `aiming`, `attack_t` and `attack_kind` every frame.
+
+const LIMB_R := 0.034
+const BLACK := Color(0.06, 0.06, 0.07)
+
+static var _mats := {}
+
+var look := {}
+var speed := 0.0
+var state := "idle"           # idle walk run sit dead lie workout wade flail talk
+var aiming := false
+var attack_t := -1.0          # 0..1 while an attack plays, -1 otherwise
+var attack_kind := "punch"    # punch swing staff shoot
+var talking := false
+var face_mood := 0            # 0 normal, 1 angry, 2 scared
+
+var rig: Node3D
+var hips: Node3D
+var torso: Node3D
+var head: Node3D
+var arm_l: Node3D
+var arm_r: Node3D
+var elbow_l: Node3D
+var elbow_r: Node3D
+var leg_l: Node3D
+var leg_r: Node3D
+var knee_l: Node3D
+var knee_r: Node3D
+var hand_r: Node3D
+var weapon_node: Node3D
+var mouth: MeshInstance3D
+var _phase := 0.0
+var _fall := 0.0
+var _wounds := 0
+var _splay := Vector4.ZERO
+
+
+static func mat(c: Color, rough := 0.85, emission := false) -> StandardMaterial3D:
+	var key := "%s_%s_%s" % [c.to_html(), rough, emission]
+	if _mats.has(key):
+		return _mats[key]
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = rough
+	if emission:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = 1.5
+	_mats[key] = m
+	return m
+
+
+static func cyl(r: float, h: float, c: Color, parent: Node3D, pos := Vector3.ZERO, r_top := -1.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r if r_top < 0.0 else r_top
+	cm.bottom_radius = r
+	cm.height = h
+	cm.radial_segments = 8
+	cm.rings = 1
+	mi.mesh = cm
+	mi.material_override = mat(c)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+static func box(size: Vector3, c: Color, parent: Node3D, pos := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = mat(c)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+static func ball(r: float, c: Color, parent: Node3D, pos := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = r
+	sm.height = r * 2.0
+	sm.radial_segments = 12
+	sm.rings = 6
+	mi.mesh = sm
+	mi.material_override = mat(c)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+func build(p_look: Dictionary) -> void:
+	look = p_look
+	for c in get_children():
+		c.queue_free()
+	var line_col: Color = look.get("line", BLACK)
+	var s: float = look.get("size", 1.0)
+	rig = Node3D.new()
+	add_child(rig)
+	rig.scale = Vector3.ONE * s
+	hips = Node3D.new()
+	hips.position.y = 0.92
+	rig.add_child(hips)
+	torso = Node3D.new()
+	hips.add_child(torso)
+	cyl(LIMB_R * 1.15, 0.62, line_col, torso, Vector3(0, 0.31, 0))
+	# shirt: a fat coloured tube on the torso (and a belly if they have one)
+	var shirt: Color = look.get("shirt", Color.WHITE)
+	if look.get("belly", false):
+		ball(0.2, shirt, torso, Vector3(0, 0.25, -0.05)).scale = Vector3(1, 1.15, 1.05)
+	else:
+		cyl(0.1 if not look.get("female", false) else 0.085, 0.42, shirt, torso, Vector3(0, 0.36, 0), 0.115 if not look.get("female", false) else 0.1)
+	if look.get("stripes", false):
+		for k in 3:
+			cyl(0.118, 0.04, shirt.lightened(0.5), torso, Vector3(0, 0.22 + k * 0.12, 0))
+	# head
+	head = Node3D.new()
+	head.position.y = 0.8
+	torso.add_child(head)
+	cyl(LIMB_R, 0.18, line_col, torso, Vector3(0, 0.66, 0))
+	var skin: Color = look.get("skin", Color(0.97, 0.96, 0.93))
+	ball(0.17, skin, head)
+	ball(0.026, BLACK, head, Vector3(-0.06, 0.03, -0.15))
+	ball(0.026, BLACK, head, Vector3(0.06, 0.03, -0.15))
+	mouth = box(Vector3(0.08, 0.015, 0.02), BLACK, head, Vector3(0, -0.07, -0.155))
+	_dress_head(line_col)
+	# arms hang from the top of the torso, legs from the hips (classic stick figure)
+	arm_l = _limb(torso, Vector3(-0.03, 0.58, 0), 0.31, line_col)
+	arm_r = _limb(torso, Vector3(0.03, 0.58, 0), 0.31, line_col)
+	elbow_l = _limb(arm_l, Vector3(0, -0.31, 0), 0.29, line_col)
+	elbow_r = _limb(arm_r, Vector3(0, -0.31, 0), 0.29, line_col)
+	hand_r = Node3D.new()
+	hand_r.position.y = -0.29
+	elbow_r.add_child(hand_r)
+	ball(0.04, line_col, elbow_l, Vector3(0, -0.29, 0))
+	ball(0.04, line_col, hand_r)
+	leg_l = _limb(hips, Vector3(-0.02, 0, 0), 0.45, line_col)
+	leg_r = _limb(hips, Vector3(0.02, 0, 0), 0.45, line_col)
+	knee_l = _limb(leg_l, Vector3(0, -0.45, 0), 0.44, line_col)
+	knee_r = _limb(leg_r, Vector3(0, -0.45, 0), 0.44, line_col)
+	var pants: Variant = look.get("pants", null)
+	if pants != null:
+		for leg in [leg_l, leg_r]:
+			cyl(0.062, 0.26, pants, leg, Vector3(0, -0.14, 0))
+		cyl(0.11, 0.1, pants, hips, Vector3(0, 0.02, 0))
+	for knee in [knee_l, knee_r]:
+		var foot := box(Vector3(0.07, 0.05, 0.14), look.get("shoes", line_col), knee, Vector3(0, -0.45, -0.04))
+		foot.name = "Foot"
+	match look.get("extra", ""):
+		"phone":
+			box(Vector3(0.05, 0.1, 0.01), Color(0.1, 0.1, 0.12), elbow_l, Vector3(0, -0.3, -0.03))
+		"chain":
+			cyl(0.12, 0.025, Color(1, 0.82, 0.2), torso, Vector3(0, 0.55, 0))
+		"badge":
+			box(Vector3(0.05, 0.06, 0.02), Color(1, 0.85, 0.3), torso, Vector3(-0.06, 0.48, -0.11))
+		"apron":
+			box(Vector3(0.2, 0.36, 0.02), Color(0.96, 0.96, 0.9), torso, Vector3(0, 0.25, -0.115))
+		"towel":
+			box(Vector3(0.24, 0.05, 0.1), Color(1, 0.4, 0.4), torso, Vector3(0, 0.6, 0.02))
+	_splay = Vector4(randf_range(-0.6, 0.6), randf_range(-0.6, 0.6), randf_range(-0.4, 0.4), randf_range(-0.4, 0.4))
+
+
+func _limb(parent: Node3D, at: Vector3, length: float, c: Color) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.position = at
+	parent.add_child(pivot)
+	cyl(LIMB_R, length, c, pivot, Vector3(0, -length * 0.5, 0))
+	return pivot
+
+
+func _dress_head(line_col: Color) -> void:
+	var hc: Color = look.get("hair_color", Color(0.15, 0.1, 0.06))
+	match look.get("hair", "none"):
+		"ponytail":
+			ball(0.175, hc, head, Vector3(0, 0.03, 0.02)).scale = Vector3(1.02, 0.9, 1.0)
+			ball(0.08, hc, head, Vector3(0, 0.1, 0.2))
+			cyl(0.05, 0.3, hc, head, Vector3(0, -0.06, 0.24), 0.07).rotation.x = 0.35
+		"long":
+			ball(0.178, hc, head, Vector3(0, 0.03, 0.02))
+			box(Vector3(0.3, 0.4, 0.12), hc, head, Vector3(0, -0.15, 0.1))
+		"bun":
+			ball(0.175, hc, head, Vector3(0, 0.03, 0.02)).scale = Vector3(1.02, 0.9, 1.0)
+			ball(0.09, hc, head, Vector3(0, 0.2, 0.04))
+		"high_pony":
+			ball(0.175, hc, head, Vector3(0, 0.03, 0.02)).scale = Vector3(1.02, 0.9, 1.0)
+			ball(0.07, hc, head, Vector3(0, 0.18, 0.08))
+			cyl(0.045, 0.32, hc, head, Vector3(0, 0.1, 0.24), 0.07).rotation.x = 1.0
+		"mohawk":
+			box(Vector3(0.04, 0.1, 0.3), hc, head, Vector3(0, 0.17, 0.02))
+		"buzz":
+			ball(0.172, hc, head, Vector3(0, 0.04, 0.01)).scale = Vector3(1.0, 0.85, 1.0)
+		"bald_beard":
+			pass
+	if look.get("mustache", false):
+		box(Vector3(0.12, 0.03, 0.03), look.get("hair_color", line_col), head, Vector3(0, -0.04, -0.16))
+	if look.get("beard", false):
+		ball(0.13, look.get("hair_color", Color(0.7, 0.7, 0.7)), head, Vector3(0, -0.1, -0.06)).scale = Vector3(1, 0.8, 0.9)
+	if look.get("glasses", false):
+		var gc: Color = look.get("glasses_color", Color(0.05, 0.05, 0.05))
+		box(Vector3(0.24, 0.05, 0.02), gc, head, Vector3(0, 0.035, -0.17))
+	if look.get("hoops", false):
+		for x in [-0.17, 0.17]:
+			var ring := MeshInstance3D.new()
+			var tm := TorusMesh.new()
+			tm.inner_radius = 0.035
+			tm.outer_radius = 0.045
+			ring.mesh = tm
+			ring.material_override = mat(Color(1, 0.8, 0.2), 0.3)
+			ring.rotation.z = PI / 2
+			ring.position = Vector3(x, -0.06, 0)
+			head.add_child(ring)
+	var hat_c: Color = look.get("hat_color", Color(0.9, 0.2, 0.2))
+	match look.get("hat", "none"):
+		"cap", "cap_back":
+			ball(0.18, hat_c, head, Vector3(0, 0.06, 0)).scale = Vector3(1, 0.6, 1)
+			var brim := box(Vector3(0.22, 0.02, 0.18), hat_c, head, Vector3(0, 0.08, -0.2))
+			if look["hat"] == "cap_back":
+				brim.position.z = 0.2
+		"cowboy":
+			cyl(0.32, 0.03, hat_c, head, Vector3(0, 0.12, 0))
+			cyl(0.15, 0.18, hat_c, head, Vector3(0, 0.2, 0), 0.12)
+		"bucket":
+			cyl(0.25, 0.03, hat_c, head, Vector3(0, 0.1, 0))
+			cyl(0.18, 0.14, hat_c, head, Vector3(0, 0.16, 0), 0.16)
+		"visor":
+			cyl(0.18, 0.05, hat_c, head, Vector3(0, 0.08, 0))
+			box(Vector3(0.24, 0.02, 0.16), hat_c, head, Vector3(0, 0.07, -0.2))
+		"cop":
+			cyl(0.185, 0.1, hat_c, head, Vector3(0, 0.13, 0))
+			box(Vector3(0.26, 0.02, 0.14), BLACK, head, Vector3(0, 0.09, -0.17))
+			box(Vector3(0.05, 0.05, 0.02), Color(1, 0.85, 0.3), head, Vector3(0, 0.15, -0.19))
+		"headband":
+			cyl(0.178, 0.05, hat_c, head, Vector3(0, 0.07, 0))
+		"straw":
+			cyl(0.34, 0.025, Color(0.93, 0.83, 0.5), head, Vector3(0, 0.11, 0))
+			cyl(0.16, 0.12, Color(0.93, 0.83, 0.5), head, Vector3(0, 0.17, 0), 0.13)
+			cyl(0.162, 0.03, hat_c, head, Vector3(0, 0.13, 0))
+
+
+## Show a weapon in the right hand. Meshes point along -Y of the hand, which follows the forearm.
+func set_weapon(id: String) -> void:
+	if weapon_node:
+		weapon_node.queue_free()
+		weapon_node = null
+	if id == "" or id == "fists":
+		return
+	weapon_node = Node3D.new()
+	hand_r.add_child(weapon_node)
+	var dark := Color(0.12, 0.12, 0.13)
+	match id:
+		"pistol":
+			box(Vector3(0.04, 0.2, 0.07), dark, weapon_node, Vector3(0, -0.07, -0.02))
+			box(Vector3(0.035, 0.05, 0.1), dark, weapon_node, Vector3(0, 0.0, 0.03))
+		"smg":
+			box(Vector3(0.05, 0.36, 0.09), dark, weapon_node, Vector3(0, -0.12, -0.02))
+			box(Vector3(0.04, 0.05, 0.16), dark, weapon_node, Vector3(0, -0.06, 0.07))
+		"shotgun":
+			cyl(0.025, 0.75, dark, weapon_node, Vector3(0, -0.3, -0.03))
+			box(Vector3(0.05, 0.3, 0.08), Color(0.45, 0.27, 0.12), weapon_node, Vector3(0, 0.12, 0.0))
+		"sword":
+			cyl(0.022, 0.16, Color(0.2, 0.12, 0.08), weapon_node, Vector3(0, 0.04, 0))
+			box(Vector3(0.16, 0.025, 0.04), Color(0.85, 0.7, 0.25), weapon_node, Vector3(0, -0.05, 0))
+			var blade := box(Vector3(0.02, 0.85, 0.06), Color(0.85, 0.88, 0.92), weapon_node, Vector3(0, -0.48, 0))
+			blade.material_override = mat(Color(0.85, 0.88, 0.92), 0.2)
+		"staff":
+			var bam := Color(0.78, 0.72, 0.35)
+			cyl(0.026, 1.8, bam, weapon_node, Vector3(0, -0.3, 0))
+			for k in 6:
+				cyl(0.031, 0.03, bam.darkened(0.35), weapon_node, Vector3(0, -1.1 + k * 0.32, 0))
+		"bat":
+			cyl(0.045, 0.75, Color(0.7, 0.5, 0.3), weapon_node, Vector3(0, -0.36, 0), 0.025)
+
+
+func add_wound() -> void:
+	## A red mark on the body where it got hurt (a few at most).
+	if _wounds >= 7 or not Game.blood:
+		return
+	_wounds += 1
+	var parts := [torso, torso, arm_l, arm_r, leg_l, leg_r, head]
+	var part: Node3D = parts[randi() % parts.size()]
+	var y := randf_range(-0.25, -0.05) if part != torso else randf_range(0.15, 0.5)
+	if part == head:
+		y = randf_range(-0.05, 0.08)
+	var w := ball(randf_range(0.04, 0.07), Color(0.62, 0.02, 0.02), part, Vector3(randf_range(-0.05, 0.05), y, randf_range(-0.09, -0.05)))
+	w.material_override = mat(Color(0.6, 0.02, 0.03), 0.25)
+
+
+func height() -> float:
+	return 1.9 * look.get("size", 1.0)
+
+
+func _process(delta: float) -> void:
+	if rig == null:
+		return
+	var dead := state == "dead" or state == "lie"
+	_fall = move_toward(_fall, 1.0 if dead else 0.0, delta * (3.5 if state == "dead" else 2.0))
+	rig.rotation.x = -PI / 2 * _fall
+	rig.position.y = 0.16 * _fall
+	rig.position.z = 0.9 * _fall * look.get("size", 1.0)
+	var rate := 0.0
+	match state:
+		"walk", "wade":
+			rate = speed * 2.6
+		"run":
+			rate = speed * 1.9
+		_:
+			rate = 2.0
+	_phase += delta * rate
+	var p := _phase
+	var lean := 0.0
+	var bob := 0.0
+	var leg_amp := 0.0
+	var arm_amp := 0.0
+	var la := Vector3(0, 0, -0.12)
+	var ra := Vector3(0, 0, 0.12)
+	var le := 0.25
+	var re := 0.25
+	var ll := 0.0
+	var lr := 0.0
+	var kl := 0.0
+	var kr := 0.0
+	var twist := 0.0
+	match state:
+		"idle", "talk":
+			la.x = sin(p * 0.9) * 0.04
+			ra.x = -sin(p * 0.9) * 0.04
+			bob = sin(p * 0.9) * 0.01
+			if state == "talk" or talking:
+				ra.x = 0.5 + sin(p * 2.3) * 0.35
+				re = 0.9
+		"walk", "wade":
+			leg_amp = 0.5
+			arm_amp = 0.45
+			bob = absf(sin(p)) * 0.04
+			if state == "wade":
+				la = Vector3(0.6 + sin(p) * 0.3, 0, -0.9)
+				ra = Vector3(0.6 - sin(p) * 0.3, 0, 0.9)
+				arm_amp = 0.0
+		"run":
+			leg_amp = 0.85
+			arm_amp = 0.8
+			lean = -0.22
+			bob = absf(sin(p)) * 0.08
+			le = 1.4
+			re = 1.4
+		"sit":
+			ll = 1.45
+			lr = 1.45
+			kl = -1.45
+			kr = -1.45
+			la = Vector3(1.05, 0, -0.1)
+			ra = Vector3(1.05, 0, 0.1)
+			le = 0.5
+			re = 0.5
+		"workout":
+			var lift := (sin(p * 1.6) + 1.0) * 0.5
+			la = Vector3(lerpf(2.2, 3.05, lift), 0, -0.35)
+			ra = Vector3(lerpf(2.2, 3.05, lift), 0, 0.35)
+			le = lerpf(1.6, 0.1, lift)
+			re = le
+		"dead":
+			la = Vector3(2.4 + _splay.x, 0, -0.9 + _splay.z)
+			ra = Vector3(2.6 + _splay.y, 0, 0.9 + _splay.w)
+			ll = 0.2 + _splay.z * 0.5
+			lr = -0.1 + _splay.w * 0.5
+			le = 0.3
+			re = 0.5
+		"lie":
+			la = Vector3(2.9, 0, -0.5)
+			ra = Vector3(2.9, 0, 0.5)
+			le = 1.6
+			re = 1.6
+			ll = 0.0
+			lr = 0.25
+			kr = -0.5
+		"flail":
+			la = Vector3(2.5 + sin(p * 9.0) * 0.6, 0, -1.0)
+			ra = Vector3(2.5 + cos(p * 8.0) * 0.6, 0, 1.0)
+			ll = sin(p * 7.0) * 0.8
+			lr = -sin(p * 7.0) * 0.8
+	if leg_amp > 0.0:
+		ll = sin(p) * leg_amp
+		lr = -sin(p) * leg_amp
+		kl = -maxf(0.0, -sin(p)) * leg_amp * 1.3 - 0.05
+		kr = -maxf(0.0, sin(p)) * leg_amp * 1.3 - 0.05
+		la.x = -sin(p) * arm_amp
+		ra.x = sin(p) * arm_amp
+	# upper body actions win over the walk cycle
+	if aiming and attack_kind == "shoot":
+		ra = Vector3(PI / 2 - 0.05, 0, 0.0)
+		re = 0.0
+		la = Vector3(1.35, 0, 0.55)
+		le = 0.35
+	if attack_t >= 0.0:
+		var t := attack_t
+		match attack_kind:
+			"punch":
+				var hit := sin(minf(t, 1.0) * PI)
+				ra = Vector3(lerpf(0.3, PI / 2, hit), 0, 0.0)
+				re = lerpf(1.6, 0.0, hit)
+				twist = -0.3 * hit
+			"swing":
+				ra = Vector3(lerpf(2.9, 0.4, ease(t, 0.4)), 0, lerpf(0.2, -0.4, t))
+				re = 0.15
+				twist = lerpf(0.4, -0.5, t)
+				lean = lerpf(0.0, -0.25, t)
+			"staff":
+				ra = Vector3(1.35, 0, lerpf(1.2, -1.1, t))
+				la = Vector3(1.3, 0, lerpf(0.9, -0.4, t))
+				re = 0.4
+				le = 0.6
+				twist = lerpf(1.0, -1.0, ease(t, 0.5))
+			"shoot":
+				ra = Vector3(PI / 2 + 0.25 * (1.0 - t), 0, 0.0)
+				re = 0.0
+	if state == "sit" and not aiming:
+		twist = 0.0
+	hips.position.y = 0.92 - bob * 0.5 + (bob if leg_amp > 0.0 else 0.0)
+	torso.rotation.x = lean
+	torso.rotation.y = twist
+	arm_l.rotation = la
+	arm_r.rotation = ra
+	elbow_l.rotation.x = le
+	elbow_r.rotation.x = re
+	leg_l.rotation.x = ll
+	leg_r.rotation.x = lr
+	knee_l.rotation.x = kl
+	knee_r.rotation.x = kr
+	if mouth:
+		var open := (talking or state == "talk") and fmod(p * 3.0, 1.0) > 0.5
+		mouth.scale.y = 4.0 if open else (2.5 if face_mood == 2 else 1.0)
+		mouth.rotation.z = 0.0 if face_mood != 1 else 0.25

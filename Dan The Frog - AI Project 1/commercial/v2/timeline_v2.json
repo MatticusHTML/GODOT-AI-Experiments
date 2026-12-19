@@ -1,0 +1,1421 @@
+{
+ "fps": 30,
+ "total": 77.42,
+ "end_card": 87.42,
+ "logo_end": 0.0,
+ "lines": [
+  {
+   "id": "h1",
+   "who": "host",
+   "name": "THE HOST",
+   "color": "ffd34d",
+   "portrait": "host",
+   "start": 1.6,
+   "tempo": 1.1,
+   "dur": 4.875,
+   "text": "Welcome, racing fans, to NEON RACERS! Drop that coin, and let's GO!",
+   "file": "h1_host.wav"
+  },
+  {
+   "id": "h2",
+   "who": "host",
+   "name": "THE HOST",
+   "color": "ffd34d",
+   "portrait": "host",
+   "start": 9.12,
+   "tempo": 1.1,
+   "dur": 3.758,
+   "text": "Twenty-four wild drivers, twenty-four rides, ZERO chill!",
+   "file": "h2_host.wav"
+  },
+  {
+   "id": "d1",
+   "who": "dan",
+   "name": "DAN THE FROG",
+   "color": "aaff00",
+   "portrait": "kaeru",
+   "start": 12.658,
+   "tempo": 1.1,
+   "dur": 2.128,
+   "text": "Excuse me, frog coming through!",
+   "file": "d1_dan.wav"
+  },
+  {
+   "id": "r1",
+   "who": "rocco",
+   "name": "ROCCO BLAZE",
+   "color": "ffff3f",
+   "portrait": "tora",
+   "start": 14.566,
+   "tempo": 1.1,
+   "dur": 3.54,
+   "text": "Twenty-four? I only count the ones behind me!",
+   "file": "r1_rocco.wav"
+  },
+  {
+   "id": "h3",
+   "who": "host",
+   "name": "THE HOST",
+   "color": "ffd34d",
+   "portrait": "host",
+   "start": 18.726,
+   "tempo": 1.1,
+   "dur": 6.618,
+   "text": "Battle brand new rivals every race, across three glowing worlds: Neon Harbor, Ribbit Bayou, and Frogstar Highway!",
+   "file": "h3_host.wav"
+  },
+  {
+   "id": "d2",
+   "who": "dan",
+   "name": "DAN THE FROG",
+   "color": "aaff00",
+   "portrait": "kaeru",
+   "start": 25.125,
+   "tempo": 1.1,
+   "dur": 2.992,
+   "text": "Bayou's MY swamp! Respect the mushrooms!",
+   "file": "d2_dan.wav"
+  },
+  {
+   "id": "v1",
+   "who": "vera",
+   "name": "VERA NIGHT",
+   "color": "c77dff",
+   "portrait": "yurei",
+   "start": 27.896,
+   "tempo": 1.1,
+   "dur": 4.876,
+   "text": "Rainbow road. Pretty, cold, and absolutely unforgiving.",
+   "file": "v1_vera.wav"
+  },
+  {
+   "id": "h4",
+   "who": "host",
+   "name": "THE HOST",
+   "color": "ffd34d",
+   "portrait": "host",
+   "start": 33.393,
+   "tempo": 1.1,
+   "dur": 2.832,
+   "text": "Hit the warp boost, and paint the night with your trail!",
+   "file": "h4_host.wav"
+  },
+  {
+   "id": "k1",
+   "who": "kaz",
+   "name": "KAZ MORI",
+   "color": "00e5ff",
+   "portrait": "kaminari",
+   "start": 36.005,
+   "tempo": 1.1,
+   "dur": 1.156,
+   "text": "Here comes the boost!",
+   "file": "k1_kaz.wav"
+  },
+  {
+   "id": "j1",
+   "who": "jax",
+   "name": "JAX VEGA",
+   "color": "ff0054",
+   "portrait": "oni",
+   "start": 36.941,
+   "tempo": 1.1,
+   "dur": 2.446,
+   "text": "Nice trail, pal. Mine's better.",
+   "file": "j1_jax.wav"
+  },
+  {
+   "id": "h5",
+   "who": "host",
+   "name": "THE HOST",
+   "color": "ffd34d",
+   "portrait": "host",
+   "start": 40.007,
+   "tempo": 1.1,
+   "dur": 3.491,
+   "text": "And these drivers TALK! Watch the corner for who's on the radio!",
+   "file": "h5_host.wav"
+  },
+  {
+   "id": "m1",
+   "who": "mika",
+   "name": "MIKA SATO",
+   "color": "ff2bd6",
+   "portrait": "raijin",
+   "start": 43.278,
+   "tempo": 1.1,
+   "dur": 2.315,
+   "text": "Enjoy that. I bite back.",
+   "file": "m1_mika.wav"
+  },
+  {
+   "id": "h6",
+   "who": "host",
+   "name": "THE HOST",
+   "color": "ffd34d",
+   "portrait": "host",
+   "start": 46.213,
+   "tempo": 1.1,
+   "dur": 5.016,
+   "text": "Make it yours in the GARAGE! Paint, underglow, plates, tyres, even engine upgrades!",
+   "file": "h6_host.wav"
+  },
+  {
+   "id": "g1",
+   "who": "goldie",
+   "name": "GOLDIE BANKS",
+   "color": "ff70a6",
+   "portrait": "hikari",
+   "start": 51.009,
+   "tempo": 1.1,
+   "dur": 2.644,
+   "text": "Darlings, the star has arrived.",
+   "file": "g1_goldie.wav"
+  },
+  {
+   "id": "h7",
+   "who": "host",
+   "name": "THE HOST",
+   "color": "ffd34d",
+   "portrait": "host",
+   "start": 54.273,
+   "tempo": 1.1,
+   "dur": 4.564,
+   "text": "Or just cruise Free Drive: a whole village, an oval, and a crowd of new friends!",
+   "file": "h7_host.wav"
+  },
+  {
+   "id": "gl1",
+   "who": "glitch",
+   "name": "GLITCH",
+   "color": "00ff9f",
+   "portrait": "denki",
+   "start": 58.616,
+   "tempo": 1.1,
+   "dur": 1.745,
+   "text": "Turbo glitch, activated!",
+   "file": "gl1_glitch.wav"
+  },
+  {
+   "id": "h8",
+   "who": "host",
+   "name": "THE HOST",
+   "color": "ffd34d",
+   "portrait": "host",
+   "start": 60.982,
+   "tempo": 1.1,
+   "dur": 2.818,
+   "text": "Keyboard or gamepad, it all just works!",
+   "file": "h8_host.wav"
+  },
+  {
+   "id": "z1",
+   "who": "zara",
+   "name": "ZARA VENOM",
+   "color": "d100d1",
+   "portrait": "akuma",
+   "start": 63.58,
+   "tempo": 1.1,
+   "dur": 2.308,
+   "text": "Fine. But I'm still winning.",
+   "file": "z1_zara.wav"
+  },
+  {
+   "id": "h9",
+   "who": "host",
+   "name": "THE HOST",
+   "color": "ffd34d",
+   "portrait": "host",
+   "start": 66.008,
+   "tempo": 1.1,
+   "dur": 3.746,
+   "text": "Win every race... and something is waiting at the finish line.",
+   "file": "h9_host.wav"
+  },
+  {
+   "id": "d3",
+   "who": "dan",
+   "name": "DAN THE FROG",
+   "color": "aaff00",
+   "portrait": "kaeru",
+   "start": 70.255,
+   "tempo": 1.1,
+   "dur": 2.147,
+   "text": "Ribbit... what was that?",
+   "file": "d3_dan.wav"
+  },
+  {
+   "id": "h10",
+   "who": "host",
+   "name": "THE HOST",
+   "color": "ffd34d",
+   "portrait": "host",
+   "start": 72.822,
+   "tempo": 1.1,
+   "dur": 2.197,
+   "text": "NEON RACERS! Coming soon!",
+   "file": "h10_host.wav"
+  }
+ ],
+ "shots": [
+  {
+   "t": 0.0,
+   "dur": 9.0,
+   "kind": "boot",
+   "press": 4.6
+  },
+  {
+   "t": 9.0,
+   "dur": 1.701,
+   "kind": "studio",
+   "car": "oni",
+   "look": {
+    "body": "midnight",
+    "glow": "hot_pink",
+    "flame": "hot_pink",
+    "plate": "pink",
+    "rim": "spinner",
+    "rim_color": "hot_pink"
+   },
+   "cam": {
+    "off": [
+     [
+      0.0,
+      0.85,
+      -6.4
+     ],
+     [
+      0.0,
+      0.78,
+      -5.6
+     ]
+    ],
+    "look": [
+     0,
+     0.62,
+     -2.4
+    ],
+    "fov": 32
+   },
+   "tag": "24 DRIVERS",
+   "flash": true
+  },
+  {
+   "t": 10.701,
+   "dur": 1.701,
+   "kind": "studio",
+   "car": "hikari",
+   "look": {
+    "body": "champion",
+    "glow": "cyan",
+    "plate": "gold",
+    "rim": "wide"
+   },
+   "cam": {
+    "off": [
+     [
+      -3.5,
+      0.7,
+      7.0
+     ],
+     [
+      3.5,
+      0.9,
+      6.0
+     ]
+    ],
+    "look": [
+     0,
+     0.8,
+     0
+    ],
+    "fov": 42
+   }
+  },
+  {
+   "t": 12.402,
+   "dur": 2.101,
+   "kind": "studio",
+   "car": "kaeru",
+   "look": {
+    "body": "sunset",
+    "glow": "lime",
+    "flame": "lime",
+    "plate": "gold",
+    "rim": "ring",
+    "rim_color": "mint"
+   },
+   "cam": {
+    "off": [
+     [
+      6.5,
+      1.5,
+      6.0
+     ],
+     [
+      -4.0,
+      1.2,
+      7.5
+     ]
+    ],
+    "look": [
+     0,
+     0.7,
+     0
+    ],
+    "fov": 40,
+    "orbit": [
+     0,
+     55
+    ]
+   }
+  },
+  {
+   "t": 14.504,
+   "dur": 2.402,
+   "kind": "studio",
+   "car": "tora",
+   "look": {
+    "body": "crimson",
+    "glow": "yellow",
+    "plate": "chrome",
+    "rim": "turbine"
+   },
+   "cam": {
+    "off": [
+     [
+      -3.5,
+      0.7,
+      7.0
+     ],
+     [
+      3.5,
+      0.9,
+      6.0
+     ]
+    ],
+    "look": [
+     0,
+     0.8,
+     0
+    ],
+    "fov": 42
+   }
+  },
+  {
+   "t": 16.905,
+   "dur": 1.701,
+   "kind": "studio",
+   "car": "samurai",
+   "look": {
+    "body": "white",
+    "glow": "violet",
+    "plate": "cyan",
+    "rim": "ring",
+    "rim_color": "violet"
+   },
+   "cam": {
+    "off": [
+     [
+      6.5,
+      1.5,
+      6.0
+     ],
+     [
+      -4.0,
+      1.2,
+      7.5
+     ]
+    ],
+    "look": [
+     0,
+     0.7,
+     0
+    ],
+    "fov": 40,
+    "orbit": [
+     0,
+     55
+    ]
+   }
+  },
+  {
+   "t": 18.606,
+   "dur": 2.395,
+   "kind": "race",
+   "level": 0,
+   "player": "kaeru",
+   "at": 0.12,
+   "speed": 52,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      0,
+      1.8,
+      -4.8
+     ],
+     [
+      0,
+      1.6,
+      -4.0
+     ]
+    ],
+    "look": [
+     0,
+     0.9,
+     4.0
+    ],
+    "fov": [
+     66,
+     86
+    ],
+    "lag": 0.05
+   },
+   "look": {
+    "body": "sunset",
+    "glow": "lime",
+    "flame": "lime",
+    "plate": "gold",
+    "rim": "ring",
+    "rim_color": "mint"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     52
+    ],
+    [
+     30,
+     -3.0,
+     52
+    ],
+    [
+     44,
+     3.0,
+     52
+    ],
+    [
+     56,
+     -2.0,
+     52
+    ]
+   ],
+   "tag": "NEON HARBOR"
+  },
+  {
+   "t": 21.001,
+   "dur": 2.395,
+   "kind": "race",
+   "level": 0,
+   "player": "kaeru",
+   "at": 0.4,
+   "speed": 52,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      7.5,
+      1.1,
+      0.5
+     ],
+     [
+      6.5,
+      1.3,
+      -2.5
+     ]
+    ],
+    "look": [
+     -1.5,
+     0.8,
+     0.5
+    ],
+    "fov": 58,
+    "lag": 0.03
+   },
+   "look": {
+    "body": "sunset",
+    "glow": "lime",
+    "flame": "lime",
+    "plate": "gold",
+    "rim": "ring",
+    "rim_color": "mint"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     52
+    ],
+    [
+     30,
+     -3.0,
+     52
+    ],
+    [
+     44,
+     3.0,
+     52
+    ],
+    [
+     56,
+     -2.0,
+     52
+    ]
+   ],
+   "tag": "NEW RIVALS EVERY RACE",
+   "rivals": [
+    "tora",
+    "oni",
+    "samurai"
+   ]
+  },
+  {
+   "t": 23.395,
+   "dur": 4.989,
+   "kind": "race",
+   "level": 1,
+   "player": "kaeru",
+   "at": 0.3,
+   "speed": 52,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      1.6,
+      0.9,
+      8.0
+     ],
+     [
+      -1.2,
+      1.1,
+      6.8
+     ]
+    ],
+    "look": [
+     0,
+     0.7,
+     0.0
+    ],
+    "fov": 62,
+    "lag": 0.03
+   },
+   "look": {
+    "body": "sunset",
+    "glow": "lime",
+    "flame": "lime",
+    "plate": "gold",
+    "rim": "ring",
+    "rim_color": "mint"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     52
+    ],
+    [
+     30,
+     -3.0,
+     52
+    ],
+    [
+     44,
+     3.0,
+     52
+    ],
+    [
+     56,
+     -2.0,
+     52
+    ]
+   ],
+   "tag": "RIBBIT BAYOU"
+  },
+  {
+   "t": 28.384,
+   "dur": 4.889,
+   "kind": "race",
+   "level": 2,
+   "player": "kaeru",
+   "at": 0.4,
+   "speed": 52,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      -7.0,
+      6.0,
+      -10.0
+     ],
+     [
+      -9.0,
+      9.0,
+      -4.0
+     ]
+    ],
+    "look": [
+     0,
+     1.0,
+     5.0
+    ],
+    "fov": 62,
+    "lag": 0.05
+   },
+   "look": {
+    "body": "sunset",
+    "glow": "lime",
+    "flame": "lime",
+    "plate": "gold",
+    "rim": "ring",
+    "rim_color": "mint"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     52
+    ],
+    [
+     30,
+     -3.0,
+     52
+    ],
+    [
+     44,
+     3.0,
+     52
+    ],
+    [
+     56,
+     -2.0,
+     52
+    ]
+   ],
+   "tag": "FROGSTAR HIGHWAY",
+   "rivals": [
+    "tora",
+    "oni",
+    "samurai"
+   ]
+  },
+  {
+   "t": 33.273,
+   "dur": 2.205,
+   "kind": "race",
+   "level": 0,
+   "player": "yurei",
+   "at": 0.02,
+   "speed": 40,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      0,
+      1.8,
+      -4.8
+     ],
+     [
+      0,
+      1.6,
+      -4.0
+     ]
+    ],
+    "look": [
+     0,
+     0.9,
+     4.0
+    ],
+    "fov": [
+     66,
+     86
+    ],
+    "lag": 0.05
+   },
+   "look": {
+    "body": "violet",
+    "glow": "cyan",
+    "flame": "hot_pink",
+    "plate": "lime",
+    "rim": "spinner"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     40
+    ],
+    [
+     30,
+     -3.0,
+     40
+    ],
+    [
+     44,
+     3.0,
+     40
+    ],
+    [
+     56,
+     -2.0,
+     40
+    ]
+   ],
+   "tag": "WARP BOOST",
+   "boost": [
+    [
+     0,
+     0.3,
+     4.0
+    ]
+   ]
+  },
+  {
+   "t": 35.478,
+   "dur": 2.205,
+   "kind": "race",
+   "level": 0,
+   "player": "yurei",
+   "at": 0.05,
+   "speed": 58,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      2.2,
+      0.45,
+      -4.4
+     ],
+     [
+      -2.2,
+      0.5,
+      -4.4
+     ]
+    ],
+    "look": [
+     0,
+     0.5,
+     -1.0
+    ],
+    "fov": 62,
+    "lag": 0.02
+   },
+   "look": {
+    "body": "violet",
+    "glow": "cyan",
+    "flame": "hot_pink",
+    "plate": "lime",
+    "rim": "spinner"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     58
+    ],
+    [
+     30,
+     -3.0,
+     58
+    ],
+    [
+     44,
+     3.0,
+     58
+    ],
+    [
+     56,
+     -2.0,
+     58
+    ]
+   ],
+   "tag": "TRAIL LIGHTS",
+   "boost": [
+    [
+     0,
+     0.0,
+     4.0
+    ]
+   ]
+  },
+  {
+   "t": 37.682,
+   "dur": 2.205,
+   "kind": "race",
+   "level": 0,
+   "player": "tora",
+   "at": 0.12,
+   "speed": 54,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     0,
+     2.3,
+     -7.0
+    ],
+    "look": [
+     0,
+     1.0,
+     4.0
+    ],
+    "fov": 70
+   },
+   "look": {
+    "body": "crimson",
+    "glow": "yellow",
+    "plate": "chrome",
+    "rim": "turbine"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     54
+    ],
+    [
+     30,
+     -3.0,
+     54
+    ],
+    [
+     44,
+     3.0,
+     54
+    ],
+    [
+     56,
+     -2.0,
+     54
+    ]
+   ],
+   "boost": [
+    [
+     "tora",
+     0.0,
+     4.0
+    ]
+   ],
+   "rivals": [
+    "kaeru",
+    "oni",
+    "samurai"
+   ]
+  },
+  {
+   "t": 39.887,
+   "dur": 2.068,
+   "kind": "race",
+   "level": 0,
+   "player": "tora",
+   "at": 0.45,
+   "speed": 52,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      7.5,
+      1.1,
+      0.5
+     ],
+     [
+      6.5,
+      1.3,
+      -2.5
+     ]
+    ],
+    "look": [
+     -1.5,
+     0.8,
+     0.5
+    ],
+    "fov": 58,
+    "lag": 0.03
+   },
+   "look": {
+    "body": "crimson",
+    "glow": "yellow",
+    "plate": "chrome",
+    "rim": "turbine"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     52
+    ],
+    [
+     30,
+     -3.0,
+     52
+    ],
+    [
+     44,
+     3.0,
+     52
+    ],
+    [
+     56,
+     -2.0,
+     52
+    ]
+   ],
+   "tag": "DRIVERS TALK",
+   "rivals": [
+    "kaeru",
+    "oni",
+    "samurai"
+   ]
+  },
+  {
+   "t": 41.956,
+   "dur": 2.068,
+   "kind": "race",
+   "level": 1,
+   "player": "kaeru",
+   "at": 0.2,
+   "speed": 52,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      2.2,
+      0.45,
+      -4.4
+     ],
+     [
+      -2.2,
+      0.5,
+      -4.4
+     ]
+    ],
+    "look": [
+     0,
+     0.5,
+     -1.0
+    ],
+    "fov": 62,
+    "lag": 0.02
+   },
+   "look": {
+    "body": "sunset",
+    "glow": "lime",
+    "flame": "lime",
+    "plate": "gold",
+    "rim": "ring",
+    "rim_color": "mint"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     52
+    ],
+    [
+     30,
+     -3.0,
+     52
+    ],
+    [
+     44,
+     3.0,
+     52
+    ],
+    [
+     56,
+     -2.0,
+     52
+    ]
+   ]
+  },
+  {
+   "t": 44.024,
+   "dur": 2.068,
+   "kind": "race",
+   "level": 2,
+   "player": "kaeru",
+   "at": 0.34,
+   "speed": 52,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      1.6,
+      0.9,
+      8.0
+     ],
+     [
+      -1.2,
+      1.1,
+      6.8
+     ]
+    ],
+    "look": [
+     0,
+     0.7,
+     0.0
+    ],
+    "fov": 62,
+    "lag": 0.03
+   },
+   "look": {
+    "body": "sunset",
+    "glow": "lime",
+    "flame": "lime",
+    "plate": "gold",
+    "rim": "ring",
+    "rim_color": "mint"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     52
+    ],
+    [
+     30,
+     -3.0,
+     52
+    ],
+    [
+     44,
+     3.0,
+     52
+    ],
+    [
+     56,
+     -2.0,
+     52
+    ]
+   ]
+  },
+  {
+   "t": 46.093,
+   "dur": 5.837,
+   "kind": "garage",
+   "car": "kaeru",
+   "look": {
+    "body": "sunset"
+   },
+   "steps": [
+    [
+     0.1,
+     "tab",
+     0
+    ],
+    [
+     0.8,
+     "set",
+     "body",
+     "hot_pink"
+    ],
+    [
+     1.5,
+     "set",
+     "glow",
+     "cyan"
+    ],
+    [
+     2.2,
+     "set",
+     "flame",
+     "violet"
+    ],
+    [
+     2.9,
+     "set",
+     "plate",
+     "gold"
+    ],
+    [
+     3.6,
+     "tab",
+     1
+    ],
+    [
+     4.2,
+     "set",
+     "tire",
+     "drift"
+    ],
+    [
+     4.8,
+     "set",
+     "rim",
+     "ring"
+    ],
+    [
+     5.4,
+     "tab",
+     2
+    ]
+   ]
+  },
+  {
+   "t": 51.929,
+   "dur": 2.223,
+   "kind": "studio",
+   "car": "kaeru",
+   "look": {
+    "body": "champion",
+    "glow": "lime",
+    "plate": "gold",
+    "rim": "ring",
+    "rim_color": "lime"
+   },
+   "cam": {
+    "off": [
+     [
+      0.0,
+      0.85,
+      -6.4
+     ],
+     [
+      0.0,
+      0.78,
+      -5.6
+     ]
+    ],
+    "look": [
+     0,
+     0.62,
+     -2.4
+    ],
+    "fov": 32
+   },
+   "flash": true
+  },
+  {
+   "t": 54.153,
+   "dur": 3.355,
+   "kind": "free",
+   "player": "kaeru",
+   "npcs": 16,
+   "at": "village",
+   "tag": "FREE DRIVE",
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      2.0,
+      1.4,
+      -6.0
+     ],
+     [
+      -2.0,
+      1.8,
+      -7.5
+     ]
+    ],
+    "look": [
+     0,
+     1.0,
+     4.0
+    ],
+    "fov": 72,
+    "lag": 0.05
+   }
+  },
+  {
+   "t": 57.507,
+   "dur": 3.355,
+   "kind": "free",
+   "player": "kaeru",
+   "npcs": 23,
+   "at": "oval",
+   "tag": "THE OVAL",
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      0,
+      70,
+      -90
+     ],
+     [
+      30,
+      55,
+      -60
+     ]
+    ],
+    "look": [
+     0,
+     0,
+     20
+    ],
+    "fov": 60,
+    "lag": 0.08
+   }
+  },
+  {
+   "t": 60.862,
+   "dur": 3.131,
+   "kind": "ui",
+   "scene": "settings",
+   "trail": 0,
+   "trail_cycle": [
+    0.25,
+    0.95,
+    1.65
+   ]
+  },
+  {
+   "t": 63.993,
+   "dur": 3.131,
+   "kind": "race",
+   "level": 1,
+   "player": "yurei",
+   "at": 0.5,
+   "speed": 52,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     0,
+     2.3,
+     -7.0
+    ],
+    "look": [
+     0,
+     1.0,
+     4.0
+    ],
+    "fov": 70
+   },
+   "look": {
+    "body": "violet",
+    "glow": "cyan",
+    "flame": "hot_pink",
+    "plate": "lime",
+    "rim": "spinner"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     52
+    ],
+    [
+     30,
+     -3.0,
+     52
+    ],
+    [
+     44,
+     3.0,
+     52
+    ],
+    [
+     56,
+     -2.0,
+     52
+    ]
+   ],
+   "tag": "KEYBOARD + GAMEPAD"
+  },
+  {
+   "t": 67.124,
+   "dur": 3.131,
+   "kind": "race",
+   "level": 2,
+   "player": "kaeru",
+   "at": 0.6,
+   "speed": 52,
+   "skill": 0.96,
+   "trail": 2,
+   "cam": {
+    "follow": 0,
+    "off": [
+     [
+      2.2,
+      0.45,
+      -4.4
+     ],
+     [
+      -2.2,
+      0.5,
+      -4.4
+     ]
+    ],
+    "look": [
+     0,
+     0.5,
+     -1.0
+    ],
+    "fov": 62,
+    "lag": 0.02
+   },
+   "look": {
+    "body": "sunset",
+    "glow": "lime",
+    "flame": "lime",
+    "plate": "gold",
+    "rim": "ring",
+    "rim_color": "mint"
+   },
+   "lineup": [
+    [
+     0,
+     0.0,
+     52
+    ],
+    [
+     30,
+     -3.0,
+     52
+    ],
+    [
+     44,
+     3.0,
+     52
+    ],
+    [
+     56,
+     -2.0,
+     52
+    ]
+   ]
+  },
+  {
+   "t": 70.255,
+   "dur": 2.447,
+   "kind": "tease"
+  },
+  {
+   "t": 72.702,
+   "dur": 4.717,
+   "kind": "card",
+   "tagline": "FOUR CARS. ONE ROAD. ZERO CHILL."
+  }
+ ],
+ "sounds": {
+  "coin": 4.72,
+  "boot_ding": 8.1,
+  "boot_whoosh": [
+   8.2,
+   9.1
+  ],
+  "card_sting": 72.702
+ }
+}

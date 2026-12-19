@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks the Final Boss's one-time STUN move (scripts/boss_stun.gd, numbers in scripts/track_defs.gd).
+## Checks the Final Boss's STUN move: two stuns per boss race (scripts/boss_stun.gd, numbers in scripts/track_defs.gd).
 ## Races are stepped by hand, with a bot driving the player's car, so this runs in a few seconds.
 
 var failures := 0
@@ -33,7 +33,7 @@ func new_race(boss: bool, car_index: int, seed_value: int, level := 0) -> Node:
 ## Runs a whole boss race and writes down what the stun did.
 func run_boss_race(race: Node) -> Dictionary:
 	var stun = race.stun
-	var out := {"starts": 0, "active_frames": 0, "bad_controls": 0, "start_progress": -1.0, "safe_at_start": false, "boss_min_speed": 999.0,
+	var out := {"stuns": [], "starts": 0, "active_frames": 0, "bad_controls": 0, "start_progress": -1.0, "safe_at_start": false, "boss_min_speed": 999.0,
 		"active_during_countdown": false, "controls_back": false, "frames_after": 0, "label_ok": true, "player_speed_start": 0.0, "player_speed_end": 0.0}
 	var was := false
 	var frames := 0
@@ -52,9 +52,12 @@ func run_boss_race(race: Node) -> Dictionary:
 			out.label_ok = out.label_ok and stun.label.visible and stun.label.text == "STUNNED"
 			if not was:
 				out.starts += 1
-				out.start_progress = stun.stunned_at_progress
-				out.safe_at_start = safe_before
-				out.player_speed_start = p.speed
+				if out.starts == 1:
+					out.start_progress = stun.stunned_at_progress
+					out.safe_at_start = safe_before
+					out.player_speed_start = p.speed
+				out.stuns.append({"progress": stun.stunned_at_progress, "safe": safe_before, "t": race.race_time, "frames": 0, "taunt": stun.taunt_path})
+			out.stuns.back().frames += 1
 			out.player_speed_end = p.speed
 		elif was:
 			out.frames_after = 1
@@ -93,8 +96,10 @@ func _run() -> void:
 	var lines: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/boss_stun.json"))
 
 	print("-- the numbers")
+	check(defs.STUNS_PER_RACE == 2, "STUNS_PER_RACE is 2 (track_defs.gd)")
 	check(is_equal_approx(defs.STUN_DURATION, 1.0), "STUN_DURATION is 1.0 second (track_defs.gd)")
-	check(defs.STUN_EARLIEST == 0.30 and defs.STUN_LATEST == 0.70 and defs.STUN_NEVER_AFTER == 0.85, "it may happen between 30 % and 70 % of the race, never after 85 %")
+	check(defs.STUN_WINDOWS[0] == Vector2(0.25, 0.45) and defs.STUN_WINDOWS[1] == Vector2(0.55, 0.75), "stun 1 is due at 25 to 45 % of the race, stun 2 at 55 to 75 %")
+	check(defs.STUN_NEVER_BEFORE == 0.15 and defs.STUN_NEVER_AFTER == 0.85 and defs.STUN_MIN_GAP == 15.0, "never in the first 15 % or after 85 %, at least 15 s between them")
 	check(lines.generic.size() == 5 and lines.dan.size() == 2, "five generic taunts and two for Dan")
 	for path: String in lines.generic + lines.dan:
 		check(ResourceLoader.exists(path), "  clip exists: " + path.get_file())
@@ -119,56 +124,71 @@ func _run() -> void:
 	check(race.stun != null and race.stun.enabled, "boss race: the stun is set up")
 	check(no_text_anywhere(race, "BOSS BOOST"), "the BOSS BOOST! text is gone")
 	check(race.stun.label.text == "STUNNED" and not race.stun.label.visible, "the word STUNNED is hidden until it happens, and says only that")
+	check(race.stun.triggers.size() == 2 and race.stun.triggers[0] >= 0.25 and race.stun.triggers[0] <= 0.45 and race.stun.triggers[1] >= 0.55 and race.stun.triggers[1] <= 0.75,
+			"the two due moments were picked inside their own windows (%s)" % str(race.stun.triggers))
 	var r := run_boss_race(race)
-	check(r.starts == 1, "the stun happened exactly once (%d)" % r.starts)
-	check(r.active_frames >= 59 and r.active_frames <= 61, "it lasted 1.0 second (%d frames at 60 per second)" % r.active_frames)
-	check(r.bad_controls == 0, "your throttle, brake, steering and boost were all ignored the whole time")
+	check(r.starts == 2, "the Boss stunned you exactly twice (%d)" % r.starts)
+	var each_second: bool = r.stuns.size() == 2 and r.stuns.all(func(s): return s.frames >= 59 and s.frames <= 61)
+	check(each_second, "each stun lasted 1.0 second (frames: %s at 60 per second)" % str(r.stuns.map(func(s): return s.frames)))
+	check(r.bad_controls == 0, "your throttle, brake, steering and boost were all ignored the whole time, in both")
 	check(r.controls_back, "and they work again right after")
-	check(r.start_progress >= 0.30 and r.start_progress <= 0.85, "it came at a legal moment, %.0f %% of the way" % (r.start_progress * 100.0))
-	check(r.safe_at_start, "and only on a safe stretch of road")
-	check(r.player_speed_start > 20.0 and r.player_speed_end > 0.0 and r.player_speed_end < r.player_speed_start, "the car rolled on with its momentum (%.0f to %.0f m/s)" % [r.player_speed_start, r.player_speed_end])
-	check(r.boss_min_speed > 30.0, "the Boss himself was not slowed (his slowest speed during it: %.0f m/s)" % r.boss_min_speed)
+	if r.stuns.size() == 2:
+		var a: Dictionary = r.stuns[0]
+		var b: Dictionary = r.stuns[1]
+		check(a.progress >= 0.25 and a.progress < 0.85 and b.progress >= 0.55 and b.progress <= 0.85, "legal moments: %.0f %% and %.0f %% of the way" % [a.progress * 100.0, b.progress * 100.0])
+		check(a.progress >= 0.15 and b.progress > a.progress, "never in the first 15 %, and the second comes after the first")
+		check(b.t - a.t - 1.0 >= 15.0, "at least 15 s between them (%.1f s from the end of one to the start of the next)" % (b.t - a.t - 1.0))
+		check(a.safe and b.safe, "each only on a safe stretch of road")
+		check(a.taunt != b.taunt, "the two taunts in one race are different (%s, %s)" % [a.taunt.get_file(), b.taunt.get_file()])
+		check(lines.generic.has(a.taunt) and lines.generic.has(b.taunt), "a driver who is not Dan got generic taunts")
+	check(r.player_speed_start > 20.0 and r.player_speed_end > 0.0, "the car rolled on with its momentum (%.0f m/s at the first stun)" % r.player_speed_start)
+	check(r.boss_min_speed > 30.0, "the Boss himself was not slowed (his slowest speed during them: %.0f m/s)" % r.boss_min_speed)
 	check(not r.active_during_countdown, "never during the countdown")
-	check(r.label_ok, "the word STUNNED showed during it, and went away with it")
-	var first_taunt: String = race.stun.taunt_path
-	check(lines.generic.has(first_taunt), "a driver who is not Dan got a generic taunt (" + first_taunt.get_file() + ")")
+	check(r.label_ok, "the word STUNNED showed during them, and went away with them")
+	var last_taunt_of_race: String = race.stun.taunt_path
 	race.free()
 	await process_frame
 
-	print("-- a retry: stuns again, exactly once, with a different taunt")
+	print("-- a retry: stuns twice again, and the first taunt differs from the last one before")
 	var retry := new_race(true, 0, 12)
 	var r2 := run_boss_race(retry)
-	check(r2.starts == 1, "the retry also had exactly one stun")
-	check(retry.stun.taunt_path != first_taunt and lines.generic.has(retry.stun.taunt_path), "and not the same taunt twice in a row")
+	check(r2.starts == 2, "the retry also had two stuns (%d)" % r2.starts)
+	check(retry.stun.taunt_paths.size() == 2 and retry.stun.taunt_paths[0] != last_taunt_of_race and retry.stun.taunt_paths[0] != retry.stun.taunt_paths[1],
+			"and no taunt twice in a row, even across the retry")
 	retry.free()
 	await process_frame
 
 	print("-- the right taunts for the right driver")
-	var seen_generic := {}
-	var previous := ""
-	var never_repeats := true
+	var sequence: Array[String] = []
+	var only_generic := true
 	for n in 6:
 		var rc := new_race(true, 0, 20 + n)
 		run_boss_race(rc)
-		var path: String = rc.stun.taunt_path
-		seen_generic[path] = true
-		never_repeats = never_repeats and path != previous
-		previous = path
-		if not lines.generic.has(path):
-			check(false, "a non-Dan driver got a Dan-only line: " + path)
+		for path: String in rc.stun.taunt_paths:
+			sequence.append(path)
+			only_generic = only_generic and lines.generic.has(path)
 		rc.free()
 		await process_frame
-	check(true, "six races as Kaz: only generic lines (%d different ones heard)" % seen_generic.size())
-	check(never_repeats, "never the same line twice in a row")
-	var dan_paths := []
+	check(only_generic, "six races as Kaz: only generic lines (%d taunts heard, %d different)" % [sequence.size(), sequence.duplicate().reduce(func(acc, p): acc[p] = true; return acc, {}).size()])
+	var back_to_back := false
+	for k in range(1, sequence.size()):
+		back_to_back = back_to_back or sequence[k] == sequence[k - 1]
+	check(not back_to_back, "never the same line twice in a row")
+	var dan_sequence: Array[String] = []
+	var dan_two_each := true
 	for n in 4:
 		var rd := new_race(true, 12, 40 + n)  # 12 = Dan The Frog
 		run_boss_race(rd)
-		dan_paths.append(rd.stun.taunt_path)
+		dan_two_each = dan_two_each and rd.stun.taunt_paths.size() == 2 and rd.stun.taunt_paths[0] != rd.stun.taunt_paths[1]
+		dan_sequence.append_array(rd.stun.taunt_paths)
 		rd.free()
 		await process_frame
-	check(dan_paths.all(func(p): return lines.dan.has(p)), "four races as Dan: only the two frog lines")
-	check(dan_paths[0] != dan_paths[1] and dan_paths[1] != dan_paths[2] and dan_paths[2] != dan_paths[3], "and they alternate, never repeating back to back")
+	check(dan_sequence.size() == 8 and dan_sequence.all(func(p): return lines.dan.has(p)), "four races as Dan: only the two frog lines (8 taunts)")
+	check(dan_two_each, "and in each race he heard BOTH frog lines, one per stun")
+	var dan_alternates := true
+	for k in range(1, dan_sequence.size()):
+		dan_alternates = dan_alternates and dan_sequence[k] != dan_sequence[k - 1]
+	check(dan_alternates, "and they always alternate, never repeating back to back")
 
 	print("-- the safe-spot rule, directly")
 	var rs := new_race(true, 0, 60)
@@ -201,15 +221,16 @@ func _run() -> void:
 
 	print("-- it waits for a safe spot, and never after 85 %")
 	var late := new_race(true, 0, 70)
-	late.stun.trigger_at = 0.99  # "due" only after the allowed window
+	late.stun.triggers.assign([0.99, 0.99])  # "due" only after the allowed window
 	var rl := run_boss_race(late)
-	check(rl.starts == 0, "a stun that only becomes due after 85 % never happens")
+	check(rl.starts == 0, "stuns that only become due after 85 % never happen")
 	late.free()
 	await process_frame
 	var early := new_race(true, 0, 71)
-	early.stun.trigger_at = 0.31
+	early.stun.triggers.assign([0.05, 0.06])  # both "due" at once: still never before 15 %, and still 15 s apart
 	var re := run_boss_race(early)
-	check(re.starts == 1 and re.start_progress >= 0.31, "due at 31 %%: happened once, at %.0f %% (the first safe spot after that)" % (re.start_progress * 100.0))
+	check(re.starts == 2 and re.start_progress >= 0.15, "due at once: the first still waited until %.0f %% (never before 15 %%)" % (re.start_progress * 100.0))
+	check(re.stuns.size() == 2 and re.stuns[1].t - re.stuns[0].t - 1.0 >= 15.0, "and the second still waited 15 s after the first (%.1f s)" % (re.stuns[1].t - re.stuns[0].t - 1.0))
 	early.free()
 
 	print("DONE, failures: ", failures)

@@ -1,0 +1,4 @@
+2026-12-19 10:18:10 ok    a_pastel_flat_lowpoly  gpt-image-2.6-flare high  1536x1024  10s  in=300 out=1353
+2026-12-19 10:18:10 ok    b_ink_outline_toon  gpt-image-2.6-flare high  1536x1024  10s  in=293 out=1353
+2026-12-19 10:18:11 ok    c_chunky_painted_64  gpt-image-2.6-flare high  1536x1024  10s  in=301 out=1353
+2026-12-19 10:18:42 ok    d_breezy_cel_shaded  gpt-image-2.6-flare high  1536x1024  9s  in=323 out=1353

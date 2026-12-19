@@ -1,0 +1,386 @@
+[
+  {
+    "id": "ines",
+    "name": "Captain Ines Varga",
+    "callsign": "Anchor",
+    "species": "Human (52)",
+    "role": "Squad leader",
+    "type": "The Unshakable Veteran",
+    "personality": "Gruff, dry and few words. Treats every pilot like a kid she has to bring home alive, and would rather die than admit it.",
+    "background": "Flew the evacuation of the Lunar shipyards twenty years ago and was the only pilot from her wing to come home. She has turned down three promotions so she never has to leave the cockpit.",
+    "lines": [
+      "Stay on my wing and stop showing off. You can show off at your funeral.",
+      "[sighs] Twenty years of this, and every year they build the enemy uglier."
+    ],
+    "voice": {"id": "othsitkiTCdLyCKCIC1P", "note": "mature, raspy, low and slow, Nordic-British edge"},
+    "color": "#d9a441",
+    "portrait": "a tough woman in her fifties with a short silver undercut, a scar through one eyebrow, weathered skin and steely grey eyes, wearing a battered gunmetal flight jacket with amber shoulder stripes and a headset microphone, unimpressed half-smirk",
+    "ship": {
+      "name": "Bulwark",
+      "class": "Heavy interceptor",
+      "description": "A thick armored wedge with a slab of front plating and twin heavy cannons. Slow to turn, but it shrugs off hits that would scrap anything else. Like its pilot.",
+      "colors": ["#4a4f57", "#d9a441"],
+      "prompt": "a heavy armored wedge-shaped interceptor with a thick slab of front armor plating, twin heavy cannons under the nose, short stubby wings, gunmetal grey hull with amber hazard stripes and scuffed paint"
+    }
+  },
+  {
+    "id": "juno",
+    "name": "Juno Kaleo",
+    "callsign": "Riptide",
+    "species": "Human (23)",
+    "role": "Hotshot pilot",
+    "type": "The Reckless Daredevil",
+    "personality": "Loud, cocky and laughing in the middle of a firefight. Talks like a surfer, flies like a lunatic, and would give her last ration bar to a stranger.",
+    "background": "A champion orbital surfer who rode re-entry waves on a heat-shield board. She joined the Grid the day raiders wrecked her home station, and has been grinning at danger ever since.",
+    "lines": [
+      "[laughs] Woo! Now THAT'S what I call catching a wave, baby!",
+      "Relax, I've crashed way worse than this. Mostly on purpose!"
+    ],
+    "voice": {"id": "xJRXl2nYduTd7GdX8s7Q", "note": "young, bright, fast, playful"},
+    "color": "#2ec4b6",
+    "portrait": "a grinning young Polynesian woman with wild sun-bleached curly hair, freckles and a shell necklace, wearing an open teal flight suit with coral trim and pushed-up flight goggles on her forehead, mischievous confident grin",
+    "ship": {
+      "name": "Tidebreaker",
+      "class": "Agile fighter",
+      "description": "A surfboard-shaped hull with swept-forward wings and a tall fin. Twitchy, fast and happiest upside down.",
+      "colors": ["#2ec4b6", "#ff7f6b"],
+      "prompt": "a sleek agile fighter with a long surfboard-shaped fuselage, swept-forward wings, a single tall tail fin, teal hull with coral wave-pattern paint and a bubble canopy"
+    }
+  },
+  {
+    "id": "ozzo",
+    "name": "Brother Ozzo",
+    "callsign": "Boulder",
+    "species": "Thrumm (age unknown, 'about a mountain')",
+    "role": "Heavy gunner",
+    "type": "The Gentle Giant",
+    "personality": "Slow, warm and kind. Apologizes to every ship he destroys. Nothing on any planet has ever made him hurry.",
+    "background": "A monk from the slow-moving Thrumm cloisters on a frozen moon. He took a vow to protect all smaller beings, which turned out to be everyone, so he signed up.",
+    "lines": [
+      "Forgive me, little ship. [pause] Boom.",
+      "Breathe slowly, friend. The mountains waited a million years. We can wait three seconds."
+    ],
+    "voice": {"id": "C6J5avpvCt5D3XfSKeaC", "note": "exceptionally deep and gravelly, played soft and gentle"},
+    "color": "#7fa35a",
+    "portrait": "a huge gentle alien made of craggy grey stone with soft moss growing on his shoulders and head, small glowing amber eyes, a calm kind expression, wearing a simple brown monk's sash over a pilot harness",
+    "ship": {
+      "name": "Cairn",
+      "class": "Gunship",
+      "description": "A slab-built gunship that looks like a stack of river stones with engines bolted on. Glowing green seams, enormous guns, zero hurry.",
+      "colors": ["#6b6f68", "#7fa35a"],
+      "prompt": "a bulky gunship built from stacked rounded stone-like armor slabs with glowing moss-green seams between them, large cannons, heavy engines, grey and green"
+    }
+  },
+  {
+    "id": "pixel",
+    "name": "PX-7 'Pixel'",
+    "callsign": "Byte",
+    "species": "Maintenance drone (11 months)",
+    "role": "Recon",
+    "type": "The Overclocked Optimist",
+    "personality": "Hyperactive, thrilled by literally everything, counts things out loud and loses count. Has never once been afraid, mostly because it does not understand what that is.",
+    "background": "A hangar-cleaning drone that a database typo listed as 'pilot'. Nobody has had the heart to fix it, and honestly it flies better than half the squadron.",
+    "lines": [
+      "Target destroyed! That's forty-two! Wait, is this my first? [giggles] Forty-two feels right!",
+      "I am SO excited to be in mortal danger with all of you!"
+    ],
+    "voice": {"id": "EeQEodFZVtBkjtgK3HBc", "note": "excitable kid voice, run through a small robot filter", "fx": "robot"},
+    "color": "#ffd23f",
+    "portrait": "a small cute cube-shaped maintenance robot with one big round glowing blue camera eye, tiny mechanical arms waving, yellow paint with scuffed hazard stripes, a little antenna on top, overjoyed expression",
+    "ship": {
+      "name": "Bitrunner",
+      "class": "Scout",
+      "description": "A tiny boxy craft with four stubby thrusters and a screen on the front that shows Pixel's mood as a pixel face.",
+      "colors": ["#ffd23f", "#2b2d42"],
+      "prompt": "a tiny cube-shaped scout craft with four stubby thrusters at the corners and a small screen on the front showing a simple smiling pixel face, bright yellow with black stripes"
+    }
+  },
+  {
+    "id": "sefa",
+    "name": "Dr. Sefa Mbeki-Lund",
+    "callsign": "Stitches",
+    "species": "Human (38)",
+    "role": "Field medic",
+    "type": "The Deadpan Healer",
+    "personality": "Dry, sarcastic and completely calm while everything explodes. Insults you and saves your life in the same sentence.",
+    "background": "Ran a field hospital in the asteroid belt for ten years. She got tired of pilots arriving in pieces and decided it would save time to fly with them.",
+    "lines": [
+      "Hold still, I'm sending repair drones. Try not to shoot them this time.",
+      "Medically speaking, that was stupid. Tactically? [pause] Also stupid."
+    ],
+    "voice": {"id": "nV2afREa5mKDMAIpqMu0", "note": "South African, dry and deadpan"},
+    "color": "#7ee0b0",
+    "portrait": "a composed Black woman in her late thirties with short natural hair, rectangular glasses and a raised unimpressed eyebrow, wearing a white and mint-green flight suit with a green chevron medical patch, holding a small glowing scanner",
+    "ship": {
+      "name": "Lifeline",
+      "class": "Support",
+      "description": "A rounded white support craft with a ring of docked repair drones. It patches up the squad mid-fight. Its guns are mostly a formality.",
+      "colors": ["#f2f2f2", "#7ee0b0"],
+      "prompt": "a rounded white support spacecraft with a ring of small docked repair drones around its middle, mint-green chevron markings, soft lights, friendly shape"
+    }
+  },
+  {
+    "id": "vexra",
+    "name": "Vex'ra Sol",
+    "callsign": "Afterglow",
+    "species": "Lumari (looks 30, is 61)",
+    "role": "Infiltrator",
+    "type": "The Charming Rogue",
+    "personality": "Smooth, teasing and theatrical. Flexible morals, inflexible loyalty, and an opinion about everyone's outfit.",
+    "background": "Once the smuggler queen of the Ring Markets. She switched sides the day the invaders torched her favorite casino, and she has been settling that score with style.",
+    "lines": [
+      "Darling, I've stolen better ships than the ones shooting at us. Shall I show you how?",
+      "[laughs softly] Oh, they're all aiming at me? How flattering."
+    ],
+    "voice": {"id": "3JAKMU02E7A7EJ2c1wSw", "note": "British, haughty, smug and playful"},
+    "color": "#b98cff",
+    "portrait": "an elegant alien woman with smooth lavender-violet skin dotted with softly glowing bioluminescent freckles, long silver hair swept to one side, gold eyes, a sly smile, wearing a high-collared violet and gold flight coat",
+    "ship": {
+      "name": "Afterglow",
+      "class": "Stealth striker",
+      "description": "A crescent-moon fighter in violet and gold that trails glowing light ribbons. Stolen, obviously. Repainted, obviously.",
+      "colors": ["#6d3fc0", "#f2c14e"],
+      "prompt": "a crescent-moon-shaped stealth fighter with curved blade-like wings, deep violet hull with elegant gold trim, glowing light ribbons trailing from the wing tips"
+    }
+  },
+  {
+    "id": "hattie",
+    "name": "Hattie Okonkwo",
+    "callsign": "Granny G",
+    "species": "Human (74)",
+    "role": "Ace (recalled)",
+    "type": "The Legend Who Won't Retire",
+    "personality": "Sharp-tongued, wildly competitive and full of stories. Calls everyone 'sweetheart' in a way that is not always a compliment.",
+    "background": "Set three speed records in ships the Grid has since banned. She came out of retirement because 'the young ones fly like they're parking'.",
+    "lines": [
+      "Sweetheart, I was pulling nine G's before your mother was born. Keep up!",
+      "Back in my day, the aliens had the decency to explode quietly!"
+    ],
+    "voice": {"id": "QZLbid8N3SmCTwflu4O4", "note": "mature Nigerian woman, feisty, warm, teasing"},
+    "color": "#3f8f5f",
+    "portrait": "a feisty elderly Nigerian woman in her seventies with short white hair, round vintage aviator goggles on her forehead and gold hoop earrings, wearing a cream leather flight jacket covered in old mission patches, a cheeky challenging grin",
+    "ship": {
+      "name": "Old Faithful",
+      "class": "Vintage fighter",
+      "description": "A riveted antique fighter in cream and racing green with nose-art stars for every record. Older than most of the squad, faster than all of them.",
+      "colors": ["#efe6cf", "#2f6b47"],
+      "prompt": "a vintage riveted space fighter with exposed rivets and old-fashioned racing lines, cream and racing-green paint, a row of painted stars on the nose, twin jet engines"
+    }
+  },
+  {
+    "id": "tomas",
+    "name": "Tomas 'Static' Reyes",
+    "callsign": "Static",
+    "species": "Human (27)",
+    "role": "Electronic warfare",
+    "type": "The Anxious Genius",
+    "personality": "Nervous, talks too fast when scared (always), brilliant, apologizes to machines. Turns out brave exactly when it matters.",
+    "background": "Hacked the Grid's own defense network at sixteen to prove it was weak. They hired him instead of jailing him. He is still not sure that was the better deal.",
+    "lines": [
+      "Okay, okay, I jammed their radar! I also maybe jammed ours. It's fifty-fifty!",
+      "[nervous laugh] I'm fine! Totally fine! Is the screaming outside or inside my cockpit?"
+    ],
+    "voice": {"id": "SDARFhQygpPvpLh7Ad1B", "note": "nerdy, awkward, voice cracks, rambling"},
+    "color": "#4f7cff",
+    "portrait": "a nervous young Latino man with messy black hair, big round glasses slightly askew and a sweaty forehead, wearing an oversized dark blue flight suit covered in cables and a chunky headset with antennas, awkward worried smile",
+    "ship": {
+      "name": "Whisper",
+      "class": "Electronic warfare",
+      "description": "A flat dark-blue craft bristling with antennas and sensor dishes. It blinds enemy radar, and sometimes friendly radar too.",
+      "colors": ["#1d2b53", "#4f7cff"],
+      "prompt": "a flat stealthy dark-blue spacecraft covered in antenna arrays and small radar dishes, scanning blue lights along the edges, angular low profile"
+    }
+  },
+  {
+    "id": "ylva",
+    "name": "Ylva Stormhallen",
+    "callsign": "Thunderhorn",
+    "species": "Human (34)",
+    "role": "Heavy weapons",
+    "type": "The Joyful Berserker",
+    "personality": "Huge laugh, huge heart, huge explosions. Celebrates every hit like it won a cup final. Generous to a fault.",
+    "background": "A deep-sea rig welder until an asteroid fragment flattened her favorite fjord. She wants a rematch with space, and she wants it loud.",
+    "lines": [
+      "HA! Did you SEE that? Put it in the history books!",
+      "More enemies? Wonderful! I was getting bored!"
+    ],
+    "voice": {"id": "oVXQ3H21hRI9OtM4YH5K", "note": "husky, low, Scandinavian, played big and boisterous"},
+    "color": "#8fd3ff",
+    "portrait": "a big strong Scandinavian woman with long braided strawberry-blonde hair, rosy cheeks and a huge booming laugh, wearing a frost-blue and iron-grey flight suit with a fur-lined collar and a welding-scarred glove raised",
+    "ship": {
+      "name": "Skaldbreaker",
+      "class": "Bomber",
+      "description": "A chunky heavy bomber with twin rocket pods and two forward prongs. Frost blue and iron grey, and loud in every sense.",
+      "colors": ["#5c6b7a", "#8fd3ff"],
+      "prompt": "a chunky heavy bomber spacecraft with two big rocket pods and two forward-pointing armored prongs, iron-grey hull with frost-blue angular markings, large exhausts"
+    }
+  },
+  {
+    "id": "nine",
+    "name": "Mother Nine",
+    "callsign": "Nine",
+    "species": "Ship intelligence (activated 9 years ago)",
+    "role": "Overwatch",
+    "type": "The Serene Machine",
+    "personality": "Serene, motherly and a little eerie. Quotes survival odds the way other people hum. Has a quiet, very dark sense of humor.",
+    "background": "Earth's orbital traffic controller for nine years. After the first attack she filed a request for a body with weapons. It was approved in 0.3 seconds.",
+    "lines": [
+      "Probability of survival: sixty-one percent. I rounded up. For morale.",
+      "Breathe, little pilot. I will keep the bad things away."
+    ],
+    "voice": {"id": "KgpMz2JyZKU4VJVx35Pl", "note": "soft, soothing, breathy, with a light synthetic shimmer", "fx": "synth"},
+    "color": "#7ff9ff",
+    "portrait": "a serene holographic face made of soft glowing cyan light lines and floating particles, calm closed-mouth smile, gentle eyes, the face hovering inside a dark circular frame like a ship console, no body",
+    "ship": {
+      "name": "Ninefold",
+      "class": "Command drone",
+      "description": "A sleek white ring with a glowing core floating in its center. Nine does not ride in this ship. Nine is the ship.",
+      "colors": ["#f5f7fa", "#7ff9ff"],
+      "prompt": "a sleek white ring-shaped spacecraft with a glowing cyan sphere floating in the center of the ring, clean minimal design, soft light"
+    }
+  },
+  {
+    "id": "zuzu",
+    "name": "Zuzu Quell",
+    "callsign": "Wobble",
+    "species": "Gloop (19, which is 'very young' for a jelly)",
+    "role": "Rookie",
+    "type": "The Curious Newcomer",
+    "personality": "Pure wonder. Talks about herself in the third person, takes Earth idioms literally, and is far braver than anyone expects from a jelly in a helmet.",
+    "background": "An exchange student from the ocean world Plooma. She volunteered because she thought a 'dogfight' was a party with dogs. She stayed because she liked the squad.",
+    "lines": [
+      "Zuzu has shot the bad ship! Zuzu would like a sticker now, please.",
+      "Wait. [pause] Nobody told Zuzu the dogfight has no dogs."
+    ],
+    "voice": {"id": "Vnqlgu3fdiFwisAye1qH", "note": "cute, quirky, small creature, Scandinavian lilt"},
+    "color": "#ff9f43",
+    "portrait": "a small cute translucent tangerine-orange jelly alien with two big sparkly eyes floating inside a round glass helmet filled with water, tiny bubbles, wearing a little lilac pressure suit, curious delighted expression",
+    "ship": {
+      "name": "Bubblewing",
+      "class": "Light fighter",
+      "description": "A round bubble cockpit with stubby fins, in tangerine and lilac. The cockpit is full of water, so Zuzu can breathe.",
+      "colors": ["#ff9f43", "#c8a2ff"],
+      "prompt": "a small round spacecraft that is mostly a big water-filled glass bubble cockpit with stubby fins and a little engine, tangerine orange and lilac paint, playful and cute"
+    }
+  },
+  {
+    "id": "rhys",
+    "name": "Commander Rhys Calder",
+    "callsign": "Redline",
+    "species": "Human (31)",
+    "role": "Elite ace",
+    "type": "The Proud Perfectionist",
+    "personality": "Arrogant, precise and keeping score of everything. Never stops reminding you he has never been shot down. Slowly, painfully learning teamwork.",
+    "background": "Top of every academy class on the Mars Garrison. Transferred to Earth to 'fix your squadron'. The squadron disagrees.",
+    "lines": [
+      "That's my twelfth kill. I'm only telling you so you can keep up.",
+      "Do try to fly in a straight line. It helps me not to laugh."
+    ],
+    "voice": {"id": "NXaTw4ifg0LAguvKuIwZ", "note": "posh British, smug, crisp"},
+    "color": "#e63946",
+    "portrait": "a handsome smug man in his early thirties with perfectly combed dark hair, a sharp jaw and a raised eyebrow, wearing an immaculate crimson and white dress flight uniform with polished medals, arms crossed, confident smirk",
+    "ship": {
+      "name": "Redline",
+      "class": "Racer-fighter",
+      "description": "A needle-thin crimson fighter with a long nose and tiny swept wings. Built for one thing: being first.",
+      "colors": ["#e63946", "#f1faee"],
+      "prompt": "a needle-thin crimson racer-fighter with a very long pointed nose, tiny swept-back wings, a white racing stripe down the middle and a single big engine, polished glossy paint"
+    }
+  },
+  {
+    "id": "priya",
+    "name": "Priya 'Prism' Nandakumar",
+    "callsign": "Prism",
+    "species": "Human (29)",
+    "role": "Tactician",
+    "type": "The Bright Tactician",
+    "personality": "Cheerful, organized, color-codes everything, makes backup plans for her backup plans. Gets genuinely giddy when a plan works.",
+    "background": "Wrote the Grid's flight manual at twenty-two, then realized she had never actually flown. She fixed that in a weekend.",
+    "lines": [
+      "Plan A failed. Plan B failed. So we're on Plan C. [giggles] I love Plan C!",
+      "Ooh, they did exactly what I predicted! That is SO satisfying."
+    ],
+    "voice": {"id": "mVkNHRxIXgxkDApgygUz", "note": "British-Indian, bright, energetic, quick"},
+    "color": "#ff5fa2",
+    "portrait": "a cheerful young British-Indian woman with a long dark braid and colorful hair clips, a pencil tucked behind her ear and a holographic tablet full of color-coded plans, wearing a white flight suit with rainbow-gradient trim, excited bright smile",
+    "ship": {
+      "name": "Kite",
+      "class": "Tactical command",
+      "description": "A wide flat delta with prism-colored panel edges and sensor fins. It paints targets for the whole squad, in color-coded order.",
+      "colors": ["#ffffff", "#ff5fa2"],
+      "prompt": "a wide flat delta-wing spacecraft with sensor fins, white hull with panel edges in a prismatic rainbow gradient, clean and colorful, glowing target markers"
+    }
+  },
+  {
+    "id": "grek",
+    "name": "Grek",
+    "callsign": "Wrench",
+    "species": "Kraal (44)",
+    "role": "Mechanic",
+    "type": "The Blunt Craftsman",
+    "personality": "Gruff, honest to the point of rude, hates waste and loves engines. Fixes things mid-flight with whichever of his four hands is free.",
+    "background": "Ran a scrapyard on the edge of the system. The invaders scrapped his scrapyard. Now he scraps them back.",
+    "lines": [
+      "Your engine is making a sad noise. I can hear it from here. Fix it, or I will.",
+      "Hm. That ship was badly built. [pause] Good. Easier to break."
+    ],
+    "voice": {"id": "YUV6QMQkHFvJu0y8DX2t", "note": "deep gravelly deadpan, dry humor"},
+    "color": "#9bbf3a",
+    "portrait": "a gruff four-armed alien mechanic with olive-green armored beetle-like shell plates, a broad heavy jaw, small black eyes behind welding goggles, holding a wrench and a blowtorch in two of his hands, oil-stained overalls, unimpressed scowl",
+    "ship": {
+      "name": "Anvil",
+      "class": "Salvage brawler",
+      "description": "An asymmetric hauler-fighter made of mismatched panels, with four grabber arms folded underneath. No two bolts match. It has never broken down.",
+      "colors": ["#6b7a3a", "#b5562c"],
+      "prompt": "an asymmetric bolted-together spacecraft made of mismatched armor panels, olive and rust colors, four mechanical grabber arms folded underneath, exposed pipes and patched welds"
+    }
+  },
+  {
+    "id": "mars",
+    "name": "Marisol 'Mars' Ortega",
+    "callsign": "Dust Devil",
+    "species": "Human, Mars-born (25)",
+    "role": "Wild card",
+    "type": "The Rebel With a Cause",
+    "personality": "Sarcastic, allergic to rules, fiercely loyal to the squad. Can't stand Earth snobs, especially the one from her own planet's officer class.",
+    "background": "Grew up in the dust mines of Mars, racing stolen haulers through canyon storms. The Grid offered her a ship or a cell. She took the ship and kept the attitude.",
+    "lines": [
+      "Earth's got rules. Mars has dust storms. Guess which one taught me to fly.",
+      "Orders? Yeah, I heard 'em. I'm doing something cooler."
+    ],
+    "voice": {"id": "OKGMpOFvhRDBGmrIHdgO", "note": "sarcastic, sassy, been-through-it energy"},
+    "color": "#e07a2f",
+    "portrait": "a punk young Latina woman with an undercut and a messy dyed rust-red mohawk, a nose ring and a dust bandana around her neck, wearing a battered rust-orange flight jacket covered in pins and patches, defiant smirk",
+    "ship": {
+      "name": "Dust Devil",
+      "class": "Brawler",
+      "description": "A rust-orange spiky fighter wrapped in welded scrap armor, with storm-swirl paint and exposed engines. It sounds like a sandstorm with a grudge.",
+      "colors": ["#b5481f", "#f2b880"],
+      "prompt": "an aggressive spiky fighter covered in welded scrap armor plates, rust-orange paint with sandstorm swirl graphics, exposed glowing engines, rough and fast-looking"
+    }
+  },
+  {
+    "id": "selk",
+    "name": "Selk",
+    "callsign": "Chime",
+    "species": "Crystalline being (900, 'a teenager')",
+    "role": "Mystic navigator",
+    "type": "The Poetic Mystic",
+    "personality": "Speaks in calm poetic riddles, ancient and gentle, and then lands a joke so dry nobody notices for a minute.",
+    "background": "Grown, not born, in the ice rings of a dead giant planet. Considers its nine hundred years a teenage phase and the war 'an interesting chapter'.",
+    "lines": [
+      "The stars are singing tonight. [pause] Mostly about you crashing.",
+      "I have watched empires rise and fall. This one is falling. Quickly. Thanks to us."
+    ],
+    "voice": {"id": "kIZ4aJ3INTGddrn5QqeQ", "note": "deep, ethereal, measured, with a crystal echo", "fx": "crystal"},
+    "color": "#a8dadc",
+    "portrait": "a tall serene humanoid made entirely of pale blue translucent crystal facets, soft light refracting inside its body, no mouth, two calm glowing white eyes, small crystal shards floating around its head like a crown",
+    "ship": {
+      "name": "Chime",
+      "class": "Pathfinder",
+      "description": "A tuning-fork-shaped crystal ship, translucent ice blue, with a resonant core that hums a note only Selk can hear.",
+      "colors": ["#a8dadc", "#e0fbfc"],
+      "prompt": "a translucent ice-blue crystal spacecraft shaped like a tuning fork with two long prongs, a glowing resonant core at the base, faceted surfaces refracting light"
+    }
+  }
+]

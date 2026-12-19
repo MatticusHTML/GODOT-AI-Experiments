@@ -52,6 +52,7 @@ var clock := 0.0                 # race time, advanced by the race (so pausing p
 var in_race := false
 var boss_race := false
 var player_car_id := ""
+var player_frame := PLAYER_FRAME    # your driver's frame: cyan, or your underglow colour if you picked one in the Garage
 var debug := false
 
 var pending: Dictionary = {}     # the one event waiting for its turn
@@ -177,6 +178,8 @@ func begin_race(is_boss_race: bool, car_id: String) -> void:
 	in_race = true
 	boss_race = is_boss_race
 	player_car_id = car_id
+	var look: Dictionary = Garage.styled(Game.player_car)
+	player_frame = Color(String(look.neon)) if look.custom_glow else PLAYER_FRAME
 	clock = 0.0
 	pending = {}
 	current = {}
@@ -348,7 +351,7 @@ func _start(ev: Dictionary, opt: Dictionary, line: Dictionary) -> void:
 	var car: Dictionary = _cars.get(car_id, {})
 	var frame := BOSS_FRAME
 	if not boss:
-		frame = PLAYER_FRAME if car_id == player_car_id else Color(car.get("neon", "#ffffff"))
+		frame = player_frame if car_id == player_car_id else Color(car.get("neon", "#ffffff"))
 	if not boss:
 		_open_click.play()
 	comm.show_line(Game.portrait(car), frame, boss, stream, 0.0, 2.0, "BanterBoss" if boss else "Banter")

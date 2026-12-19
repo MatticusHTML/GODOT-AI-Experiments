@@ -1,0 +1,223 @@
+class_name ShipBuilder
+extends RefCounted
+## Builds simple low-poly 3D ships from basic shapes, so every character's ship has its own silhouette
+## and colors in game. Ships face -Z (forward) and are about 4 units long.
+
+## Which body plan each character's ship uses.
+const ARCHETYPE := {
+	"ines": "wedge", "juno": "dart", "ozzo": "slab", "pixel": "cube", "sefa": "bubble", "vexra": "crescent",
+	"hattie": "vintage", "tomas": "flat", "ylva": "bomber", "nine": "ring", "zuzu": "bubble", "rhys": "needle",
+	"priya": "wedge", "grek": "slab", "mars": "spiky", "selk": "fork",
+}
+
+
+static func mat(color: Color, emission := 0.0, metallic := 0.3, rough := 0.5) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.metallic = metallic
+	m.roughness = rough
+	if emission > 0.0:
+		m.emission_enabled = true
+		m.emission = color
+		m.emission_energy_multiplier = emission
+	return m
+
+
+static func part(parent: Node3D, mesh: Mesh, material: Material, pos: Vector3, rot_deg := Vector3.ZERO, scl := Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = material
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	mi.scale = scl
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+static func box(x: float, y: float, z: float) -> BoxMesh:
+	var b := BoxMesh.new()
+	b.size = Vector3(x, y, z)
+	return b
+
+
+static func prism(x: float, y: float, z: float) -> PrismMesh:
+	var p := PrismMesh.new()
+	p.size = Vector3(x, y, z)
+	return p
+
+
+static func cyl(r_top: float, r_bot: float, h: float, seg := 10) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = r_top
+	c.bottom_radius = r_bot
+	c.height = h
+	c.radial_segments = seg
+	c.rings = 1
+	return c
+
+
+static func sphere(r: float, seg := 12) -> SphereMesh:
+	var s := SphereMesh.new()
+	s.radius = r
+	s.height = r * 2.0
+	s.radial_segments = seg
+	s.rings = seg / 2
+	return s
+
+
+## A long pointed nose: a prism laid along Z, tip toward -Z.
+static func nose(parent: Node3D, m: Material, length: float, width: float, height: float, z: float) -> void:
+	part(parent, prism(width, length, height), m, Vector3(0, 0, z), Vector3(-90, 0, 0))
+
+
+static func engine_glow(parent: Node3D, color: Color, pos: Vector3, r := 0.22) -> void:
+	part(parent, cyl(r, r * 0.8, 0.3), mat(color, 4.0), pos, Vector3(90, 0, 0))
+
+
+## Builds the ship for a character id. Returns a Node3D holding the meshes.
+static func build(id: String) -> Node3D:
+	var c := Game.character(id)
+	var cols: Array = c.get("ship", {}).get("colors", ["#888888", "#ffffff"])
+	var a := Color(cols[0])
+	var b := Color(cols[1])
+	var root := Node3D.new()
+	root.name = "Ship_" + id
+	var hull := mat(a, 0.0, 0.4, 0.45)
+	var trim := mat(b, 0.4, 0.2, 0.4)
+	var glass := mat(Color(0.2, 0.7, 1.0, 1.0), 1.2, 0.0, 0.1)
+	var glow := Color(0.4, 0.8, 1.0)
+	match ARCHETYPE.get(id, "dart"):
+		"dart":
+			part(root, box(0.7, 0.45, 3.2), hull, Vector3(0, 0, 0.2))
+			nose(root, hull, 1.6, 0.7, 0.45, -2.1)
+			part(root, prism(3.6, 1.6, 0.12), trim, Vector3(0, 0, 0.3), Vector3(-90, 0, 180))  # swept wing
+			part(root, prism(0.1, 1.0, 0.9), trim, Vector3(0, 0.6, 1.2), Vector3(0, 0, 0))
+			part(root, sphere(0.3), glass, Vector3(0, 0.3, -0.5), Vector3.ZERO, Vector3(1, 0.7, 2))
+			engine_glow(root, glow, Vector3(0, 0, 1.85), 0.25)
+		"wedge":
+			part(root, prism(3.4, 3.6, 0.5), hull, Vector3(0, 0, 0), Vector3(-90, 0, 0))
+			part(root, box(1.2, 0.5, 1.4), trim, Vector3(0, 0.3, 0.6))
+			part(root, box(0.2, 0.2, 1.6), trim, Vector3(-0.6, -0.3, -0.8))
+			part(root, box(0.2, 0.2, 1.6), trim, Vector3(0.6, -0.3, -0.8))
+			part(root, sphere(0.28), glass, Vector3(0, 0.55, 0.2), Vector3.ZERO, Vector3(1, 0.7, 1.6))
+			engine_glow(root, glow, Vector3(-0.8, 0, 1.85))
+			engine_glow(root, glow, Vector3(0.8, 0, 1.85))
+		"slab":
+			part(root, box(2.0, 0.9, 2.6), hull, Vector3(0, 0, 0))
+			part(root, box(1.6, 0.7, 1.6), hull, Vector3(0, 0.7, 0.4), Vector3(0, 8, 0))
+			part(root, box(2.6, 0.3, 1.0), trim, Vector3(0, -0.2, 0.2))
+			part(root, cyl(0.15, 0.15, 1.6), trim, Vector3(-0.7, -0.1, -1.6), Vector3(90, 0, 0))
+			part(root, cyl(0.15, 0.15, 1.6), trim, Vector3(0.7, -0.1, -1.6), Vector3(90, 0, 0))
+			engine_glow(root, Color(0.5, 1.0, 0.4), Vector3(-0.6, 0, 1.4), 0.3)
+			engine_glow(root, Color(0.5, 1.0, 0.4), Vector3(0.6, 0, 1.4), 0.3)
+		"cube":
+			part(root, box(1.4, 1.4, 1.4), hull, Vector3.ZERO)
+			part(root, box(0.9, 0.6, 0.05), mat(Color(0.1, 1.0, 0.4), 2.0), Vector3(0, 0.1, -0.73))
+			for sx in [-1, 1]:
+				for sy in [-1, 1]:
+					part(root, cyl(0.2, 0.25, 0.5), trim, Vector3(sx * 0.8, sy * 0.8, 0.5), Vector3(90, 0, 0))
+					engine_glow(root, glow, Vector3(sx * 0.8, sy * 0.8, 0.8), 0.15)
+		"bubble":
+			part(root, sphere(0.9), glass, Vector3(0, 0.2, -0.2))
+			part(root, cyl(0.7, 0.5, 1.6), hull, Vector3(0, 0, 0.9), Vector3(90, 0, 0))
+			part(root, prism(0.8, 0.9, 0.1), trim, Vector3(-0.9, 0, 0.6), Vector3(-90, 0, 90))
+			part(root, prism(0.8, 0.9, 0.1), trim, Vector3(0.9, 0, 0.6), Vector3(-90, 0, -90))
+			engine_glow(root, glow, Vector3(0, 0, 1.75), 0.35)
+		"crescent":
+			part(root, box(0.6, 0.4, 2.0), hull, Vector3.ZERO)
+			part(root, prism(1.0, 2.6, 0.12), trim, Vector3(-1.3, 0, -0.3), Vector3(-90, 0, 30))
+			part(root, prism(1.0, 2.6, 0.12), trim, Vector3(1.3, 0, -0.3), Vector3(-90, 0, -30))
+			part(root, sphere(0.25), glass, Vector3(0, 0.25, -0.3), Vector3.ZERO, Vector3(1, 0.7, 2))
+			engine_glow(root, Color(0.8, 0.5, 1.0), Vector3(0, 0, 1.1))
+		"vintage":
+			part(root, cyl(0.45, 0.35, 3.4), hull, Vector3(0, 0, 0), Vector3(90, 0, 0))
+			part(root, sphere(0.45), hull, Vector3(0, 0, -1.7))
+			part(root, box(4.0, 0.1, 0.8), hull, Vector3(0, 0, -0.1))
+			part(root, box(1.6, 0.08, 0.5), trim, Vector3(0, 0, 1.5))
+			part(root, box(0.08, 0.7, 0.6), trim, Vector3(0, 0.4, 1.5))
+			part(root, cyl(0.22, 0.22, 1.2), trim, Vector3(-1.1, -0.1, 0), Vector3(90, 0, 0))
+			part(root, cyl(0.22, 0.22, 1.2), trim, Vector3(1.1, -0.1, 0), Vector3(90, 0, 0))
+			part(root, sphere(0.3), glass, Vector3(0, 0.38, -0.4), Vector3.ZERO, Vector3(1, 0.7, 1.5))
+			engine_glow(root, Color(1.0, 0.6, 0.2), Vector3(-1.1, -0.1, 0.65), 0.18)
+			engine_glow(root, Color(1.0, 0.6, 0.2), Vector3(1.1, -0.1, 0.65), 0.18)
+		"flat":
+			part(root, prism(3.0, 3.4, 0.25), hull, Vector3.ZERO, Vector3(-90, 0, 0))
+			for i in 4:
+				part(root, cyl(0.03, 0.03, 0.9), trim, Vector3(-0.9 + i * 0.6, 0.5, 0.6))
+			part(root, cyl(0.35, 0.05, 0.2), trim, Vector3(0, 0.3, 0.3))
+			engine_glow(root, glow, Vector3(0, 0, 1.75), 0.3)
+		"bomber":
+			part(root, box(1.4, 0.9, 3.2), hull, Vector3.ZERO)
+			part(root, box(0.35, 0.35, 1.4), trim, Vector3(-0.45, 0, -2.2))
+			part(root, box(0.35, 0.35, 1.4), trim, Vector3(0.45, 0, -2.2))
+			part(root, box(3.2, 0.2, 1.2), hull, Vector3(0, 0, 0.4))
+			part(root, cyl(0.35, 0.35, 1.8), trim, Vector3(-1.5, -0.2, 0.2), Vector3(90, 0, 0))
+			part(root, cyl(0.35, 0.35, 1.8), trim, Vector3(1.5, -0.2, 0.2), Vector3(90, 0, 0))
+			engine_glow(root, glow, Vector3(-0.4, 0, 1.7), 0.3)
+			engine_glow(root, glow, Vector3(0.4, 0, 1.7), 0.3)
+		"ring":
+			var tor := TorusMesh.new()
+			tor.inner_radius = 1.0
+			tor.outer_radius = 1.4
+			tor.rings = 24
+			tor.ring_segments = 8
+			part(root, tor, hull, Vector3.ZERO, Vector3(90, 0, 0))
+			part(root, sphere(0.55), mat(b, 3.0), Vector3.ZERO)
+			engine_glow(root, b, Vector3(0, 0, 0.6), 0.2)
+		"needle":
+			part(root, cyl(0.25, 0.4, 3.0), hull, Vector3(0, 0, 0.4), Vector3(90, 0, 0))
+			nose(root, hull, 2.4, 0.5, 0.5, -2.3)
+			part(root, prism(2.0, 1.0, 0.08), trim, Vector3(0, 0, 1.2), Vector3(-90, 0, 180))
+			part(root, box(0.12, 0.05, 4.0), mat(b, 0.8), Vector3(0, 0.38, -0.4))
+			engine_glow(root, Color(1.0, 0.4, 0.3), Vector3(0, 0, 1.95), 0.38)
+		"spiky":
+			part(root, box(0.9, 0.6, 2.8), hull, Vector3.ZERO)
+			nose(root, hull, 1.2, 0.9, 0.6, -2.0)
+			for s in [-1, 1]:
+				part(root, prism(0.4, 2.2, 0.1), trim, Vector3(s * 1.2, 0, 0.2), Vector3(-90, 0, s * -70))
+				part(root, prism(0.3, 0.9, 0.3), trim, Vector3(s * 0.5, 0.4, 0.6), Vector3(0, 0, s * -25))
+			engine_glow(root, Color(1.0, 0.5, 0.2), Vector3(0, 0, 1.55), 0.3)
+		"fork":
+			var crystal := mat(a, 1.2, 0.0, 0.05)
+			crystal.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			crystal.albedo_color.a = 0.75
+			part(root, box(0.25, 0.3, 3.0), crystal, Vector3(-0.55, 0, -0.6))
+			part(root, box(0.25, 0.3, 3.0), crystal, Vector3(0.55, 0, -0.6))
+			part(root, box(1.4, 0.35, 0.6), crystal, Vector3(0, 0, 0.9))
+			part(root, sphere(0.4), mat(b, 3.0), Vector3(0, 0, 1.2))
+	return root
+
+
+## A dark angular enemy drone with a glowing red core.
+static func enemy_drone() -> Node3D:
+	var root := Node3D.new()
+	var dark := mat(Color(0.12, 0.1, 0.13), 0.0, 0.6, 0.35)
+	var red := mat(Color(1.0, 0.15, 0.1), 3.0)
+	part(root, prism(2.4, 1.2, 0.3), dark, Vector3(0, 0, 0), Vector3(90, 0, 0))
+	part(root, sphere(0.35, 8), red, Vector3(0, 0.1, 0))
+	part(root, box(0.15, 0.15, 1.2), dark, Vector3(-0.9, -0.1, 0.2))
+	part(root, box(0.15, 0.15, 1.2), dark, Vector3(0.9, -0.1, 0.2))
+	return root
+
+
+static func enemy_turret() -> Node3D:
+	var root := Node3D.new()
+	var dark := mat(Color(0.18, 0.16, 0.18), 0.0, 0.5, 0.5)
+	part(root, cyl(1.2, 1.6, 1.0, 8), dark, Vector3(0, 0.5, 0))
+	part(root, sphere(0.9, 8), dark, Vector3(0, 1.2, 0))
+	part(root, cyl(0.15, 0.15, 2.0, 6), dark, Vector3(0, 1.4, 1.0), Vector3(90, 0, 0))
+	part(root, sphere(0.3, 8), mat(Color(1.0, 0.2, 0.1), 3.0), Vector3(0, 1.6, -0.6))
+	return root
+
+
+static func rock(r: float) -> Node3D:
+	var root := Node3D.new()
+	var s := SphereMesh.new()
+	s.radius = r
+	s.height = r * 2.0
+	s.radial_segments = 7
+	s.rings = 4
+	part(root, s, mat(Color(0.35, 0.33, 0.32), 0.0, 0.0, 0.95), Vector3.ZERO,
+		Vector3(randf() * 360, randf() * 360, 0), Vector3(randf_range(0.8, 1.3), randf_range(0.7, 1.1), randf_range(0.8, 1.3)))
+	return root

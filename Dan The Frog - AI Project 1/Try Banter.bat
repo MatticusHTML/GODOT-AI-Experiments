@@ -14,4 +14,4 @@ set "DRIVER=%~1"
 if "%DRIVER%"=="" set "DRIVER=kaz"
 set "BOSS="
 if /i "%~2"=="boss" set "BOSS=--boss"
-start "" "%GODOT%" --path "%~dp0." -- --banter --driver=%DRIVER% %BOSS%
+start "" "%GODOT%" --path "%~dp0." -- --skip-intro --banter --driver=%DRIVER% %BOSS%

@@ -135,8 +135,26 @@ Not built yet. When it is, add rows here:
 |---|---|---|---|---|
 | 2026-12-18 | convert the lines the game uses into `assets/audio/banter/` + `assets/data/banter.json` | small (one script, `build/ship_banter.py`) | 0 (uses existing clips) | 2,065 clips (the 7 stun lines ship separately), mono 32 kHz Ogg Vorbis 48 kbps, about 40 MB added (the package grows 20 MB -> 65 MB, so the exe goes from about 115 MB to about 160 MB). Transcode took about 70 s. Loudness stayed within 0.2 LU, no clipping. Tricky: the encoder writes its own name inside every file (twice), so `ship_banter.py` blanks both and fixes the Ogg checksum. Table has no line text and no voice ids. |
 | 2026-12-18 | the in-race banter system (box, triggers, settings toggle, radio bus, bracket opponents) | roughly 150 to 200 thousand tokens of work, about 2.5 hours elapsed including waiting on test runs | 0 | New: `scripts/banter.gd`, `banter_data.gd`, `banter_watcher.gd`. Changed: comm_box, boss_stun, race, game, settings, settings_menu, main_menu, car_select. 34 banter checks + 13 bracket checks. Tricky: the silent test audio driver plays clips at lightning speed, so lines end on the race clock, not the audio clock; the 8 s quiet time rule caps a race at about 8 lines. |
+| 2026-12-18 | the Garage (car customisation: paint/underglow/flame/plates/rims/tyres/engine tiers, unlocks, saves, screen, bracket-independent) | roughly 120 to 160 thousand tokens of work, about 3 hours elapsed (most of it waiting on bot simulations for the tyre tuning) | 0 | New: `scripts/garage.gd` (autoload), `garage_screen.gd`, `scenes/garage.tscn`, `assets/data/garage.json`, `Play Everything Unlocked.bat`, tests `garage_test/garage_look/tire_sim`. Changed: car_builder, car, boost_fx, race, free_drive, car_select, banter (frame colour), main_menu (GARAGE button), balance_sim (tier=). Tricky: tyres had to trade handling for speed without free lap time (about 0.5 s spread, 1.0 s on race 3), and a weak-handling car hit walls when the tight tyres cut its turn-in too much. Two stuns per boss race were added first (small). |
+| 2026-12-18 | rename to NEON RACERS + INSERT COIN / coin sound / splash start-up sequence | roughly 80 to 100 thousand tokens of work, about 3 hours elapsed (the block-letter bug took the most time) | 0 | New: `scripts/boot.gd`, `neon_logo.gd`, `scenes/boot.tscn`, `assets/audio/sfx/coin.wav` (synthesised locally, 62 KB), `assets/ui/neon_racers_logo.png`, tests `intro_test/export_logo`. Changed: ui, game, music, sfx, main_menu, project.godot, export_presets.cfg, README, four Try-*.bat. Tricky: `draw_string` text came out as solid blocks unless a Label with the same font stays alive (fixed with `UI.warm_font`); off-screen renders crash in Vulkan with OBS/Bandicam installed, so renders use Direct3D 12. |
 | | re-recording any line that sounds off | | about 0.4 per character | |
 
 For reference, writing this wave's 2,065 lines and the scripts around them took roughly 25 to 30 thousand tokens of line text
 (about 57 KB of text at about 4 characters per token is 14 thousand tokens for the lines alone, the rest is code and checks).
 That is an estimate from text size, not a measured count.
+
+## Commercial 2 (2026-12-18): The Host and the new ad
+
+**Balance before:** 2,581 of 121,080 credits used (118,499 left; resets at the next monthly reset). **After the voices:** 3,054 used. **This job: 473 credits** (1,066 characters sent; the cap was 6,000).
+
+**The connector-discount test (the standing rule):** the first new line, the Host's opener (77 characters with its mood tag), went through the connector: **38 credits (0.49 per character)**. A comparable line (66 characters) through the plain API with the same voice and model: **29 credits (0.44 per character)**. Result: **no saving through the connector for speech; it was about 12 % MORE per character** for this voice (a studio-quality library voice). The connector also needs a second call per line to fetch the file, so every other line went through the API. Re-test with the ordinary driver voices some day if it matters: only this one voice and one model were compared (a single sample each).
+
+| Item | Route | Characters | Credits | Notes |
+|---|---|---|---|---|
+| Host line 1 | connector | 77 | 38 | the test; its audio was used |
+| Host line 2 (first take) | API | 66 | 29 | the comparison take; later re-recorded with the batch, so a duplicate (about 29 credits wasted) |
+| the other 16 new lines (9 Host, 7 drivers) | API | 923 | about 406 | one take each, none re-recorded because of a flaw. 6 more lines reuse existing banter clips (free) |
+| Host portrait | OpenAI image model, 1 image (medium, 1024 px) | - | - | about 1,450 output tokens; roughly 6 US cents by the usual image pricing (an estimate, the bill was not read) |
+
+**Voices:** The Host = library voice "David - Sports Arena Announcer" (a stock voice, nothing cloned or imitated). Drivers use their own game voices.
+**Files:** `Commercial\v2\` (video, script, portrait, voice clips) and `commercial\v2\` in the project (director, timeline, mixer: not shipped).

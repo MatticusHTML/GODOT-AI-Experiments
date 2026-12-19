@@ -1,0 +1,68 @@
+NEON RACERS - COMMERCIAL 2 - SCRIPT
+
+Length: 77.4 seconds
+
+[0:01.60]  THE HOST
+    Welcome, racing fans, to NEON RACERS! Drop that coin, and let's GO!
+
+[0:09.12]  THE HOST
+    Twenty-four wild drivers, twenty-four rides, ZERO chill!
+
+[0:12.66]  DAN THE FROG
+    Excuse me, frog coming through!
+
+[0:14.57]  ROCCO BLAZE
+    Twenty-four? I only count the ones behind me!
+
+[0:18.73]  THE HOST
+    Battle brand new rivals every race, across three glowing worlds: Neon Harbor, Ribbit Bayou, and Frogstar Highway!
+
+[0:25.12]  DAN THE FROG
+    Bayou's MY swamp! Respect the mushrooms!
+
+[0:27.90]  VERA NIGHT
+    Rainbow road. Pretty, cold, and absolutely unforgiving.
+
+[0:33.39]  THE HOST
+    Hit the warp boost, and paint the night with your trail!
+
+[0:36.01]  KAZ MORI
+    Here comes the boost!
+
+[0:36.94]  JAX VEGA
+    Nice trail, pal. Mine's better.
+
+[0:40.01]  THE HOST
+    And these drivers TALK! Watch the corner for who's on the radio!
+
+[0:43.28]  MIKA SATO
+    Enjoy that. I bite back.
+
+[0:46.21]  THE HOST
+    Make it yours in the GARAGE! Paint, underglow, plates, tyres, even engine upgrades!
+
+[0:51.01]  GOLDIE BANKS
+    Darlings, the star has arrived.
+
+[0:54.27]  THE HOST
+    Or just cruise Free Drive: a whole village, an oval, and a crowd of new friends!
+
+[0:58.62]  GLITCH
+    Turbo glitch, activated!
+
+[1:00.98]  THE HOST
+    Keyboard or gamepad, it all just works!
+
+[1:03.58]  ZARA VENOM
+    Fine. But I'm still winning.
+
+[1:06.01]  THE HOST
+    Win every race... and something is waiting at the finish line.
+
+[1:10.25]  DAN THE FROG
+    Ribbit... what was that?
+
+[1:12.82]  THE HOST
+    NEON RACERS! Coming soon!
+
+Speaking time: The Host 39.9 s, everyone else 28.3 s (59 % / 41 %)

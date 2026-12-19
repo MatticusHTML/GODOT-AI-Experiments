@@ -21,7 +21,7 @@ func _ready() -> void:
 	world.build()
 	add_child(world)
 
-	player = _add_car(Game.player_car, true)
+	player = _add_car(Garage.styled(Game.player_car), true)   # your Garage look and engine tier apply in Free Drive too
 	player.place_at(Vector3(-43.5, 0, -165), 0.0)  # on a village street, facing the plaza
 	player.scraped.connect(_on_player_scraped)
 	_add_npcs(0 if Game.boost_lab else mini(Settings.npc_count, Game.cars.size() - 1))

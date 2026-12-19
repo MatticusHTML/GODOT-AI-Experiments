@@ -42,7 +42,7 @@ func _ready() -> void:
 	line_up.push_front(Game.player_car)
 	for i in line_up.size():
 		var car := Car.new()
-		car.setup(line_up[i], i == 0)
+		car.setup(Garage.styled(line_up[i]) if i == 0 else line_up[i], i == 0)  # your car wears your Garage look; rivals never do
 		add_child(car)
 		var slot: Array = GRID[3 if i == 0 else i - 1]
 		if Game.boss_race:
@@ -226,8 +226,10 @@ func _check_finish(delta: float) -> void:
 		if standings()[0] == player:
 			if Game.boss_race:
 				Game.boss_time = player.finish_time
+				Garage.record_boss_win("final_boss")   # unlocks the next engine tier and the champion paint and gold plate
 			else:
 				Game.best_times[Game.level] = player.finish_time
+				Garage.record_race_win(Game.level)     # unlocks that race's colours, plates and rims
 		menu.show_results(standings(), standings()[0] == player)
 
 

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Grid Defenders: pick your 8 pilots</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 "Segoe UI", Bahnschrift, system-ui, sans-serif; background: #070a14; color: #dfe7f5; }
+header { position: sticky; top: 0; z-index: 5; display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+  padding: 14px 28px; background: rgba(7,10,20,.94); border-bottom: 1px solid #1d2742; backdrop-filter: blur(6px); }
+h1 { margin: 0; font: 600 24px Bahnschrift, "Segoe UI", sans-serif; letter-spacing: .04em; }
+#count { font: 600 18px Bahnschrift, sans-serif; color: #ffd75e; }
+#count.full { color: #6dffa0; }
+header button, header label { background: #121a30; color: #dfe7f5; border: 1px solid #2c3a63; border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+header button:hover { border-color: #6fd3ff; }
+.hint { color: #8b9bbd; font-size: 13px; }
+main { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 18px; padding: 22px 28px 60px; }
+.card { position: relative; background: #0d1324; border: 1px solid #1d2742; border-left: 4px solid var(--c); border-radius: 10px; padding: 18px; }
+.card.picked { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 24px color-mix(in srgb, var(--c) 30%, transparent); }
+.top { display: flex; gap: 16px; align-items: center; }
+.portrait { width: 128px; height: 128px; border-radius: 8px; border: 2px solid var(--c); object-fit: cover; flex: none; }
+.num { color: #6b7a9c; font-size: 12px; }
+h2 { margin: 0; font: 600 21px Bahnschrift, "Segoe UI", sans-serif; }
+.call { color: var(--c); font-weight: 600; }
+.type { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: color-mix(in srgb, var(--c) 18%, #0d1324); font-size: 13px; }
+p { margin: 10px 0 0; color: #c6d0e4; }
+.lines { margin-top: 12px; display: grid; gap: 6px; }
+.line { display: flex; gap: 10px; align-items: flex-start; background: #0a0f1d; border-radius: 6px; padding: 8px 10px; }
+.play { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--c); background: transparent; color: var(--c); cursor: pointer; }
+.play.on { background: var(--c); color: #0a0f1d; }
+.ship { display: flex; gap: 14px; margin-top: 14px; align-items: center; }
+.ship img { width: 210px; border-radius: 6px; flex: none; }
+.ship h3 { margin: 0; font: 600 17px Bahnschrift, sans-serif; }
+.ship small { color: #8b9bbd; font-weight: 400; }
+.ship p { margin-top: 4px; font-size: 14px; }
+.pick { position: absolute; top: 14px; right: 14px; display: flex; gap: 6px; align-items: center; cursor: pointer;
+  background: #121a30; border: 1px solid #2c3a63; border-radius: 6px; padding: 4px 10px; font-weight: 600; }
+.pick input { width: 18px; height: 18px; accent-color: var(--c); }
+body.only-picked .card:not(.picked) { display: none; }
+@media print { header { position: static; } .play { display: none; } }
+</style></head><body>
+<header>
+  <h1>GRID DEFENDERS &middot; PILOT SELECTOR</h1>
+  <span id="count">Picked 0 / 8</span>
+  <button id="copy">Copy my picks</button>
+  <label><input type="checkbox" id="only"> Show only my picks</label>
+  <button id="clear">Clear</button>
+  <span class="hint">Tick 8 pilots. Your ticks are remembered in this browser. Play buttons use the real voice clips.</span>
+</header>
+<main>
+<article class="card" id="ines" style="--c:#d9a441">
+  <label class="pick"><input type="checkbox" data-id="ines" data-name="Captain Ines Varga" data-call="Anchor"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/ines.webp" alt="Captain Ines Varga">
+    <div>
+      <div class="num">#01</div>
+      <h2>Captain Ines Varga</h2>
+      <div class="call">&ldquo;Anchor&rdquo; &middot; Human (52) &middot; Squad leader</div>
+      <div class="type">The Unshakable Veteran</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Gruff, dry and few words. Treats every pilot like a kid she has to bring home alive, and would rather die than admit it.</p>
+  <p><b>Background.</b> Flew the evacuation of the Lunar shipyards twenty years ago and was the only pilot from her wing to come home. She has turned down three promotions so she never has to leave the cockpit.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/ines_1.ogg" title="Play">&#9654;</button><span>&ldquo;Stay on my wing and stop showing off. You can show off at your funeral.&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/ines_2.ogg" title="Play">&#9654;</button><span>&ldquo;Twenty years of this, and every year they build the enemy uglier.&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/ines.webp" alt="Bulwark">
+    <div><h3>Bulwark <small>Heavy interceptor</small></h3><p>A thick armored wedge with a slab of front plating and twin heavy cannons. Slow to turn, but it shrugs off hits that would scrap anything else. Like its pilot.</p></div>
+  </div>
+</article>
+<article class="card" id="juno" style="--c:#2ec4b6">
+  <label class="pick"><input type="checkbox" data-id="juno" data-name="Juno Kaleo" data-call="Riptide"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/juno.webp" alt="Juno Kaleo">
+    <div>
+      <div class="num">#02</div>
+      <h2>Juno Kaleo</h2>
+      <div class="call">&ldquo;Riptide&rdquo; &middot; Human (23) &middot; Hotshot pilot</div>
+      <div class="type">The Reckless Daredevil</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Loud, cocky and laughing in the middle of a firefight. Talks like a surfer, flies like a lunatic, and would give her last ration bar to a stranger.</p>
+  <p><b>Background.</b> A champion orbital surfer who rode re-entry waves on a heat-shield board. She joined the Grid the day raiders wrecked her home station, and has been grinning at danger ever since.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/juno_1.ogg" title="Play">&#9654;</button><span>&ldquo;Woo! Now THAT&#x27;S what I call catching a wave, baby!&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/juno_2.ogg" title="Play">&#9654;</button><span>&ldquo;Relax, I&#x27;ve crashed way worse than this. Mostly on purpose!&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/juno.webp" alt="Tidebreaker">
+    <div><h3>Tidebreaker <small>Agile fighter</small></h3><p>A surfboard-shaped hull with swept-forward wings and a tall fin. Twitchy, fast and happiest upside down.</p></div>
+  </div>
+</article>
+<article class="card" id="ozzo" style="--c:#7fa35a">
+  <label class="pick"><input type="checkbox" data-id="ozzo" data-name="Brother Ozzo" data-call="Boulder"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/ozzo.webp" alt="Brother Ozzo">
+    <div>
+      <div class="num">#03</div>
+      <h2>Brother Ozzo</h2>
+      <div class="call">&ldquo;Boulder&rdquo; &middot; Thrumm (age unknown, &#x27;about a mountain&#x27;) &middot; Heavy gunner</div>
+      <div class="type">The Gentle Giant</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Slow, warm and kind. Apologizes to every ship he destroys. Nothing on any planet has ever made him hurry.</p>
+  <p><b>Background.</b> A monk from the slow-moving Thrumm cloisters on a frozen moon. He took a vow to protect all smaller beings, which turned out to be everyone, so he signed up.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/ozzo_1.ogg" title="Play">&#9654;</button><span>&ldquo;Forgive me, little ship. Boom.&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/ozzo_2.ogg" title="Play">&#9654;</button><span>&ldquo;Breathe slowly, friend. The mountains waited a million years. We can wait three seconds.&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/ozzo.webp" alt="Cairn">
+    <div><h3>Cairn <small>Gunship</small></h3><p>A slab-built gunship that looks like a stack of river stones with engines bolted on. Glowing green seams, enormous guns, zero hurry.</p></div>
+  </div>
+</article>
+<article class="card" id="pixel" style="--c:#ffd23f">
+  <label class="pick"><input type="checkbox" data-id="pixel" data-name="PX-7 &#x27;Pixel&#x27;" data-call="Byte"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/pixel.webp" alt="PX-7 &#x27;Pixel&#x27;">
+    <div>
+      <div class="num">#04</div>
+      <h2>PX-7 &#x27;Pixel&#x27;</h2>
+      <div class="call">&ldquo;Byte&rdquo; &middot; Maintenance drone (11 months) &middot; Recon</div>
+      <div class="type">The Overclocked Optimist</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Hyperactive, thrilled by literally everything, counts things out loud and loses count. Has never once been afraid, mostly because it does not understand what that is.</p>
+  <p><b>Background.</b> A hangar-cleaning drone that a database typo listed as &#x27;pilot&#x27;. Nobody has had the heart to fix it, and honestly it flies better than half the squadron.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/pixel_1.ogg" title="Play">&#9654;</button><span>&ldquo;Target destroyed! That&#x27;s forty-two! Wait, is this my first? Forty-two feels right!&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/pixel_2.ogg" title="Play">&#9654;</button><span>&ldquo;I am SO excited to be in mortal danger with all of you!&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/pixel.webp" alt="Bitrunner">
+    <div><h3>Bitrunner <small>Scout</small></h3><p>A tiny boxy craft with four stubby thrusters and a screen on the front that shows Pixel&#x27;s mood as a pixel face.</p></div>
+  </div>
+</article>
+<article class="card" id="sefa" style="--c:#7ee0b0">
+  <label class="pick"><input type="checkbox" data-id="sefa" data-name="Dr. Sefa Mbeki-Lund" data-call="Stitches"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/sefa.webp" alt="Dr. Sefa Mbeki-Lund">
+    <div>
+      <div class="num">#05</div>
+      <h2>Dr. Sefa Mbeki-Lund</h2>
+      <div class="call">&ldquo;Stitches&rdquo; &middot; Human (38) &middot; Field medic</div>
+      <div class="type">The Deadpan Healer</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Dry, sarcastic and completely calm while everything explodes. Insults you and saves your life in the same sentence.</p>
+  <p><b>Background.</b> Ran a field hospital in the asteroid belt for ten years. She got tired of pilots arriving in pieces and decided it would save time to fly with them.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/sefa_1.ogg" title="Play">&#9654;</button><span>&ldquo;Hold still, I&#x27;m sending repair drones. Try not to shoot them this time.&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/sefa_2.ogg" title="Play">&#9654;</button><span>&ldquo;Medically speaking, that was stupid. Tactically? Also stupid.&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/sefa.webp" alt="Lifeline">
+    <div><h3>Lifeline <small>Support</small></h3><p>A rounded white support craft with a ring of docked repair drones. It patches up the squad mid-fight. Its guns are mostly a formality.</p></div>
+  </div>
+</article>
+<article class="card" id="vexra" style="--c:#b98cff">
+  <label class="pick"><input type="checkbox" data-id="vexra" data-name="Vex&#x27;ra Sol" data-call="Afterglow"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/vexra.webp" alt="Vex&#x27;ra Sol">
+    <div>
+      <div class="num">#06</div>
+      <h2>Vex&#x27;ra Sol</h2>
+      <div class="call">&ldquo;Afterglow&rdquo; &middot; Lumari (looks 30, is 61) &middot; Infiltrator</div>
+      <div class="type">The Charming Rogue</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Smooth, teasing and theatrical. Flexible morals, inflexible loyalty, and an opinion about everyone&#x27;s outfit.</p>
+  <p><b>Background.</b> Once the smuggler queen of the Ring Markets. She switched sides the day the invaders torched her favorite casino, and she has been settling that score with style.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/vexra_1.ogg" title="Play">&#9654;</button><span>&ldquo;Darling, I&#x27;ve stolen better ships than the ones shooting at us. Shall I show you how?&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/vexra_2.ogg" title="Play">&#9654;</button><span>&ldquo;Oh, they&#x27;re all aiming at me? How flattering.&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/vexra.webp" alt="Afterglow">
+    <div><h3>Afterglow <small>Stealth striker</small></h3><p>A crescent-moon fighter in violet and gold that trails glowing light ribbons. Stolen, obviously. Repainted, obviously.</p></div>
+  </div>
+</article>
+<article class="card" id="hattie" style="--c:#3f8f5f">
+  <label class="pick"><input type="checkbox" data-id="hattie" data-name="Hattie Okonkwo" data-call="Granny G"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/hattie.webp" alt="Hattie Okonkwo">
+    <div>
+      <div class="num">#07</div>
+      <h2>Hattie Okonkwo</h2>
+      <div class="call">&ldquo;Granny G&rdquo; &middot; Human (74) &middot; Ace (recalled)</div>
+      <div class="type">The Legend Who Won&#x27;t Retire</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Sharp-tongued, wildly competitive and full of stories. Calls everyone &#x27;sweetheart&#x27; in a way that is not always a compliment.</p>
+  <p><b>Background.</b> Set three speed records in ships the Grid has since banned. She came out of retirement because &#x27;the young ones fly like they&#x27;re parking&#x27;.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/hattie_1.ogg" title="Play">&#9654;</button><span>&ldquo;Sweetheart, I was pulling nine G&#x27;s before your mother was born. Keep up!&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/hattie_2.ogg" title="Play">&#9654;</button><span>&ldquo;Back in my day, the aliens had the decency to explode quietly!&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/hattie.webp" alt="Old Faithful">
+    <div><h3>Old Faithful <small>Vintage fighter</small></h3><p>A riveted antique fighter in cream and racing green with nose-art stars for every record. Older than most of the squad, faster than all of them.</p></div>
+  </div>
+</article>
+<article class="card" id="tomas" style="--c:#4f7cff">
+  <label class="pick"><input type="checkbox" data-id="tomas" data-name="Tomas &#x27;Static&#x27; Reyes" data-call="Static"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/tomas.webp" alt="Tomas &#x27;Static&#x27; Reyes">
+    <div>
+      <div class="num">#08</div>
+      <h2>Tomas &#x27;Static&#x27; Reyes</h2>
+      <div class="call">&ldquo;Static&rdquo; &middot; Human (27) &middot; Electronic warfare</div>
+      <div class="type">The Anxious Genius</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Nervous, talks too fast when scared (always), brilliant, apologizes to machines. Turns out brave exactly when it matters.</p>
+  <p><b>Background.</b> Hacked the Grid&#x27;s own defense network at sixteen to prove it was weak. They hired him instead of jailing him. He is still not sure that was the better deal.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/tomas_1.ogg" title="Play">&#9654;</button><span>&ldquo;Okay, okay, I jammed their radar! I also maybe jammed ours. It&#x27;s fifty-fifty!&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/tomas_2.ogg" title="Play">&#9654;</button><span>&ldquo;I&#x27;m fine! Totally fine! Is the screaming outside or inside my cockpit?&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/tomas.webp" alt="Whisper">
+    <div><h3>Whisper <small>Electronic warfare</small></h3><p>A flat dark-blue craft bristling with antennas and sensor dishes. It blinds enemy radar, and sometimes friendly radar too.</p></div>
+  </div>
+</article>
+<article class="card" id="ylva" style="--c:#8fd3ff">
+  <label class="pick"><input type="checkbox" data-id="ylva" data-name="Ylva Stormhallen" data-call="Thunderhorn"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/ylva.webp" alt="Ylva Stormhallen">
+    <div>
+      <div class="num">#09</div>
+      <h2>Ylva Stormhallen</h2>
+      <div class="call">&ldquo;Thunderhorn&rdquo; &middot; Human (34) &middot; Heavy weapons</div>
+      <div class="type">The Joyful Berserker</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Huge laugh, huge heart, huge explosions. Celebrates every hit like it won a cup final. Generous to a fault.</p>
+  <p><b>Background.</b> A deep-sea rig welder until an asteroid fragment flattened her favorite fjord. She wants a rematch with space, and she wants it loud.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/ylva_1.ogg" title="Play">&#9654;</button><span>&ldquo;HA! Did you SEE that? Put it in the history books!&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/ylva_2.ogg" title="Play">&#9654;</button><span>&ldquo;More enemies? Wonderful! I was getting bored!&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/ylva.webp" alt="Skaldbreaker">
+    <div><h3>Skaldbreaker <small>Bomber</small></h3><p>A chunky heavy bomber with twin rocket pods and two forward prongs. Frost blue and iron grey, and loud in every sense.</p></div>
+  </div>
+</article>
+<article class="card" id="nine" style="--c:#7ff9ff">
+  <label class="pick"><input type="checkbox" data-id="nine" data-name="Mother Nine" data-call="Nine"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/nine.webp" alt="Mother Nine">
+    <div>
+      <div class="num">#10</div>
+      <h2>Mother Nine</h2>
+      <div class="call">&ldquo;Nine&rdquo; &middot; Ship intelligence (activated 9 years ago) &middot; Overwatch</div>
+      <div class="type">The Serene Machine</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Serene, motherly and a little eerie. Quotes survival odds the way other people hum. Has a quiet, very dark sense of humor.</p>
+  <p><b>Background.</b> Earth&#x27;s orbital traffic controller for nine years. After the first attack she filed a request for a body with weapons. It was approved in 0.3 seconds.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/nine_1.ogg" title="Play">&#9654;</button><span>&ldquo;Probability of survival: sixty-one percent. I rounded up. For morale.&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/nine_2.ogg" title="Play">&#9654;</button><span>&ldquo;Breathe, little pilot. I will keep the bad things away.&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/nine.webp" alt="Ninefold">
+    <div><h3>Ninefold <small>Command drone</small></h3><p>A sleek white ring with a glowing core floating in its center. Nine does not ride in this ship. Nine is the ship.</p></div>
+  </div>
+</article>
+<article class="card" id="zuzu" style="--c:#ff9f43">
+  <label class="pick"><input type="checkbox" data-id="zuzu" data-name="Zuzu Quell" data-call="Wobble"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/zuzu.webp" alt="Zuzu Quell">
+    <div>
+      <div class="num">#11</div>
+      <h2>Zuzu Quell</h2>
+      <div class="call">&ldquo;Wobble&rdquo; &middot; Gloop (19, which is &#x27;very young&#x27; for a jelly) &middot; Rookie</div>
+      <div class="type">The Curious Newcomer</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Pure wonder. Talks about herself in the third person, takes Earth idioms literally, and is far braver than anyone expects from a jelly in a helmet.</p>
+  <p><b>Background.</b> An exchange student from the ocean world Plooma. She volunteered because she thought a &#x27;dogfight&#x27; was a party with dogs. She stayed because she liked the squad.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/zuzu_1.ogg" title="Play">&#9654;</button><span>&ldquo;Zuzu has shot the bad ship! Zuzu would like a sticker now, please.&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/zuzu_2.ogg" title="Play">&#9654;</button><span>&ldquo;Wait. Nobody told Zuzu the dogfight has no dogs.&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/zuzu.webp" alt="Bubblewing">
+    <div><h3>Bubblewing <small>Light fighter</small></h3><p>A round bubble cockpit with stubby fins, in tangerine and lilac. The cockpit is full of water, so Zuzu can breathe.</p></div>
+  </div>
+</article>
+<article class="card" id="rhys" style="--c:#e63946">
+  <label class="pick"><input type="checkbox" data-id="rhys" data-name="Commander Rhys Calder" data-call="Redline"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/rhys.webp" alt="Commander Rhys Calder">
+    <div>
+      <div class="num">#12</div>
+      <h2>Commander Rhys Calder</h2>
+      <div class="call">&ldquo;Redline&rdquo; &middot; Human (31) &middot; Elite ace</div>
+      <div class="type">The Proud Perfectionist</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Arrogant, precise and keeping score of everything. Never stops reminding you he has never been shot down. Slowly, painfully learning teamwork.</p>
+  <p><b>Background.</b> Top of every academy class on the Mars Garrison. Transferred to Earth to &#x27;fix your squadron&#x27;. The squadron disagrees.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/rhys_1.ogg" title="Play">&#9654;</button><span>&ldquo;That&#x27;s my twelfth kill. I&#x27;m only telling you so you can keep up.&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/rhys_2.ogg" title="Play">&#9654;</button><span>&ldquo;Do try to fly in a straight line. It helps me not to laugh.&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/rhys.webp" alt="Redline">
+    <div><h3>Redline <small>Racer-fighter</small></h3><p>A needle-thin crimson fighter with a long nose and tiny swept wings. Built for one thing: being first.</p></div>
+  </div>
+</article>
+<article class="card" id="priya" style="--c:#ff5fa2">
+  <label class="pick"><input type="checkbox" data-id="priya" data-name="Priya &#x27;Prism&#x27; Nandakumar" data-call="Prism"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/priya.webp" alt="Priya &#x27;Prism&#x27; Nandakumar">
+    <div>
+      <div class="num">#13</div>
+      <h2>Priya &#x27;Prism&#x27; Nandakumar</h2>
+      <div class="call">&ldquo;Prism&rdquo; &middot; Human (29) &middot; Tactician</div>
+      <div class="type">The Bright Tactician</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Cheerful, organized, color-codes everything, makes backup plans for her backup plans. Gets genuinely giddy when a plan works.</p>
+  <p><b>Background.</b> Wrote the Grid&#x27;s flight manual at twenty-two, then realized she had never actually flown. She fixed that in a weekend.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/priya_1.ogg" title="Play">&#9654;</button><span>&ldquo;Plan A failed. Plan B failed. So we&#x27;re on Plan C. I love Plan C!&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/priya_2.ogg" title="Play">&#9654;</button><span>&ldquo;Ooh, they did exactly what I predicted! That is SO satisfying.&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/priya.webp" alt="Kite">
+    <div><h3>Kite <small>Tactical command</small></h3><p>A wide flat delta with prism-colored panel edges and sensor fins. It paints targets for the whole squad, in color-coded order.</p></div>
+  </div>
+</article>
+<article class="card" id="grek" style="--c:#9bbf3a">
+  <label class="pick"><input type="checkbox" data-id="grek" data-name="Grek" data-call="Wrench"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/grek.webp" alt="Grek">
+    <div>
+      <div class="num">#14</div>
+      <h2>Grek</h2>
+      <div class="call">&ldquo;Wrench&rdquo; &middot; Kraal (44) &middot; Mechanic</div>
+      <div class="type">The Blunt Craftsman</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Gruff, honest to the point of rude, hates waste and loves engines. Fixes things mid-flight with whichever of his four hands is free.</p>
+  <p><b>Background.</b> Ran a scrapyard on the edge of the system. The invaders scrapped his scrapyard. Now he scraps them back.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/grek_1.ogg" title="Play">&#9654;</button><span>&ldquo;Your engine is making a sad noise. I can hear it from here. Fix it, or I will.&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/grek_2.ogg" title="Play">&#9654;</button><span>&ldquo;Hm. That ship was badly built. Good. Easier to break.&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/grek.webp" alt="Anvil">
+    <div><h3>Anvil <small>Salvage brawler</small></h3><p>An asymmetric hauler-fighter made of mismatched panels, with four grabber arms folded underneath. No two bolts match. It has never broken down.</p></div>
+  </div>
+</article>
+<article class="card" id="mars" style="--c:#e07a2f">
+  <label class="pick"><input type="checkbox" data-id="mars" data-name="Marisol &#x27;Mars&#x27; Ortega" data-call="Dust Devil"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/mars.webp" alt="Marisol &#x27;Mars&#x27; Ortega">
+    <div>
+      <div class="num">#15</div>
+      <h2>Marisol &#x27;Mars&#x27; Ortega</h2>
+      <div class="call">&ldquo;Dust Devil&rdquo; &middot; Human, Mars-born (25) &middot; Wild card</div>
+      <div class="type">The Rebel With a Cause</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Sarcastic, allergic to rules, fiercely loyal to the squad. Can&#x27;t stand Earth snobs, especially the one from her own planet&#x27;s officer class.</p>
+  <p><b>Background.</b> Grew up in the dust mines of Mars, racing stolen haulers through canyon storms. The Grid offered her a ship or a cell. She took the ship and kept the attitude.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/mars_1.ogg" title="Play">&#9654;</button><span>&ldquo;Earth&#x27;s got rules. Mars has dust storms. Guess which one taught me to fly.&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/mars_2.ogg" title="Play">&#9654;</button><span>&ldquo;Orders? Yeah, I heard &#x27;em. I&#x27;m doing something cooler.&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/mars.webp" alt="Dust Devil">
+    <div><h3>Dust Devil <small>Brawler</small></h3><p>A rust-orange spiky fighter wrapped in welded scrap armor, with storm-swirl paint and exposed engines. It sounds like a sandstorm with a grudge.</p></div>
+  </div>
+</article>
+<article class="card" id="selk" style="--c:#a8dadc">
+  <label class="pick"><input type="checkbox" data-id="selk" data-name="Selk" data-call="Chime"><span>Pick</span></label>
+  <div class="top">
+    <img class="portrait" src="../assets/portraits/selk.webp" alt="Selk">
+    <div>
+      <div class="num">#16</div>
+      <h2>Selk</h2>
+      <div class="call">&ldquo;Chime&rdquo; &middot; Crystalline being (900, &#x27;a teenager&#x27;) &middot; Mystic navigator</div>
+      <div class="type">The Poetic Mystic</div>
+    </div>
+  </div>
+  <p><b>Personality.</b> Speaks in calm poetic riddles, ancient and gentle, and then lands a joke so dry nobody notices for a minute.</p>
+  <p><b>Background.</b> Grown, not born, in the ice rings of a dead giant planet. Considers its nine hundred years a teenage phase and the war &#x27;an interesting chapter&#x27;.</p>
+  <div class="lines"><div class="line"><button class="play" data-src="../assets/voices/selk_1.ogg" title="Play">&#9654;</button><span>&ldquo;The stars are singing tonight. Mostly about you crashing.&rdquo;</span></div><div class="line"><button class="play" data-src="../assets/voices/selk_2.ogg" title="Play">&#9654;</button><span>&ldquo;I have watched empires rise and fall. This one is falling. Quickly. Thanks to us.&rdquo;</span></div></div>
+  <div class="ship">
+    <img src="../assets/ships/selk.webp" alt="Chime">
+    <div><h3>Chime <small>Pathfinder</small></h3><p>A tuning-fork-shaped crystal ship, translucent ice blue, with a resonant core that hums a note only Selk can hear.</p></div>
+  </div>
+</article>
+</main>
+<script>
+const KEY = "grid-defenders-picks";
+const boxes = [...document.querySelectorAll(".pick input")];
+const saved = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+const count = document.getElementById("count");
+function refresh() {
+  const picked = boxes.filter(b => b.checked);
+  boxes.forEach(b => b.closest(".card").classList.toggle("picked", b.checked));
+  count.textContent = `Picked ${picked.length} / 8` + (picked.length > 8 ? " (that's more than 8!)" : "");
+  count.classList.toggle("full", picked.length === 8);
+  localStorage.setItem(KEY, JSON.stringify(picked.map(b => b.dataset.id)));
+}
+boxes.forEach(b => { b.checked = saved.has(b.dataset.id); b.addEventListener("change", refresh); });
+refresh();
+document.getElementById("only").addEventListener("change", e => document.body.classList.toggle("only-picked", e.target.checked));
+document.getElementById("clear").addEventListener("click", () => { boxes.forEach(b => b.checked = false); refresh(); });
+document.getElementById("copy").addEventListener("click", async () => {
+  const txt = "My 8 Grid Defenders pilots:\n" + boxes.filter(b => b.checked).map((b, i) => `${i + 1}. ${b.dataset.name} "${b.dataset.call}"`).join("\n");
+  try { await navigator.clipboard.writeText(txt); alert("Copied! Paste it in the chat."); } catch { prompt("Copy this:", txt); }
+});
+const audio = new Audio();
+let on = null;
+document.querySelectorAll(".play").forEach(btn => btn.addEventListener("click", () => {
+  if (on) on.classList.remove("on");
+  if (on === btn && !audio.paused) { audio.pause(); on = null; return; }
+  audio.src = btn.dataset.src; audio.play(); on = btn; btn.classList.add("on");
+}));
+audio.addEventListener("ended", () => { if (on) on.classList.remove("on"); on = null; });
+</script>
+</body></html>

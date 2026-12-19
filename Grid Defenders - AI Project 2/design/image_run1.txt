@@ -1,0 +1,36 @@
+ok    portrait:ines  40 KB  25s  in=145 out=1449
+ok    ship:ines  43 KB  26s  in=129 out=1132
+skip  portrait:juno
+skip  ship:juno
+ok    portrait:ozzo  43 KB  25s  in=136 out=1449
+ok    ship:ozzo  54 KB  29s  in=119 out=1132
+ok    portrait:pixel  44 KB  29s  in=132 out=1449
+ok    ship:pixel  46 KB  25s  in=123 out=1132
+ok    portrait:sefa  35 KB  25s  in=139 out=1449
+ok    ship:sefa  47 KB  25s  in=118 out=1132
+ok    portrait:vexra  34 KB  25s  in=140 out=1449
+ok    ship:vexra  54 KB  24s  in=119 out=1132
+ok    portrait:hattie  49 KB  24s  in=141 out=1449
+ok    ship:hattie  56 KB  26s  in=123 out=1132
+ok    portrait:tomas  38 KB  27s  in=135 out=1449
+ok    ship:tomas  40 KB  27s  in=115 out=1132
+ok    portrait:ylva  54 KB  25s  in=137 out=1449
+ok    ship:ylva  54 KB  25s  in=120 out=1132
+ok    portrait:nine  37 KB  25s  in=133 out=1449
+ok    ship:nine  33 KB  29s  in=114 out=1132
+ok    portrait:zuzu  45 KB  25s  in=134 out=1449
+ok    ship:zuzu  51 KB  25s  in=124 out=1132
+ok    portrait:rhys  32 KB  27s  in=136 out=1449
+ok    ship:rhys  39 KB  28s  in=125 out=1132
+ok    portrait:priya  46 KB  30s  in=141 out=1449
+ok    ship:priya  62 KB  26s  in=118 out=1132
+ok    portrait:grek  55 KB  32s  in=148 out=1449
+ok    ship:grek  57 KB  34s  in=122 out=1132
+ok    portrait:mars  48 KB  25s  in=142 out=1449
+ok    ship:mars  59 KB  27s  in=118 out=1132
+ok    portrait:selk  31 KB  29s  in=135 out=1449
+ok    ship:selk  57 KB  27s  in=121 out=1132
+ok    menu:menu_command  160 KB  23s  in=73 out=1132
+ok    menu:menu_arcade  362 KB  31s  in=75 out=1132
+ok    menu:menu_hangar  227 KB  32s  in=77 out=1132
+ok    menu:menu_deep  30 KB  23s  in=65 out=1132

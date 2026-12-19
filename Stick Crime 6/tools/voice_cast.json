@@ -1,0 +1,19 @@
+{
+ "_note": "Stock ElevenLabs library voices, picked by description. Nothing cloned or imitated. Not shipped with the game.",
+ "dusty":    {"voice": "CCub67R4ok5tmWzzPdWM", "name": "JB - Nothing Normal American"},
+ "sol":      {"voice": "vuw8rJElcMQRFPMdcL7R", "name": "Elisabeth - Clear, Expressive"},
+ "kay":      {"voice": "BOJvo8WJ82GISb40oWi9", "name": "Genie - Hilarious Sidekick"},
+ "earl":     {"voice": "YUV6QMQkHFvJu0y8DX2t", "name": "Dale - Deadpan & Southern"},
+ "deb":      {"voice": "JEAgwU0JZFGxl2KjC3if", "name": "Maribeth - A Southern Sweetheart"},
+ "tank":     {"voice": "cgLpYGyXZhkyalKZ0xeZ", "name": "Knox - Bro-Dude"},
+ "gary":     {"voice": "8BzjalMgEzfm9kp80AYY", "name": "Quibble - Silly & Wacky"},
+ "moon":     {"voice": "BD0Vhxn8UB99dnOFbsR9", "name": "Jacob L. - Laid-Back Surfer"},
+ "rosa":     {"voice": "zMpLkQsoxcWvAn6fKm5M", "name": "Mia - Warm and Confident"},
+ "brandi":   {"voice": "0wyitkbjHextk0HNPpCz", "name": "Anne Marie - Valley Girl"},
+ "lou":      {"voice": "ipJIifBN5f9YEZWCHUUq", "name": "The Captain"},
+ "deputy":   {"voice": "qQ6yw8h6WDUGtFoZPHRq", "name": "Jacob L. - Military Commander", "fx": "highpass=f=250,lowpass=f=4200"},
+ "grumpy":   {"voice": "BIDecpCwOWfm9O9hqJ2Q", "name": "Connery - Grumpy"},
+ "scared_m": {"voice": "63HwSGwGI716FVqV1q2K", "name": "Connery - Tense & Scared"},
+ "scared_f": {"voice": "KUipzqwG252qsmbeeNHX", "name": "Lauren B - Scared"},
+ "chill_f":  {"voice": "1RgOAZT1cscKjTFOVVW6", "name": "Chloe - Bright, Relatable"}
+}

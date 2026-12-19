@@ -1,14 +1,14 @@
 class_name BossStun
 extends CanvasLayer
-## The Final Boss's one-time move: he STUNS you.
+## The Final Boss's move: he STUNS you, twice per boss race (STUNS_PER_RACE).
 ##
-## Once per boss race, at a random moment between STUN_EARLIEST and STUN_LATEST of the race (and only on a
-## safe stretch of road), all your controls stop working for STUN_DURATION seconds. Your car just rolls on.
+## Each stun has its own window of the race (STUN_WINDOWS), so they are spaced apart. When a stun is due and the
+## road is safe, all your controls stop working for STUN_DURATION seconds. Your car just rolls on.
 ## You get a red screen-edge pulse with a glitch flicker, the word STUNNED, a low roar, and the Boss mocks you
-## with a voice line in a little picture box in the corner. The Boss himself is not affected.
-## It happens again on every retry, but never twice in the same race.
+## with a voice line in a little picture box in the corner (a different line each time). The Boss himself is not affected.
+## Both stuns happen again on every retry.
 ##
-## The numbers (how long, when) are at the top of scripts/track_defs.gd. The safe-road rules are below.
+## The numbers (how many, how long, when) are at the top of scripts/track_defs.gd. The safe-road rules are below.
 
 # --- What counts as a safe moment ---
 const ROLL_SECONDS := 1.8        # the car, rolling straight on, must stay on the road this long (stun + a moment to recover)
@@ -22,11 +22,22 @@ const STING_DB := -9.0           # the stun sound: the boss roar, mixed low
 var race: Node
 var enabled := true       # tests and the commercial can switch it off
 var active := false       # true while you are stunned
-var done := false         # true once it has happened this race
+var done := false         # true once every stun of this race has happened
 var time_left := 0.0
-var trigger_at := 0.5     # the share of the race when it becomes "due" (random, picked at the start)
-var stunned_at_progress := -1.0
-var taunt_path := ""      # which voice line was used (tests look at this)
+var triggers: Array[float] = []   # for each stun: the share of the race when it becomes "due" (random, picked at the start)
+var stuns_done := 0               # how many have happened so far this race
+var last_stun_ended := -1000.0    # race time when the last stun ended (for the spacing rule)
+var stunned_at_progress := -1.0   # how far along the race the most recent stun began
+var taunt_path := ""              # which voice line the most recent stun used (tests look at this)
+var taunt_paths: Array[String] = []   # every taunt used so far this race, in order
+
+## The "due" moment of the first stun. Tests set this to make a stun come early.
+var trigger_at: float:
+	get:
+		return triggers[0] if not triggers.is_empty() else 1.0
+	set(value):
+		if not triggers.is_empty():
+			triggers[0] = value
 
 var pulse := ColorRect.new()
 var label: Label
@@ -43,7 +54,9 @@ func setup(race_node: Node) -> void:
 		rng.seed = hash([Game.ai_seed, "stun"])
 	else:
 		rng.randomize()
-	trigger_at = rng.randf_range(TrackDefs.STUN_EARLIEST, TrackDefs.STUN_LATEST)
+	for n in mini(TrackDefs.STUNS_PER_RACE, TrackDefs.STUN_WINDOWS.size()):
+		var window: Vector2 = TrackDefs.STUN_WINDOWS[n]
+		triggers.append(rng.randf_range(window.x, window.y))
 
 	pulse.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pulse.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -69,16 +82,19 @@ func update(delta: float) -> void:
 		time_left -= delta
 		if time_left <= 0.0:
 			active = false
+			last_stun_ended = race.race_time
 	elif enabled and not done and race.state == race.State.RACING and not race.player.finished:
 		var progress: float = race.player.distance / race.track.race_length()
-		if progress >= trigger_at and progress <= TrackDefs.STUN_NEVER_AFTER and is_safe_spot():
+		if progress >= maxf(triggers[stuns_done], TrackDefs.STUN_NEVER_BEFORE) and progress <= TrackDefs.STUN_NEVER_AFTER \
+				and race.race_time - last_stun_ended >= TrackDefs.STUN_MIN_GAP and is_safe_spot():
 			_start(progress)
 	_show(delta)
 
 
 func _start(progress: float) -> void:
 	active = true
-	done = true
+	stuns_done += 1
+	done = stuns_done >= triggers.size()
 	time_left = TrackDefs.STUN_DURATION
 	stunned_at_progress = progress
 	Banter.interrupt_for_stun()   # any driver line stops; the stun taunt owns the corner box for a few seconds
@@ -112,7 +128,8 @@ func is_safe_spot() -> bool:
 	return track.race_length() - player.distance > travelled + FINISH_BUFFER
 
 
-## The Boss mocks you. Dan gets his own two frog jokes; everyone else gets one of five. Never the same line twice in a row.
+## The Boss mocks you. Dan gets his own two frog jokes; everyone else gets one of five. Never the same line twice in a
+## row, so the two stuns of one race (and the first stun of a retry) always differ.
 func _taunt() -> void:
 	var lines: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/boss_stun.json"))
 	var pool: Array = lines.dan if Game.player_car.id == "kaeru" else lines.generic
@@ -120,6 +137,7 @@ func _taunt() -> void:
 	if options.is_empty():
 		options = pool
 	taunt_path = options[randi() % options.size()]
+	taunt_paths.append(taunt_path)
 	Game.last_stun_line = taunt_path
 	comm.show_line(Game.portrait(Game.boss().car), Color("ff1f3d"), true, load(taunt_path), 0.0, 2.0, "BanterBoss")
 
