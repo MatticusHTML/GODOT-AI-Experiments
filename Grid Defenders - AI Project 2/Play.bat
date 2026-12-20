@@ -21,11 +21,10 @@ if not defined GODOT (
   pause
   exit /b 1
 )
-rem First run on a fresh copy: let Godot index the scripts and art once (takes a few seconds).
-if not exist "%~dp0.godot\global_script_class_cache.cfg" (
-  echo Setting up for the first time, one moment...
-  "%GODOT%" --headless --path "%~dp0." --import >nul 2>&1
-)
+rem Let Godot pick up any new or changed art and sound before playing (a few seconds the first time, quick after).
+rem Without this, newly added files such as voice lines stay silent until the project is opened in the editor.
+echo Getting the game ready, one moment...
+"%GODOT%" --headless --path "%~dp0." --import >nul 2>&1
 start "" /wait "%GODOT%" --path "%~dp0."
 rem Screen-recording tools (Bandicam, OBS) can crash Godot's default graphics driver. If that happened, try again with
 rem the other driver automatically.

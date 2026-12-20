@@ -11,7 +11,8 @@
     "lead_hurt": "Lead's shield is low",
     "retreat": "this wingman is too damaged and heads home",
     "boss": "the boss shows up",
-    "win": "the boss is down, mission complete"
+    "win": "the boss is down, mission complete",
+    "lead_down": "Lead (the player) is shot down, everyone pulls back"
   },
   "lines": {
     "ines": {
@@ -25,7 +26,8 @@
       "lead_hurt": "Lead, you're trailing smoke. Stop taking hits.",
       "retreat": "Took a bad hit. Heading home. Don't you dare die out here.",
       "boss": "Big contact ahead. Everyone, focus fire on the glowing cores.",
-      "win": "Target down. Not bad, Lead. Not bad at all."
+      "win": "Target down. Not bad, Lead. Not bad at all.",
+      "lead_down": "Lead is down! Everyone, pull back to the carrier. Now!"
     },
     "juno": {
       "start": "Riptide in the water! Let's catch some waves, crew!",
@@ -38,7 +40,8 @@
       "lead_hurt": "Lead, you're getting tumbled out there! Shake it off!",
       "retreat": "Board's busted, I'm paddling home! Catch you later!",
       "boss": "That is one gnarly monster wave. Let's ride it!",
-      "win": "[laughs] Now THAT was a session! Best day ever!"
+      "win": "[laughs] Now THAT was a session! Best day ever!",
+      "lead_down": "No no no, Lead's wiped out! Pull back, crew, pull back!"
     },
     "ozzo": {
       "start": "Boulder is with you, friend. Slow breaths. We fly together.",
@@ -51,7 +54,8 @@
       "lead_hurt": "Friend, your ship is hurting. Please be gentle with it.",
       "retreat": "My stones are cracked, friend. I must return to rest. Fly well.",
       "boss": "That one is very large. Even mountains fall. Together, friends.",
-      "win": "It is quiet again. The mountains are pleased. And so am I."
+      "win": "It is quiet again. The mountains are pleased. And so am I.",
+      "lead_down": "Lead has fallen. Come, friends. We carry them home."
     },
     "pixel": {
       "start": "Byte online! All systems go! Some systems! Most systems!",
@@ -64,7 +68,8 @@
       "lead_hurt": "Lead! Your shield number is going down! Is that bad? That's bad!",
       "retreat": "My shields are at zero! Is that good? It sounds bad! Going home!",
       "boss": "Big ship! Big big ship! Is it on our side? It's not on our side!",
-      "win": "We won! Can we do it again? Wait, no. Please no."
+      "win": "We won! Can we do it again? Wait, no. Please no.",
+      "lead_down": "Lead is down! That's bad! That's the worst! Everybody run home!"
     },
     "sefa": {
       "start": "Stitches on station. Come home in one piece. I'm low on glue.",
@@ -77,7 +82,8 @@
       "lead_hurt": "Lead, your shields are a mess. Stop getting shot. Doctor's orders.",
       "retreat": "I'm hit. Physician, heal thyself. I'm heading back.",
       "boss": "That is a very large problem. Aim for the glowing bits.",
-      "win": "Mission over. Nobody died. My favorite outcome."
+      "win": "Mission over. Nobody died. My favorite outcome.",
+      "lead_down": "Lead is down. Pull back, everyone. I'll start the paperwork."
     },
     "vexra": {
       "start": "Afterglow, ready to dazzle. Do try to keep up, darlings.",
@@ -90,7 +96,8 @@
       "lead_hurt": "Darling, you're looking a bit singed. It's not your color.",
       "retreat": "Ugh, my paint job! I'm leaving. Don't miss me too much.",
       "boss": "Oh my. Now THAT is a ship worth stealing.",
-      "win": "Flawless. Well, I was flawless. You were adequate."
+      "win": "Flawless. Well, I was flawless. You were adequate.",
+      "lead_down": "Darling? Darling! Lead is down. Everyone, retreat. Now."
     },
     "hattie": {
       "start": "Granny G on the line. Keep up, sweethearts!",
@@ -103,7 +110,8 @@
       "lead_hurt": "Lead, you're soaking up hits like a sponge! Fly smarter!",
       "retreat": "Old Faithful's done in, sweetheart. Granny's going home.",
       "boss": "Now that's a big one! I shot down bigger in seventy-two!",
-      "win": "That's how it's done, sweethearts! Now, who's buying?"
+      "win": "That's how it's done, sweethearts! Now, who's buying?",
+      "lead_down": "Lead's down, sweethearts! Everybody back to base, move it!"
     },
     "tomas": {
       "start": "Static online! I'm fine! Everything's fine! Let's go!",
@@ -116,7 +124,8 @@
       "lead_hurt": "Lead, your shields are dropping! Like, a lot!",
       "retreat": "I'm hit! I'm going home! Sorry! So sorry!",
       "boss": "That is huge. That is so huge. Why is it so huge?",
-      "win": "We did it? We did it! I'm never doing that again! Until tomorrow."
+      "win": "We did it? We did it! I'm never doing that again! Until tomorrow.",
+      "lead_down": "Lead is down! Lead is down! Pull back! Pull back!"
     },
     "ylva": {
       "start": "Thunderhorn is HERE! Let's make some noise!",
@@ -129,7 +138,8 @@
       "lead_hurt": "Lead, you're taking a beating! Hang in there!",
       "retreat": "My ship is in pieces! I go home, but I go home singing!",
       "boss": "Look at the size of it! What a glorious day!",
-      "win": "VICTORY! Tonight, we feast!"
+      "win": "VICTORY! Tonight, we feast!",
+      "lead_down": "Lead has fallen! Pull back, friends! We will avenge them!"
     },
     "nine": {
       "start": "Nine is watching over you. Fly calmly, little ones.",
@@ -142,7 +152,8 @@
       "lead_hurt": "Lead, your shields are failing. Breathe. Fly carefully.",
       "retreat": "Damage critical. Nine is withdrawing. Do not follow me.",
       "boss": "Large hostile detected. Probability of a fun afternoon: low.",
-      "win": "All hostiles gone. You did well, little ones."
+      "win": "All hostiles gone. You did well, little ones.",
+      "lead_down": "Lead's signal is lost. All units, withdraw. Mother has you."
     },
     "zuzu": {
       "start": "Zuzu is ready! Zuzu has her helmet on and everything!",
@@ -155,7 +166,8 @@
       "lead_hurt": "Lead is broken a little bit! Zuzu is worried!",
       "retreat": "Zuzu's bubble is cracked! Zuzu is going home now. Bye bye!",
       "boss": "That ship is very big. Zuzu is very small. Zuzu is fine!",
-      "win": "We won! Zuzu would like many stickers, please!"
+      "win": "We won! Zuzu would like many stickers, please!",
+      "lead_down": "Lead is down! Zuzu is scared! Everybody go home!"
     },
     "rhys": {
       "start": "Redline here. Try to keep pace. I won't wait.",
@@ -168,7 +180,8 @@
       "lead_hurt": "Lead, you're getting hit. It's embarrassing for all of us.",
       "retreat": "I'm pulling out. This does NOT count as being shot down.",
       "boss": "A big target. Finally, a challenge worthy of me.",
-      "win": "Mission complete. Mostly thanks to me. Partly thanks to you."
+      "win": "Mission complete. Mostly thanks to me. Partly thanks to you.",
+      "lead_down": "Lead is down. Everyone pull back. That's an order, for once."
     },
     "priya": {
       "start": "Prism here! Plans A through F are loaded! Let's go!",
@@ -181,7 +194,8 @@
       "lead_hurt": "Lead, your shields are in the red zone! Please fly safer!",
       "retreat": "I'm hit! Executing my retreat plan! It's a good plan!",
       "boss": "Big target! Plan C, everyone! Focus the glowing cores!",
-      "win": "We did it! Everything went to plan! Mostly!"
+      "win": "We did it! Everything went to plan! Mostly!",
+      "lead_down": "Lead is down! Abort, abort! Everyone back to the carrier!"
     },
     "grek": {
       "start": "Wrench here. Engines warm. Don't break anything.",
@@ -194,7 +208,8 @@
       "lead_hurt": "Lead, your ship is making a sad noise. Stop getting hit.",
       "retreat": "Too much damage. Going to fix it. Back soon.",
       "boss": "Big ship. Many parts. I want some of them.",
-      "win": "Done. Good work. Now I fix everything you broke."
+      "win": "Done. Good work. Now I fix everything you broke.",
+      "lead_down": "Lead is down. Pull back. I will fix them later."
     },
     "mars": {
       "start": "Dust Devil, ready to kick up some dust. Rules optional.",
@@ -207,7 +222,8 @@
       "lead_hurt": "Lead, you're getting cooked out there! Move!",
       "retreat": "I'm hit bad. Pulling out. Save some for me.",
       "boss": "Oh, that's big. That's real big. Let's break it.",
-      "win": "We did it. Told you rules were overrated."
+      "win": "We did it. Told you rules were overrated.",
+      "lead_down": "Lead's down! Forget the rules, everybody get out of here!"
     },
     "selk": {
       "start": "Chime has joined the song. Let us fly, little stars.",
@@ -220,7 +236,8 @@
       "lead_hurt": "Lead, your light is dimming. Guard it.",
       "retreat": "My crystal is cracked. I return to the quiet. Fly well.",
       "boss": "A great darkness rises. It will fall. Quickly.",
-      "win": "The song is finished. It was a good song."
+      "win": "The song is finished. It was a good song.",
+      "lead_down": "Lead's light has gone out. Pull back, little stars."
     }
   }
 }

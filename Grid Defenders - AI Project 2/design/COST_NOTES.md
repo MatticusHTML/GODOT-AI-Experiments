@@ -33,3 +33,15 @@
 - The script refuses to go past `CAP=9500` characters. Raw takes are kept in `design/raw_chatter/` (not in git), so
   the lines can be re-processed (`--reprocess`) without paying again.
 - The 16 Blender ships were made by code in Blender: no paid generation.
+
+### Round 2b (2026-12-20): "Lead is down" lines, and the silent-voice fix
+
+| What | Route | Amount |
+|---|---|---|
+| 16 more lines, one per pilot, for when you get shot down (eleven_v4) | ElevenLabs plain API, `tools/make_chatter.py` | **881 characters** |
+
+- About **450 credits** at the same 0.51 per character estimate. Round 2 total: 192 lines, 9,350 characters, about
+  **4,750 credits**. No failures, no redos.
+- Why the new lines were silent in game: the 176 radio clips had never been imported by Godot in this folder (the
+  tests ran on a copy), so the game couldn't find them and only showed subtitles. They are imported now, and both
+  Play .bat files now run Godot's quick import every time, so newly added sounds are picked up automatically.

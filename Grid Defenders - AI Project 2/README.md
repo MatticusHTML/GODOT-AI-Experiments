@@ -38,9 +38,9 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
 - **HUD:** top-left is you (portrait, shield, boost, kills, hits, accuracy, rings). Top-right is your squad: portrait,
   health, and OK / TAIL! / RTB. A little mic mark shows who is talking.
 - **Squad radio:** when someone talks, a radio box opens at the bottom-left: square portrait with a light static
-  effect, callsign in a mono font under it, subtitles beside it, and their voice. Every pilot has 11 voiced radio
-  lines (176 in all): checking in, enemies ahead, a kill, "someone's on my tail", "hurry", thanks for the save,
-  praise for your streak, "Lead, your shield is low", going home, the boss, and the win. You are always "Lead".
+  effect, callsign in a mono font under it, subtitles beside it, and their voice. Every pilot has 12 voiced radio
+  lines (192 in all): checking in, enemies ahead, a kill, "someone's on my tail", "hurry", thanks for the save,
+  praise for your streak, "Lead, your shield is low", going home, the boss, the win, and "Lead is down" if you get shot down. You are always "Lead".
 - **Wingmen in trouble:** when a wingman yells that someone is on their tail, look for the red circle marked
   "ON <callsign>" and shoot it. If a wingman takes too much damage they go home (RTB).
 

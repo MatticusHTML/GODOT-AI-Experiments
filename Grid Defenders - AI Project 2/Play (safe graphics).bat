@@ -21,5 +21,6 @@ if not defined GODOT (
   pause
   exit /b 1
 )
-if not exist "%~dp0.godot\global_script_class_cache.cfg" "%GODOT%" --headless --path "%~dp0." --import >nul 2>&1
+rem pick up any new or changed art and sound first (new voice lines stay silent otherwise)
+"%GODOT%" --headless --path "%~dp0." --import >nul 2>&1
 start "" "%GODOT%" --rendering-driver d3d12 --path "%~dp0."

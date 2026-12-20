@@ -730,7 +730,7 @@ func _hurt(amount: float) -> void:
 		FX.explode(rail, player.global_position, 2.5)
 		Audio.play("big_boom")
 		player.visible = false
-		comm.say(_slot(0), "Lead is down! Pull back, everyone, pull back!", "", 1.0, 3)
+		_chat_any("lead_down", 3, 6.0, 0.0)
 		get_tree().create_timer(3.0).timeout.connect(_show_failed)
 
 

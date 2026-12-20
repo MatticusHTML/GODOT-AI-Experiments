@@ -38,7 +38,7 @@ func _run() -> void:
 		if fx == null or fx.flames.is_empty() or fx.muzzles.size() < 2:
 			missing.append(c.id + " Blender ship (flames + muzzles)")
 		ship.free()
-		for moment in ["start", "warn", "kill", "tail", "hurry", "saved", "nice", "lead_hurt", "retreat", "boss", "win"]:
+		for moment in ["start", "warn", "kill", "tail", "hurry", "saved", "nice", "lead_hurt", "retreat", "boss", "win", "lead_down"]:
 			if game.chatter_text(c.id, moment) == "":
 				missing.append("%s chatter text %s" % [c.id, moment])
 			if load(game.chatter_voice(c.id, moment)) == null:
@@ -46,7 +46,7 @@ func _run() -> void:
 	for m in ["menu_command", "menu_arcade", "menu_hangar", "menu_deep"]:
 		if load("res://assets/menus/%s.webp" % m) == null:
 			missing.append(m)
-	check(missing.is_empty(), "all voices, 176 chatter lines, portraits, ship art, Blender ships and menu art load " + str(missing))
+	check(missing.is_empty(), "all voices, 192 chatter lines, portraits, ship art, Blender ships and menu art load " + str(missing))
 	check(load("res://assets/music/menu.ogg") != null and load("res://assets/music/mission.ogg") != null, "both songs load")
 
 	change_scene_to_file("res://scenes/main_menu.tscn")
