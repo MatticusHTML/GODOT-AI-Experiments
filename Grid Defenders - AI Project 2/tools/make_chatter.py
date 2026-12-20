@@ -27,7 +27,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from keys import get_key  # noqa: E402
 
-CAP = 9500                      # characters for this job (about 4,800 credits at the usual 0.51 per character)
+CAP = 15500                     # characters for the radio lines so far (about 7,900 credits at 0.51 per character)
 MODEL = "eleven_v4"
 LOG = ROOT / "design" / "spend_log.txt"
 RAW = ROOT / "design" / "raw_chatter"
@@ -39,6 +39,14 @@ FX = {
              "volume=0.8[r];[d][r]amix=inputs=2:weights='0.7 0.6':normalize=0,acrusher=bits=12:mix=0.25",
     "synth": "chorus=0.6:0.9:40|55:0.35|0.3:0.25|0.35:1.5|2.1,aecho=0.8:0.5:35:0.22",
     "crystal": "chorus=0.5:0.9:25|35:0.4|0.35:0.6|0.8:3|3.7,aecho=0.85:0.6:70|140|210:0.35|0.25|0.15",
+    # the enemies and Grid Control (input resampled to 44.1 kHz first)
+    "hive": "aresample=44100,asplit[a][b];[b]asetrate=44100*0.8,aresample=44100,atempo=1.25[l];"
+            "[a][l]amix=inputs=2:weights='0.75 0.8':normalize=0,"
+            "chorus=0.6:0.8:30|45|60:0.4|0.35|0.3:0.3|0.45|0.6:2|2.6|3.3,aecho=0.8:0.45:45:0.3",
+    "machine": "aresample=44100,asplit[d][w];[w]afftfilt=real='hypot(re,im)*cos(0)':imag='hypot(re,im)*sin(0)':"
+               "win_size=512:overlap=0.75,volume=0.9[r];[d][r]amix=inputs=2:weights='0.35 0.9':normalize=0,"
+               "acrusher=bits=10:mix=0.3,aecho=0.8:0.6:12:0.45",
+    "control": "highpass=f=220,lowpass=f=4600,acrusher=bits=12:mix=0.1",
 }
 TRIM = ("silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse,"
         "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.08,areverse")
@@ -117,8 +125,13 @@ def blank_vendor(path: Path) -> None:
             c += 4 + clen
         struct.pack_into("<I", data, start + 22, 0)
         struct.pack_into("<I", data, start + 22, ogg_crc(bytes(data[start:end])))
-        path.write_bytes(bytes(data))
-        return
+        for attempt in range(6):   # OneDrive can hold a fresh file for a moment
+            try:
+                path.write_bytes(bytes(data))
+                return
+            except OSError:
+                time.sleep(1.0 + attempt)
+        raise OSError("could not rewrite " + str(path))
 
 
 def run(cmd: list) -> None:
@@ -146,6 +159,11 @@ def rows() -> list:
         for moment, text in moments.items():
             out.append({"id": f"{pid}_{moment}", "text": text, "voice": chars[pid]["voice"]["id"],
                         "fx": chars[pid]["voice"].get("fx", "")})
+    # Grid Control and the two enemy factions
+    speakers = json.loads((ROOT / "data" / "chatter.json").read_text(encoding="utf-8")).get("speakers", {})
+    for sid, s in speakers.items():
+        for moment, text in s["lines"].items():
+            out.append({"id": f"{sid}_{moment}", "text": text, "voice": s["voice"]["id"], "fx": s["voice"].get("fx", "")})
     return out
 
 

@@ -200,7 +200,7 @@ func _draw() -> void:
 		for c in b.cores:
 			hp += maxi(0, c.hp)
 		_bar(Vector2(vw * 0.5 - 180, 56), 360, 8, float(hp) / b.max_hp, Color(1.0, 0.3, 0.2, 0.9))
-		labels.boss.text = "THE WARDEN" if b.kind == "warden" else "TIDECRUSHER"
+		labels.boss.text = str(b.get("name", "BOSS"))
 		labels.boss.position = Vector2(vw * 0.5 - 180, 38)
 	else:
 		labels.boss.text = ""

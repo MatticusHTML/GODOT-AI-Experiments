@@ -38,7 +38,8 @@ func _run() -> void:
 		if fx == null or fx.flames.is_empty() or fx.muzzles.size() < 2:
 			missing.append(c.id + " Blender ship (flames + muzzles)")
 		ship.free()
-		for moment in ["start", "warn", "kill", "tail", "hurry", "saved", "nice", "lead_hurt", "retreat", "boss", "win", "lead_down"]:
+		for moment in ["start", "warn", "kill", "tail", "hurry", "saved", "nice", "lead_hurt", "retreat", "boss", "win", "lead_down",
+				"takeoff", "brood_sight", "null_sight", "trash_brood", "trash_null"]:
 			if game.chatter_text(c.id, moment) == "":
 				missing.append("%s chatter text %s" % [c.id, moment])
 			if load(game.chatter_voice(c.id, moment)) == null:
@@ -46,7 +47,26 @@ func _run() -> void:
 	for m in ["menu_command", "menu_arcade", "menu_hangar", "menu_deep"]:
 		if load("res://assets/menus/%s.webp" % m) == null:
 			missing.append(m)
-	check(missing.is_empty(), "all voices, 192 chatter lines, portraits, ship art, Blender ships and menu art load " + str(missing))
+	for sid in game.speakers:
+		if game.portrait(sid) == null:
+			missing.append(sid + " portrait")
+		for moment in game.speakers[sid].lines:
+			if load(game.chatter_voice(sid, moment)) == null:
+				missing.append("%s voice %s" % [sid, moment])
+	var units = load("res://scripts/units.gd")
+	for uid in units.UNITS:
+		var un: Node3D = units.build(uid)
+		if un == null or un.get_child_count() < 1:
+			missing.append("unit " + uid)
+		else:
+			un.free()
+	for b in ["hive_tyrant", "arbiter"]:
+		var bn: Node3D = units.build(b)
+		if units.markers(bn, "Core_").size() != 4:
+			missing.append(b + " needs 4 Core_ markers")
+		bn.free()
+	check(missing.is_empty(), "all voices, 272 radio lines, 3 speakers, portraits, ship art, Blender ships, 32 enemy units and menu art load " + str(missing))
+	check(units.of_faction("brood").size() >= 16 and units.of_faction("null").size() >= 16, "both factions have 16 units (10 ships, 3 land vehicles, 3 turrets)")
 	check(load("res://assets/music/menu.ogg") != null and load("res://assets/music/mission.ogg") != null, "both songs load")
 
 	change_scene_to_file("res://scenes/main_menu.tscn")
@@ -99,10 +119,13 @@ func _run() -> void:
 		ms.god = true
 		var saw_boss := false
 		var saw_chase := false
+		var saw_intro: bool = ms.in_intro
 		var n := 0
 		while not ms.done and n < 60 * 420:
 			await physics_frame
 			n += 1
+			if n == 60 * 30:
+				check(not ms.in_intro and ms.dist > 200.0, "mission %d: the takeoff cutscene ends and the squad is flying" % m)
 			if not ms.boss.is_empty():
 				saw_boss = true
 			for w in ms.wingmen:
@@ -116,6 +139,15 @@ func _run() -> void:
 		check(ms.rings_passed >= ms.rings_total - 1 and ms.rings_total > 0, "mission %d rings can be flown through" % m)
 		check(ms.comm.lines_said >= 6, "mission %d radio chatter played" % m)
 		check(game.unlocked >= m + 1, "mission %d unlocks the next one" % m)
+		check(saw_intro, "mission %d starts with the takeoff cutscene" % m)
+		var want: Array = ["ground", "turret", "carrier", "chaser", "boss_core"] + (["gate"] if m == 2 else [])
+		var miss: Array = want.filter(func(k): return not ms.seen.has(k))
+		check(miss.is_empty(), "mission %d has ground vehicles, turrets, a carrier, a chaser, the boss%s %s" % [m, " and laser gates" if m == 2 else "", str(miss)])
+		var fac := "brood" if m == 1 else "null"
+		var used: Array = units.of_faction(fac).filter(func(u): return ms.seen.has(u))
+		print("INFO  mission %d used %d of %d %s units: %s" % [m, used.size(), units.of_faction(fac).size(), fac, str(used)])
+		check(used.size() >= 15, "mission %d uses at least 15 of the 16 %s units" % [m, fac])
+		check(ms.comm.enemy_lines >= 4, "mission %d: the enemy taunts the squad on the radio (%d lines)" % [m, ms.comm.enemy_lines])
 		paused = false
 
 	game.mission_id = 0

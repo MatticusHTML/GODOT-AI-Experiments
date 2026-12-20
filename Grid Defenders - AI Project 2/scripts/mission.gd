@@ -1,7 +1,10 @@
 extends Node3D
 ## An on-rails mission. The squad flies forward on a fixed path ("the rail"); you steer inside a box on screen,
-## shoot, barrel-roll to bat away shots, and look after your wingmen. Mission 1 and 2 share this script and differ
-## in their scenery and event list (see _events_m1 / _events_m2).
+## shoot, barrel-roll to bat away shots, and look after your wingmen.
+##   Mission 1  EARTHFALL         over Earth, against the Vhorr Brood (living ships, crawlers, spore towers)
+##   Mission 2  RECLAIM THE MOON  over the Moon, against the Null Concord (machines, laser gates, pylons)
+## Each mission starts with a takeoff cutscene (intro.gd). The enemy units are listed in units.gd;
+## the level script is _events_m1 / _events_m2.
 
 const SPEED := 55.0
 const BOX_X := 13.0
@@ -9,8 +12,13 @@ const BOX_Y_LOW := -6.0
 const BOX_Y_HIGH := 9.0
 const GROUND_Y := -11.0
 const FIRE_GAP := 0.12
+const MISSION_NAMES := {1: "EARTHFALL", 2: "RECLAIM THE MOON"}
+const CHASER := {"brood": "leech", "null": "vector"}
 
 var mission := 1
+var faction := "brood"
+var enemy_voice := "vhorr"
+var shot_color := Color(0.6, 1.0, 0.2)
 var rail: Node3D
 var cam: Camera3D
 var player: Node3D
@@ -19,6 +27,7 @@ var p := Vector2.ZERO            # player spot inside the box (rail space)
 var pv := Vector2.ZERO
 var dist := 0.0                  # how far along the rail
 var speed_mul := 1.0
+var launch_ramp := 0.0           # 0..1: the squad picks up speed after the takeoff
 var boost := 1.0                 # 0..1 meter
 var shield := 100.0
 var max_shield := 100.0          # from the pilot's armor stat
@@ -39,9 +48,9 @@ var dead := false
 var done := false
 var finish_t := -1.0
 
-var lasers: Array = []            # {node, pos, vel, life, friendly, in_rail}
+var lasers: Array = []            # {node, pos, vel, life, friendly, owner}
 var enemies: Array = []           # see _spawn_*
-var props: Array = []             # world scenery and rings
+var props: Array = []             # world scenery, rings, pillars, gates, clouds
 var wingmen: Array = []           # {id, node, home, pos, hp, gone, chased_by}
 var events: Array = []
 var ev_i := 0
@@ -52,12 +61,17 @@ var chat_cd: Dictionary = {}     # moment -> seconds until that kind of small ta
 var wing_kills: Dictionary = {}  # wingman id -> kills (only the first few get a radio brag)
 var kill_streak_t := 0.0
 var streak := 0
+var cloud_at := 0.0
+var seen: Dictionary = {}        # unit ids and kinds that appeared (for the tests)
 
+var intro: Intro
+var in_intro := true
 var comm: CommBox
 var hud: Control
 var overlay: Control
 var center_msg: Label
 var center_t := 0.0
+var ui_layer: CanvasLayer
 
 # test hooks
 var autopilot := false
@@ -66,6 +80,9 @@ var god := false
 
 func _ready() -> void:
 	mission = Game.mission_id if Game.mission_id > 0 else 1
+	faction = Units.FACTION_OF_MISSION.get(mission, "brood")
+	enemy_voice = Units.SPEAKER[faction]
+	shot_color = Units.SHOT_COLOR[faction]
 	autopilot = OS.get_cmdline_user_args().has("--autopilot")
 	god = autopilot
 	_apply_stats()
@@ -74,7 +91,9 @@ func _ready() -> void:
 	_build_ui()
 	events = _events_m1() if mission == 1 else _events_m2()
 	Audio.play_music("res://assets/music/mission.ogg", -2.0)
-	_center("MISSION %d:  %s" % [mission, "LUNAR GATE" if mission == 1 else "ATLANTIC WALL"], 3.0)
+	intro = Intro.new()
+	add_child(intro)
+	intro.start(self, ui_layer)
 
 
 ## Your ship's stats change how it flies: armor = shield, handling = steering, firepower = fire rate,
@@ -86,6 +105,11 @@ func _apply_stats() -> void:
 	steer = 16.0 + 2.6 * s.handling
 	fire_gap = 0.15 - 0.012 * s.firepower
 	boost_drain = 0.62 - 0.07 * s.speed
+
+
+func _end_intro() -> void:
+	in_intro = false
+	_center("MISSION %d:  %s" % [mission, MISSION_NAMES[mission]], 3.0)
 
 
 # =============================================================== world
@@ -113,7 +137,8 @@ func _build_world() -> void:
 	ground_mat.uv1_world_triplanar = true
 	ground_mat.uv1_scale = Vector3.ONE * 0.012
 	ground_mat.roughness = 0.95
-	if mission == 1:
+	if mission == 2:
+		# the Moon: black sky, stars, grey dust, Earth hanging overhead
 		e.background_mode = Environment.BG_COLOR
 		e.background_color = Color(0.0, 0.0, 0.02)
 		e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -123,27 +148,41 @@ func _build_world() -> void:
 		sun.light_energy = 1.3
 		ground_mat.albedo_color = Color(0.55, 0.55, 0.58)
 	else:
+		# Earth: a bright day sky with a sick green haze on the horizon where the Brood are landing
 		var sky := Sky.new()
 		var sm := ProceduralSkyMaterial.new()
-		sm.sky_top_color = Color(0.18, 0.12, 0.35)
-		sm.sky_horizon_color = Color(1.0, 0.55, 0.3)
-		sm.ground_horizon_color = Color(0.9, 0.5, 0.3)
-		sm.ground_bottom_color = Color(0.05, 0.1, 0.2)
+		sm.sky_top_color = Color(0.2, 0.42, 0.78)
+		sm.sky_horizon_color = Color(0.72, 0.84, 0.7)
+		sm.ground_horizon_color = Color(0.55, 0.65, 0.5)
+		sm.ground_bottom_color = Color(0.12, 0.2, 0.12)
+		sm.sun_angle_max = 20.0
 		sky.sky_material = sm
 		e.background_mode = Environment.BG_SKY
 		e.sky = sky
 		e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		e.ambient_light_energy = 0.9
 		e.fog_enabled = true
-		e.fog_light_color = Color(0.85, 0.6, 0.55)
-		e.fog_density = 0.0012
-		e.fog_sky_affect = 0.3
-		sun.rotation_degrees = Vector3(-12, 160, 0)
-		sun.light_color = Color(1.0, 0.75, 0.55)
-		sun.light_energy = 1.4
-		ground_mat.albedo_color = Color(0.06, 0.2, 0.38)
-		ground_mat.metallic = 0.2
-		ground_mat.roughness = 0.55
-		ground_mat.uv1_scale = Vector3.ONE * 0.03
+		e.fog_light_color = Color(0.68, 0.8, 0.7)
+		e.fog_density = 0.0011
+		e.fog_sky_affect = 0.25
+		sun.rotation_degrees = Vector3(-40, 150, 0)
+		sun.light_color = Color(1.0, 0.94, 0.82)
+		sun.light_energy = 1.35
+		# fields, forests, sand and water from one noise texture
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.33, 0.38, 0.42, 0.6, 0.8, 1.0])
+		g.colors = PackedColorArray([Color(0.08, 0.22, 0.4), Color(0.12, 0.33, 0.5), Color(0.75, 0.7, 0.5),
+			Color(0.42, 0.55, 0.25), Color(0.3, 0.45, 0.2), Color(0.18, 0.32, 0.14), Color(0.35, 0.38, 0.25)])
+		var ln := FastNoiseLite.new()
+		ln.frequency = 0.008
+		ln.fractal_octaves = 5
+		tex.noise = ln
+		tex.color_ramp = g
+		tex.width = 512
+		tex.height = 512
+		ground_mat.albedo_color = Color.WHITE
+		ground_mat.uv1_scale = Vector3.ONE * 0.004
+		ground_mat.roughness = 0.9
 	env.environment = e
 	add_child(env)
 
@@ -152,15 +191,15 @@ func _build_world() -> void:
 	# the ground follows the rail (its texture is locked to the world, so it still looks like you fly over it)
 	var ground := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(900, 900)
+	pm.size = Vector2(1200, 1200)
 	ground.mesh = pm
 	ground.material_override = ground_mat
-	ground.position = Vector3(0, GROUND_Y, -300)
+	ground.position = Vector3(0, GROUND_Y, -400)
 	rail.add_child(ground)
 
 	cam = Camera3D.new()
 	cam.fov = 70.0
-	cam.far = 1400.0
+	cam.far = 1600.0
 	rail.add_child(cam)
 	player = Node3D.new()
 	rail.add_child(player)
@@ -170,7 +209,8 @@ func _build_world() -> void:
 	if fx and fx.muzzles.size() >= 2:
 		muzzle_x = clampf(absf(fx.muzzles[0].position.x - fx.muzzles[1].position.x) * 0.5, 0.35, 1.6)
 
-	if mission == 1:
+	_add_speed_dust()
+	if mission == 2:
 		_add_stars()
 		var earth := MeshInstance3D.new()
 		var sp := SphereMesh.new()
@@ -223,6 +263,70 @@ func _add_stars() -> void:
 	rail.add_child(mmi)
 
 
+## Thin streaks of dust that the squad rushes past, so you can feel the speed (faster when you boost).
+func _add_speed_dust() -> void:
+	var parts := GPUParticles3D.new()
+	parts.amount = 220
+	parts.lifetime = 2.2
+	parts.local_coords = false
+	parts.preprocess = 2.0
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(34, 16, 50)
+	pm.gravity = Vector3.ZERO
+	pm.initial_velocity_min = 0.0
+	pm.initial_velocity_max = 0.0
+	parts.process_material = pm
+	var streak_mesh := BoxMesh.new()
+	streak_mesh.size = Vector3(0.05, 0.05, 2.8)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.85, 0.92, 1.0, 0.28) if mission == 2 else Color(1, 1, 1, 0.3)
+	streak_mesh.material = mat
+	parts.draw_pass_1 = streak_mesh
+	parts.position = Vector3(0, 1, -60)
+	parts.visibility_aabb = AABB(Vector3(-60, -40, -120), Vector3(120, 80, 240))
+	rail.add_child(parts)
+
+
+## A soft cloud: a camera-facing quad with a noise texture fading out to its edges (Earth only).
+var _cloud_mat: StandardMaterial3D
+
+
+func _spawn_cloud() -> void:
+	if _cloud_mat == null:
+		var n := FastNoiseLite.new()
+		n.frequency = 0.045
+		n.fractal_octaves = 4
+		var img := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+		for y in 128:
+			for x in 128:
+				var d := Vector2((x - 64.0) / 64.0, (y - 64.0) / 52.0).length()
+				var fall := clampf(1.0 - d, 0.0, 1.0)
+				var v := (n.get_noise_2d(x, y) * 0.5 + 0.5) * fall * 2.2 - 0.35
+				var a := clampf(v, 0.0, 1.0)
+				img.set_pixel(x, y, Color(1.0, 1.0, 1.0 - 0.04 * (1.0 - a), a * 0.9))
+		_cloud_mat = StandardMaterial3D.new()
+		_cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_cloud_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_cloud_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		_cloud_mat.albedo_texture = ImageTexture.create_from_image(img)
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	var s := randf_range(40.0, 90.0)
+	q.size = Vector2(s * 1.6, s)
+	mi.mesh = q
+	mi.material_override = _cloud_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	var side := -1.0 if randf() < 0.5 else 1.0
+	var high := randf() < 0.7
+	mi.global_position = Vector3(_rail_x(520) + side * randf_range(30.0, 200.0) * (0.4 if high else 1.0),
+		randf_range(24.0, 80.0) if high else randf_range(-2.0, 14.0), rail.position.z - 520)
+	props.append({"node": mi, "kind": "cloud"})
+
+
 # =============================================================== squad
 
 const FORMATION := [Vector3(-11, 1.5, -10), Vector3(11, 1.5, -10), Vector3(0, 7.5, -18)]
@@ -234,7 +338,7 @@ func _build_squad() -> void:
 		var n := ShipBuilder.build(id)
 		rail.add_child(n)
 		var home: Vector3 = FORMATION[i % 3]
-		n.position = home + Vector3(0, 0, 30)
+		n.position = home
 		var st := Game.stats(id)
 		var hp: float = 60.0 + 16.0 * st.armor
 		wingmen.append({"id": id, "node": n, "home": home, "pos": n.position, "hp": hp, "max_hp": hp, "gone": false,
@@ -279,37 +383,54 @@ func _update_squad(delta: float) -> void:
 
 # =============================================================== events / level script
 
+func _rings(ev: Array, n: int, first: float, gap: float) -> void:
+	for i in n:
+		ev.append({"at": first + i * gap, "ring": true})
+
+
 func _events_m1() -> Array:
-	mission_len = 7400.0
+	mission_len = 7600.0
 	var ev := [
-		{"at": 60, "chat": [0, "start"]},
-		{"at": 300, "flavor": [1, 2]},
-		{"at": 560, "chat": [2, "warn"]},
-		{"at": 650, "wave": "line", "n": 5},
-		{"at": 1000, "wave": "vee", "n": 5},
-		{"at": 1200, "rings": 5},
-		{"at": 1400, "turrets": 4},
-		{"at": 1700, "wave": "sweep", "n": 6},
-		{"at": 2100, "rocks": 14},
-		{"at": 2400, "chase": 1},
-		{"at": 2650, "flavor": [0, 1]},
-		{"at": 2700, "wave": "vee", "n": 7},
-		{"at": 3100, "turrets": 6},
-		{"at": 3300, "wave": "line", "n": 6},
-		{"at": 3700, "pillars": 10},
-		{"at": 4000, "chase": 2},
-		{"at": 4250, "flavor": [2, 1]},
-		{"at": 4300, "wave": "sweep", "n": 8},
-		{"at": 4800, "rocks": 18},
-		{"at": 5200, "wave": "vee", "n": 8},
-		{"at": 5600, "turrets": 6},
-		{"at": 5900, "chase": 0},
-		{"at": 6300, "wave": "line", "n": 8},
-		{"at": 7000, "chat": [0, "boss"]},
-		{"at": 7300, "boss": "warden"},
+		{"at": 120, "flavor": [1, 2]},
+		{"at": 260, "enemy": "intro"},
+		{"at": 420, "air": "mite", "n": 10},
+		{"at": 520, "sight": true},
+		{"at": 700, "air": "gnasher", "n": 5, "pattern": "line"},
+		{"at": 900, "ground": "crawler", "n": 3},
+		{"at": 960, "control": "m1_ground"},
+		{"at": 1150, "turrets": ["spore_tower", "acid_geyser"], "n": 4},
+		{"at": 1400, "air": "needlewing", "n": 4},
+		{"at": 1600, "pillars": "hive_spire", "n": 6},
+		{"at": 1750, "chase": 1},
+		{"at": 1950, "enemy": "taunt1"},
+		{"at": 2100, "air": "spitter", "n": 3},
+		{"at": 2300, "ground": "burrower", "n": 4},
+		{"at": 2450, "trash": true},
+		{"at": 2650, "carrier": "broodmaw"},
+		{"at": 2900, "flavor": [0, 1]},
+		{"at": 3300, "air": "gnasher", "n": 6, "pattern": "vee"},
+		{"at": 3400, "air": "ravager", "n": 2},
+		{"at": 3600, "turrets": ["spore_tower", "acid_geyser"], "n": 6},
+		{"at": 3850, "chase": 2},
+		{"at": 4050, "air": "sporecaster", "n": 3},
+		{"at": 4300, "enemy": "taunt2"},
+		{"at": 4450, "air": "gloomray", "n": 2},
+		{"at": 4650, "ground": "siege_grub", "n": 2},
+		{"at": 4750, "ground": "crawler", "n": 3},
+		{"at": 5000, "air": "mite", "n": 14},
+		{"at": 5200, "pillars": "hive_spire", "n": 8},
+		{"at": 5350, "chase": 0},
+		{"at": 5600, "air": "needlewing", "n": 5},
+		{"at": 5650, "air": "gnasher", "n": 5, "pattern": "sweep"},
+		{"at": 5900, "enemy": "taunt3"},
+		{"at": 6000, "trash": true},
+		{"at": 6200, "turrets": ["spore_tower", "acid_geyser"], "n": 6},
+		{"at": 6500, "air": "spitter", "n": 3},
+		{"at": 6600, "air": "ravager", "n": 2},
+		{"at": 6950, "control": "m1_boss"},
+		{"at": 7300, "boss": "hive_tyrant"},
 	]
-	for i in 5:
-		ev.append({"at": 1250 + i * 900, "ring": true})
+	_rings(ev, 5, 1250, 900)
 	ev.sort_custom(func(a, b): return a.at < b.at)
 	return ev
 
@@ -317,33 +438,48 @@ func _events_m1() -> Array:
 func _events_m2() -> Array:
 	mission_len = 8200.0
 	var ev := [
-		{"at": 60, "chat": [0, "start"]},
-		{"at": 320, "flavor": [2, 2]},
-		{"at": 540, "chat": [1, "warn"]},
-		{"at": 600, "wave": "sweep", "n": 6},
-		{"at": 900, "platforms": 4},
-		{"at": 1300, "wave": "vee", "n": 7},
-		{"at": 1700, "chase": 0},
-		{"at": 2150, "flavor": [1, 1]},
-		{"at": 2000, "platforms": 6},
-		{"at": 2300, "wave": "line", "n": 8},
-		{"at": 2700, "pillars": 12},
-		{"at": 3000, "wave": "sweep", "n": 8},
-		{"at": 3400, "chase": 1},
-		{"at": 3650, "flavor": [0, 2]},
-		{"at": 3800, "platforms": 6},
-		{"at": 4200, "wave": "vee", "n": 9},
-		{"at": 4600, "wave": "line", "n": 8},
-		{"at": 5000, "chase": 2},
-		{"at": 5400, "platforms": 8},
-		{"at": 5900, "wave": "sweep", "n": 10},
-		{"at": 6400, "pillars": 14},
-		{"at": 6900, "wave": "vee", "n": 9},
-		{"at": 7700, "chat": [1, "boss"]},
-		{"at": 8000, "boss": "tidecrusher"},
+		{"at": 120, "flavor": [2, 2]},
+		{"at": 260, "enemy": "intro"},
+		{"at": 420, "air": "bit", "n": 10},
+		{"at": 520, "sight": true},
+		{"at": 700, "air": "cipher", "n": 5, "pattern": "vee"},
+		{"at": 900, "ground": "sentinel", "n": 3},
+		{"at": 1100, "turrets": ["eye_turret"], "n": 4},
+		{"at": 1300, "air": "vector", "n": 4},
+		{"at": 1500, "control": "m2_gates"},
+		{"at": 1700, "gate": "grid_gate"},
+		{"at": 1850, "chase": 0},
+		{"at": 2000, "enemy": "taunt1"},
+		{"at": 2150, "air": "tessera", "n": 2},
+		{"at": 2300, "ground": "plough", "n": 4},
+		{"at": 2450, "pillars": "pylon", "n": 8},
+		{"at": 2600, "trash": true},
+		{"at": 2800, "carrier": "monolith"},
+		{"at": 3050, "flavor": [1, 1]},
+		{"at": 3400, "air": "cipher", "n": 6, "pattern": "line"},
+		{"at": 3500, "air": "lattice", "n": 1},
+		{"at": 3700, "gate": "grid_gate"},
+		{"at": 3900, "chase": 1},
+		{"at": 4100, "air": "orbital", "n": 3},
+		{"at": 4350, "enemy": "taunt2"},
+		{"at": 4500, "air": "apex", "n": 2},
+		{"at": 4700, "ground": "tripod", "n": 2},
+		{"at": 4800, "ground": "sentinel", "n": 3},
+		{"at": 5050, "air": "bit", "n": 14},
+		{"at": 5250, "turrets": ["eye_turret"], "n": 6},
+		{"at": 5400, "chase": 2},
+		{"at": 5600, "air": "splitter", "n": 2},
+		{"at": 5700, "air": "vector", "n": 5},
+		{"at": 5950, "enemy": "taunt3"},
+		{"at": 6050, "trash": true},
+		{"at": 6200, "gate": "grid_gate"},
+		{"at": 6400, "pillars": "pylon", "n": 10},
+		{"at": 6600, "air": "tessera", "n": 2},
+		{"at": 6700, "air": "lattice", "n": 1},
+		{"at": 7700, "control": "m2_boss"},
+		{"at": 8000, "boss": "arbiter"},
 	]
-	for i in 4:
-		ev.append({"at": 800 + i * 1600, "ring": true})
+	_rings(ev, 4, 800, 1600)
 	ev.sort_custom(func(a, b): return a.at < b.at)
 	return ev
 
@@ -352,26 +488,34 @@ func _run_events() -> void:
 	while ev_i < events.size() and dist >= events[ev_i].at:
 		var e: Dictionary = events[ev_i]
 		ev_i += 1
-		if e.has("chat"):
-			_chat(_slot(e.chat[0]), e.chat[1], 2, 10.0)
 		if e.has("flavor"):
 			_say_voice(_slot(e.flavor[0]), e.flavor[1])
-		if e.has("wave"):
-			_spawn_wave(e.wave, e.n)
-			if randf() < 0.35:
+		if e.has("enemy"):
+			_enemy_say(e.enemy, 2, 10.0)
+		if e.has("control"):
+			comm.say("control", Game.chatter_text("control", e.control), Game.chatter_voice("control", e.control), 0.6, 3, 12.0)
+		if e.has("sight"):
+			_chat_any(faction + "_sight", 2, 6.0, 0.0)
+		if e.has("trash"):
+			_chat_any("trash_" + faction, 2, 6.0, 0.0)
+		if e.has("air"):
+			_spawn_air(e.air, e.get("pattern", ""), e.n)
+			if randf() < 0.3:
 				_chat_any("warn", 1, 3.0, 20.0)
+		if e.has("ground"):
+			_spawn_ground(e.ground, e.n)
 		if e.has("turrets"):
-			for i in e.turrets:
-				_spawn_turret(Vector3(_rail_x(260 + i * 45) + randf_range(-30, 30), GROUND_Y, rail.position.z - 260 - i * 45), false)
-		if e.has("platforms"):
-			for i in e.platforms:
-				_spawn_turret(Vector3(_rail_x(260 + i * 50) + randf_range(-30, 30), GROUND_Y, rail.position.z - 260 - i * 50), true)
-		if e.has("rocks"):
-			for i in e.rocks:
-				_spawn_rock(Vector3(_rail_x(240 + i * 22) + randf_range(-16, 16), randf_range(-5, 9), rail.position.z - 240 - i * 22))
+			for i in e.n:
+				var unit: String = e.turrets[i % e.turrets.size()]
+				_spawn_turret(Vector3(_rail_x(260 + i * 45) + randf_range(-30, 30), GROUND_Y, rail.position.z - 260 - i * 45), unit)
 		if e.has("pillars"):
-			for i in e.pillars:
-				_spawn_pillar(Vector3(_rail_x(260 + i * 40) + randf_range(-20, 20), GROUND_Y, rail.position.z - 260 - i * 40))
+			for i in e.n:
+				_spawn_pillar(Vector3(_rail_x(260 + i * 40) + randf_range(-20, 20), GROUND_Y, rail.position.z - 260 - i * 40),
+					e.pillars)
+		if e.has("gate"):
+			_spawn_gate(e.gate)
+		if e.has("carrier"):
+			_spawn_carrier(e.carrier)
 		if e.has("ring"):
 			_spawn_ring(Vector3(_rail_x(300) + randf_range(-9, 9), randf_range(-2, 6), rail.position.z - 300))
 		if e.has("chase"):
@@ -426,19 +570,42 @@ func _chat_any(moment: String, prio := 1, ttl := 3.0, cooldown := 15.0, exclude 
 	_chat(pool.pick_random(), moment, prio, ttl)
 
 
+## The enemy breaks into the squad channel (the Hive or the Arbiter, by mission).
+func _enemy_say(moment: String, prio := 2, ttl := 8.0) -> void:
+	if said.has("enemy_" + moment):
+		return
+	said["enemy_" + moment] = true
+	comm.say(enemy_voice, Game.chatter_text(enemy_voice, moment), Game.chatter_voice(enemy_voice, moment), 0.5, prio, ttl)
+
+
 # =============================================================== spawning
 
 func _add_enemy(e: Dictionary) -> Dictionary:
 	enemies.append(e)
+	seen[e.get("unit", e.kind)] = true
+	seen[e.kind] = true
 	return e
 
 
-func _spawn_wave(pattern: String, n: int) -> void:
+func _unit_enemy(id: String, node: Node3D, extra: Dictionary) -> Dictionary:
+	var u := Units.info(id)
+	var e := {"unit": id, "node": node, "hp": int(u.get("hp", 2)), "radius": float(u.get("radius", 2.5)),
+		"score": int(u.get("score", 1)), "t": randf() * 2.0, "fire_t": randf_range(1.0, 3.0), "in_rail": true,
+		"spread": bool(u.get("spread", false)), "big": int(u.get("hp", 2)) >= 5}
+	e.merge(extra, true)
+	return _add_enemy(e)
+
+
+## A wave of flying enemies. pattern: line / vee / sweep / swarm, or "" for the unit's own way of flying.
+func _spawn_air(id: String, pattern: String, n: int) -> void:
+	var behavior: String = Units.info(id).get("behavior", "wave")
+	if pattern == "":
+		pattern = {"wave": "line", "swarm": "swarm"}.get(behavior, behavior)
 	for i in n:
-		var node := ShipBuilder.enemy_drone()
+		var node := Units.build(id)
 		rail.add_child(node)
-		var rel := Vector3.ZERO
 		var f := float(i) / maxf(1.0, n - 1.0) - 0.5
+		var rel := Vector3.ZERO
 		match pattern:
 			"line":
 				rel = Vector3(f * 26.0, randf_range(0, 5), -230 - i * 8)
@@ -446,48 +613,77 @@ func _spawn_wave(pattern: String, n: int) -> void:
 				rel = Vector3(f * 24.0, 2.0 + absf(f) * 8.0, -230 - absf(f) * 30)
 			"sweep":
 				rel = Vector3(-30 if i % 2 == 0 else 30, randf_range(-2, 7), -200 - i * 14)
+			"swarm":
+				rel = Vector3(randf_range(-20, 20), randf_range(-4, 9), -220 - randf_range(0, 70))
+			"dive":
+				rel = Vector3(randf_range(-22, 22), randf_range(18, 28), -260 - i * 26)
+			"bomber":
+				rel = Vector3(f * 30.0, randf_range(10, 14), -260 - i * 30)
+			_:
+				rel = Vector3(f * 22.0, randf_range(0, 6), -250 - i * 20)
 		node.position = rel
-		_add_enemy({"kind": "drone", "node": node, "rel": rel, "hp": 1, "radius": 2.0, "pattern": pattern,
-			"t": randf() * 2.0, "fire_t": randf_range(1.0, 3.5), "in_rail": true, "score": 1})
+		_unit_enemy(id, node, {"kind": "drone", "rel": rel, "pattern": pattern, "hold_t": 6.0 if pattern != "sniper" else 7.0,
+			"fire_t": randf_range(1.0, 3.5)})
 
 
-func _spawn_turret(world: Vector3, platform: bool) -> void:
-	var node := ShipBuilder.enemy_turret()
+## A carrier parks ahead of you and launches swarmers until you destroy it (or it gives up and leaves).
+func _spawn_carrier(id: String) -> void:
+	var node := Units.build(id)
+	rail.add_child(node)
+	var rel := Vector3(0, 7, -280)
+	node.position = rel
+	_unit_enemy(id, node, {"kind": "carrier", "rel": rel, "life": 0.0, "spawn_t": 2.5, "fire_t": 2.0})
+	_center("%s INBOUND" % str(Units.info(id).name).to_upper(), 2.0)
+
+
+func _spawn_ground(id: String, n: int) -> void:
+	var u := Units.info(id)
+	for i in n:
+		var node := Units.build(id)
+		add_child(node)
+		var ahead := 260.0 + i * 55.0
+		var cross := randf() < 0.6
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var pos := Vector3(_rail_x(ahead) + (side * randf_range(18, 34) if cross else randf_range(-14, 14)), GROUND_Y,
+			rail.position.z - ahead)
+		node.global_position = pos
+		var vel := Vector3(-side * float(u.speed), 0, 0) if cross else Vector3(0, 0, float(u.speed))
+		node.rotation.y = atan2(vel.x, vel.z)
+		_unit_enemy(id, node, {"kind": "ground", "vel": vel, "in_rail": false, "fire_t": randf_range(0.8, 2.5),
+			"aim_off": Vector3(0, float(u.aim_y) * float(u.scale), 0)})
+
+
+func _spawn_turret(world: Vector3, id: String) -> void:
+	var u := Units.info(id)
+	var node := Units.build(id)
 	add_child(node)
-	if platform:
-		var deck := MeshInstance3D.new()
-		deck.mesh = ShipBuilder.box(9, 2.5, 9)
-		deck.material_override = ShipBuilder.mat(Color(0.3, 0.32, 0.36), 0.0, 0.6, 0.5)
-		deck.position = Vector3(0, -0.2, 0)
-		node.add_child(deck)
-		var lamp := MeshInstance3D.new()
-		lamp.mesh = ShipBuilder.box(9.2, 0.3, 0.3)
-		lamp.material_override = FX.glow_mat(Color(1.0, 0.3, 0.2), 2.0)
-		lamp.position = Vector3(0, 1.1, 4.5)
-		node.add_child(lamp)
-		world.y += 1.0
 	node.global_position = world
-	_add_enemy({"kind": "turret", "node": node, "hp": 3, "radius": 2.6, "fire_t": randf_range(0.5, 2.0),
-		"in_rail": false, "score": 1, "aim_off": Vector3(0, 1.5, 0)})
+	_unit_enemy(id, node, {"kind": "turret", "in_rail": false, "fire_t": randf_range(0.5, 2.0),
+		"aim_off": Vector3(0, float(u.aim_y) * float(u.scale), 0)})
 
 
-func _spawn_rock(world: Vector3) -> void:
-	var node := ShipBuilder.rock(randf_range(1.6, 3.2))
+func _spawn_pillar(world: Vector3, id: String) -> void:
+	var u := Units.info(id)
+	var node := Units.build(id)
 	add_child(node)
 	node.global_position = world
-	_add_enemy({"kind": "rock", "node": node, "hp": 2, "radius": 2.6, "in_rail": false, "score": 0,
-		"spin": Vector3(randf(), randf(), randf()) * 0.8})
+	node.rotation.y = randf() * TAU
+	props.append({"node": node, "kind": "pillar", "h": float(u.height) * float(u.scale)})
+	seen[id] = true
 
 
-func _spawn_pillar(world: Vector3) -> void:
-	var node := Node3D.new()
+## A laser gate across the whole flight path: you have to fly through the gaps between the beams.
+func _spawn_gate(id: String) -> void:
+	var u := Units.info(id)
+	var node := Units.build(id)
 	add_child(node)
-	node.global_position = world
-	var h := randf_range(16.0, 30.0)
-	var col := Color(0.42, 0.42, 0.45) if mission == 1 else Color(0.55, 0.57, 0.62)
-	ShipBuilder.part(node, ShipBuilder.box(3.0, h, 3.0), ShipBuilder.mat(col, 0.0, 0.4, 0.6), Vector3(0, h * 0.5, 0))
-	ShipBuilder.part(node, ShipBuilder.box(3.4, 0.5, 3.4), FX.glow_mat(Color(0.3, 0.9, 1.0), 2.0), Vector3(0, h, 0))
-	props.append({"node": node, "kind": "pillar", "h": h})
+	node.global_position = Vector3(_rail_x(320), GROUND_Y, rail.position.z - 320)
+	var bars := []
+	for b in u.bars:
+		bars.append(GROUND_Y + float(b) * float(u.scale))
+	props.append({"node": node, "kind": "gate", "bars": bars, "half_w": float(u.half_w) * float(u.scale), "done": false})
+	seen[id] = true
+	seen["gate"] = true
 
 
 func _spawn_ring(world: Vector3) -> void:
@@ -508,48 +704,39 @@ func _start_chase(id: String) -> void:
 	var w := _wingman(id)
 	if w.is_empty() or w.gone:
 		return
-	var node := ShipBuilder.enemy_drone()
-	node.scale = Vector3.ONE * 1.1
+	var unit: String = CHASER[faction]
+	var node := Units.build(unit, false)
 	rail.add_child(node)
-	var e := _add_enemy({"kind": "chaser", "node": node, "rel": w.pos + Vector3(0, 0, 8), "hp": 3, "radius": 2.2,
-		"target": id, "fire_t": 2.0, "in_rail": true, "score": 2, "life": 0.0})
+	var e := _unit_enemy(unit, node, {"kind": "chaser", "rel": w.pos + Vector3(0, 0, 8), "hp": 3, "radius": 2.4,
+		"target": id, "fire_t": 2.0, "score": 2, "life": 0.0})
 	node.position = e.rel
 	w.chased_by = e
 	_chat(id, "tail", 3, 12.0)
 
 
-func _spawn_boss(kind: String) -> void:
-	var root := Node3D.new()
+func _spawn_boss(id: String) -> void:
+	var u := Units.info(id)
+	var root := Units.build(id)
 	rail.add_child(root)
-	var dark := ShipBuilder.mat(Color(0.13, 0.1, 0.14), 0.0, 0.7, 0.35)
-	var trim := FX.glow_mat(Color(1.0, 0.15, 0.1), 2.5)
-	if kind == "warden":
-		ShipBuilder.part(root, ShipBuilder.box(30, 7, 14), dark, Vector3.ZERO)
-		ShipBuilder.part(root, ShipBuilder.prism(36, 10, 5), dark, Vector3(0, 4, 0), Vector3(-90, 0, 0))
-		ShipBuilder.part(root, ShipBuilder.box(31, 0.5, 0.5), trim, Vector3(0, -3, 7))
-	else:
-		ShipBuilder.part(root, ShipBuilder.box(40, 6, 18), dark, Vector3.ZERO)
-		ShipBuilder.part(root, ShipBuilder.box(12, 9, 10), dark, Vector3(0, 6, 2))
-		ShipBuilder.part(root, ShipBuilder.cyl(1.0, 1.0, 16), dark, Vector3(-12, 3, -6), Vector3(90, 0, 0))
-		ShipBuilder.part(root, ShipBuilder.cyl(1.0, 1.0, 16), dark, Vector3(12, 3, -6), Vector3(90, 0, 0))
-		ShipBuilder.part(root, ShipBuilder.box(41, 0.5, 0.5), trim, Vector3(0, -2.5, 9))
-	root.position = Vector3(0, 4, -260)
-	boss = {"node": root, "kind": kind, "cores": [], "t": 0.0, "fire_t": 2.0, "dead": false, "max_hp": 0}
-	var spots := [Vector3(-10, 0, 7.5), Vector3(0, 2, 7.5), Vector3(10, 0, 7.5)]
-	if kind == "tidecrusher":
-		spots = [Vector3(-14, 0, 9.5), Vector3(-4, 3, 9.5), Vector3(4, 3, 9.5), Vector3(14, 0, 9.5)]
-	for s in spots:
-		var core := MeshInstance3D.new()
-		core.mesh = ShipBuilder.sphere(1.8, 10)
-		core.material_override = FX.glow_mat(Color(1.0, 0.85, 0.2), 3.0)
-		core.position = s
-		root.add_child(core)
-		var e := _add_enemy({"kind": "boss_core", "node": core, "hp": 14, "radius": 2.6, "in_rail": true,
-			"score": 5, "boss": true})
+	root.position = Vector3(0, 6, -280)
+	boss = {"node": root, "unit": id, "name": u.name, "cores": [], "t": 0.0, "fire_t": 2.0, "dead": false, "max_hp": 0,
+		"hurt_said": false}
+	var glow: Color = Units.SHOT_COLOR[faction]
+	for marker in Units.markers(root, "Core_"):
+		# a pulsing shell over each weak point; it goes dark when the core is destroyed
+		var shell := MeshInstance3D.new()
+		shell.mesh = ShipBuilder.sphere(1.15, 12)
+		var mat := FX.glow_mat(glow, 2.5).duplicate() as StandardMaterial3D
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(glow, 0.55)
+		shell.material_override = mat
+		marker.add_child(shell)
+		var e := _add_enemy({"kind": "boss_core", "unit": id, "node": marker, "shell": shell, "hp": int(u.core_hp),
+			"radius": 1.3 * float(u.scale) + 1.0, "in_rail": true, "score": 5, "boss": true})
 		boss.cores.append(e)
-		boss.max_hp += 14
-	_center("WARNING:  %s APPROACHING" % ("THE WARDEN" if kind == "warden" else "TIDECRUSHER"), 3.0)
-	_chat(_slot(2 if mission == 1 else 0), "boss", 1, 6.0)
+		boss.max_hp += int(u.core_hp)
+	_center("WARNING:  %s APPROACHING" % u.name, 3.0)
+	_enemy_say("boss", 3, 10.0)
 
 
 # =============================================================== frame update
@@ -557,15 +744,22 @@ func _spawn_boss(kind: String) -> void:
 func _physics_process(delta: float) -> void:
 	if dead and finish_t < 0:
 		return
+	if in_intro:
+		intro.step(delta)
+		if intro.rolling:
+			launch_ramp = minf(1.0, launch_ramp + delta / 2.5)
+			_advance(SPEED * launch_ramp * delta)
+		if hud:
+			hud.queue_redraw()
+		return
+	launch_ramp = minf(1.0, launch_ramp + delta / 2.5)
 	_update_player(delta)
-	var move := SPEED * speed_mul * delta
+	var move := SPEED * speed_mul * launch_ramp * delta
 	if not boss.is_empty() and not boss.dead:
 		move = SPEED * 0.55 * delta   # slow down for the boss fight
 	if finish_t >= 0.0:
 		move = SPEED * 1.5 * delta
-	dist += move
-	rail.position.z -= move
-	rail.position.x = sin(dist * 0.0011) * 25.0
+	_advance(move)
 	_run_events()
 	_update_enemies(delta)
 	_update_lasers(delta)
@@ -583,11 +777,28 @@ func _physics_process(delta: float) -> void:
 		center_msg.modulate.a = clampf(center_t * 2.0, 0.0, 1.0)
 	if finish_t >= 0.0:
 		finish_t += delta
-		if finish_t > 5.0 and not done:
+		if finish_t > 6.0 and not done:
 			done = true
 			_show_results()
 	if hud:
 		hud.queue_redraw()
+
+
+func _advance(move: float) -> void:
+	dist += move
+	rail.position.z -= move
+	rail.position.x = sin(dist * 0.0011) * 25.0
+	if mission == 1 and dist >= cloud_at:
+		cloud_at = dist + randf_range(70.0, 140.0)
+		_spawn_cloud()
+	if in_intro:
+		_update_props()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if in_intro and (event.is_action_pressed("fire") or event.is_action_pressed("ui_accept")):
+		get_viewport().set_input_as_handled()
+		intro.skip()
 
 
 func _update_player(delta: float) -> void:
@@ -722,6 +933,7 @@ func _hurt(amount: float) -> void:
 	if shield < max_shield * 0.35 and not said.has("low"):
 		said["low"] = true
 		_chat_any("lead_hurt", 2, 5.0, 0.0)
+		_enemy_say("lead_hit", 1, 6.0)
 	elif shield > max_shield * 0.6:
 		said.erase("low")
 	if shield <= 0.0 and not dead:
@@ -731,13 +943,18 @@ func _hurt(amount: float) -> void:
 		Audio.play("big_boom")
 		player.visible = false
 		_chat_any("lead_down", 3, 6.0, 0.0)
-		get_tree().create_timer(3.0).timeout.connect(_show_failed)
+		_enemy_say("victory", 3, 8.0)
+		get_tree().create_timer(4.0).timeout.connect(_show_failed)
 
 
 func _check_wingman(w: Dictionary) -> void:
 	if w.hp <= 0.0 and not w.gone:
 		w.gone = true
 		_chat(w.id, "retreat", 3, 10.0)
+		if chat_cd.get("enemy_gloat", 0.0) <= 0.0:
+			chat_cd["enemy_gloat"] = 30.0
+			said.erase("enemy_wing_down")
+			_enemy_say("wing_down", 2, 8.0)
 
 
 func _damage_enemy(e: Dictionary, amount: int, by: String) -> void:
@@ -747,17 +964,31 @@ func _damage_enemy(e: Dictionary, amount: int, by: String) -> void:
 	Audio.play("hit", -12.0)
 	if e.hp > 0:
 		if e.kind == "boss_core":
-			e.node.scale = Vector3.ONE * 1.25
+			e.shell.scale = Vector3.ONE * 1.3
+		elif e.get("big", false) or e.kind == "carrier":
+			e.node.scale = Vector3.ONE * 1.08
 		return
-	FX.explode(rail if e.in_rail else self, e.node.global_position, 2.0 if e.kind == "boss_core" else 1.0)
-	Audio.play("boom", -4.0)
-	e.node.visible = false
+	var size: float = clampf(e.radius / 2.2, 0.8, 3.0)
+	if e.kind == "boss_core":
+		# the weak point burns out: the shell goes dark and smokes
+		var burnt := StandardMaterial3D.new()
+		burnt.albedo_color = Color(0.08, 0.07, 0.06)
+		burnt.roughness = 1.0
+		e.shell.material_override = burnt
+		e.shell.scale = Vector3.ONE
+		FX.explode(rail, e.node.global_position, 2.2)
+	else:
+		FX.explode(rail if e.in_rail else self, e.node.global_position, size)
+		e.node.visible = false
+	Audio.play("big_boom" if e.kind == "carrier" else "boom", -4.0)
 	if e.kind == "chaser":
 		var w := _wingman(e.target)
 		if not w.is_empty():
 			w.chased_by = {}
 			if not w.gone:
 				_chat(e.target, "saved", 2, 6.0)
+	if e.kind == "carrier":
+		_center("%s DESTROYED" % str(Units.info(e.unit).name).to_upper(), 2.0)
 	if by == "player":
 		kills += 1
 		streak += 1
@@ -775,28 +1006,16 @@ func _damage_enemy(e: Dictionary, amount: int, by: String) -> void:
 func _update_enemies(delta: float) -> void:
 	var rz := rail.global_position.z
 	var player_pos := player.global_position
+	var player_rel := Vector3(p.x, p.y, 0)
 	for i in range(enemies.size() - 1, -1, -1):
 		var e: Dictionary = enemies[i]
 		var remove := false
 		if e.hp <= 0:
 			remove = true
 		elif e.kind == "drone":
-			e.t += delta
-			var r: Vector3 = e.rel
-			r.z += 34.0 * delta
-			match e.pattern:
-				"sweep":
-					r.x = lerpf(r.x, sin(e.t * 1.3) * 16.0, delta * 1.5)
-				"vee":
-					r.y += sin(e.t * 2.0) * 3.0 * delta
-				_:
-					r.x += sin(e.t * 1.7) * 6.0 * delta
-			e.rel = r
-			e.node.position = r
-			e.node.rotation.z = sin(e.t * 2.0) * 0.4
-			if r.z > 25.0:
-				remove = true
-			_enemy_fire(e, delta, player_pos, r.z < -40.0 and r.z > -180.0)
+			remove = _update_air(e, delta, player_pos, player_rel)
+		elif e.kind == "carrier":
+			remove = _update_carrier(e, delta, player_pos)
 		elif e.kind == "chaser":
 			var w := _wingman(e.target)
 			if w.is_empty() or w.gone:
@@ -816,19 +1035,29 @@ func _update_enemies(delta: float) -> void:
 			e.node.position = e.rel
 			if e.rel.z > 40.0:
 				remove = true
+		elif e.kind == "ground":
+			var tp: Vector3 = e.node.global_position
+			e.node.global_position = tp + e.vel * delta
+			e.t += delta
+			e.node.position.y = GROUND_Y + absf(sin(e.t * 6.0)) * 0.08
+			var ahead := rz - tp.z
+			_enemy_fire(e, delta, player_pos, ahead > 30.0 and ahead < 210.0)
+			if tp.z > rz + 30.0:
+				remove = true
 		elif e.kind == "turret":
 			var tp: Vector3 = e.node.global_position
 			var ahead := rz - tp.z
 			_enemy_fire(e, delta, player_pos, ahead > 30.0 and ahead < 200.0)
 			if tp.z > rz + 30.0:
 				remove = true
-		elif e.kind == "rock":
-			e.node.rotation += e.spin * delta
+		elif e.kind == "mine":
 			var tp: Vector3 = e.node.global_position
-			if tp.distance_to(player_pos) < e.radius + 1.2 and not dead:
-				_hurt(15.0)
+			e.t += delta
+			e.node.scale = Vector3.ONE * (1.0 + 0.15 * sin(e.t * 8.0))
+			if tp.distance_to(player_pos) < e.radius + 1.0 and not dead:
+				_hurt(10.0)
 				e.hp = 0
-				FX.explode(self, tp, 1.2, Color(0.8, 0.7, 0.6))
+				FX.explode(self, tp, 1.2, shot_color)
 			if tp.z > rz + 30.0:
 				remove = true
 		if remove:
@@ -837,19 +1066,122 @@ func _update_enemies(delta: float) -> void:
 			enemies.remove_at(i)
 
 
+## One flying enemy for one frame. Returns true when it has gone past and should be removed.
+func _update_air(e: Dictionary, delta: float, player_pos: Vector3, player_rel: Vector3) -> bool:
+	e.t += delta
+	var r: Vector3 = e.rel
+	var firing := r.z < -40.0 and r.z > -190.0
+	match e.pattern:
+		"swarm":
+			r.z += 40.0 * delta
+			r.x += sin(e.t * 3.1 + r.y) * 14.0 * delta
+			r.y += cos(e.t * 2.7 + r.x * 0.1) * 6.0 * delta
+		"sweep":
+			r.z += 34.0 * delta
+			r.x = lerpf(r.x, sin(e.t * 1.3) * 16.0, delta * 1.5)
+		"vee":
+			r.z += 34.0 * delta
+			r.y += sin(e.t * 2.0) * 3.0 * delta
+		"line":
+			r.z += 34.0 * delta
+			r.x += sin(e.t * 1.7) * 6.0 * delta
+		"dive":
+			# swoop down from above at where you are, then keep going
+			r.z += 62.0 * delta
+			if r.z < -50.0:
+				r.x = lerpf(r.x, player_rel.x, delta * 1.2)
+				r.y = lerpf(r.y, player_rel.y, delta * 1.4)
+		"heavy", "sniper":
+			# fly in, park ahead of you for a while, fire hard, then leave
+			var hold_z := -95.0 if e.pattern == "heavy" else -150.0
+			if r.z < hold_z or e.hold_t <= 0.0:
+				r.z += (38.0 if e.hold_t > 0.0 else 30.0) * delta
+			else:
+				e.hold_t -= delta
+				r.x = lerpf(r.x, player_rel.x + sin(e.t * 0.8) * 8.0, delta * 0.6)
+				r.y = lerpf(r.y, clampf(player_rel.y + 3.0, -2.0, 10.0), delta * 0.6)
+			firing = r.z > -200.0
+		"bomber":
+			r.z += 26.0 * delta
+			r.x += sin(e.t * 0.7) * 4.0 * delta
+		"mines":
+			r.z += 24.0 * delta
+			r.x += sin(e.t * 1.1) * 5.0 * delta
+			e["mine_t"] = e.get("mine_t", 1.0) - delta
+			if e.mine_t <= 0.0 and r.z > -200.0 and r.z < -30.0:
+				e.mine_t = 1.4
+				_drop_mine(e.node.global_position + Vector3(0, -1.5, 0))
+		_:
+			r.z += 34.0 * delta
+	e.rel = r
+	var prev: Vector3 = e.node.position
+	e.node.position = r
+	var v: Vector3 = (r - prev) / maxf(delta, 0.001)
+	e.node.rotation = Vector3(clampf(-v.y * 0.02, -0.5, 0.5), clampf(v.x * 0.01, -0.4, 0.4), clampf(-v.x * 0.03, -0.6, 0.6))
+	if e.pattern != "mines":
+		_enemy_fire(e, delta, player_pos, firing)
+	return r.z > 25.0
+
+
+func _drop_mine(world: Vector3) -> void:
+	var node := MeshInstance3D.new()
+	node.mesh = ShipBuilder.sphere(0.9, 10)
+	node.material_override = FX.glow_mat(shot_color, 3.0)
+	add_child(node)
+	node.global_position = world
+	_add_enemy({"kind": "mine", "node": node, "hp": 1, "radius": 1.4, "in_rail": false, "score": 0, "t": randf()})
+
+
+func _update_carrier(e: Dictionary, delta: float, player_pos: Vector3) -> bool:
+	e.life += delta
+	var r: Vector3 = e.rel
+	if e.life < 34.0:
+		r.z = lerpf(r.z, -125.0, delta * 0.5)
+		r.x = sin(e.life * 0.35) * 10.0
+		r.y = 7.0 + sin(e.life * 0.6) * 2.0
+		e.spawn_t -= delta
+		if e.spawn_t <= 0.0 and r.z > -170.0:
+			e.spawn_t = 3.0
+			var minion: String = Units.info(e.unit).spawn
+			for k in 3:
+				var node := Units.build(minion)
+				rail.add_child(node)
+				var rel := r + Vector3(randf_range(-6, 6), randf_range(-3, 3), 6)
+				node.position = rel
+				_unit_enemy(minion, node, {"kind": "drone", "rel": rel, "pattern": "swarm", "hold_t": 0.0,
+					"fire_t": randf_range(1.5, 3.0)})
+		_enemy_fire(e, delta, player_pos, true)
+	else:
+		# it gives up and climbs away
+		r.y += 14.0 * delta
+		r.z -= 20.0 * delta
+	e.rel = r
+	e.node.position = r
+	e.node.scale = e.node.scale.lerp(Vector3.ONE, delta * 6.0)
+	return e.life > 44.0
+
+
 func _enemy_fire(e: Dictionary, delta: float, player_pos: Vector3, allowed: bool) -> void:
 	e.fire_t -= delta
 	if e.fire_t > 0.0 or dead or finish_t >= 0.0:
 		return
-	e.fire_t = randf_range(2.2, 4.5) if e.kind == "drone" else randf_range(1.6, 3.0)
+	var heavy: bool = e.get("pattern", "") in ["heavy", "sniper"] or e.kind == "carrier"
+	e.fire_t = randf_range(2.2, 4.5) if e.kind == "drone" and not heavy else randf_range(1.3, 2.6)
 	if not allowed:
 		return
 	var from: Vector3 = e.node.global_position + e.get("aim_off", Vector3.ZERO)
 	# aim a little ahead of where you will be (the rail keeps moving)
 	var lead := player_pos + Vector3(0, 0, -SPEED * speed_mul * 0.9)
 	var dir := (lead - from).normalized()
-	_fire_laser(from, dir, Color(1.0, 0.35, 0.15), false, "enemy")
-	lasers[-1].vel += Vector3(0, 0, -SPEED * speed_mul)
+	var shots_fired := 3 if (e.get("spread", false) or e.get("pattern", "") == "bomber" or e.kind == "carrier") else 1
+	for k in shots_fired:
+		var d := dir
+		if shots_fired > 1:
+			d = (dir + Vector3((k - 1) * 0.06, 0, 0)).normalized()
+		_fire_laser(from, d, shot_color, false, "enemy")
+		lasers[-1].vel += Vector3(0, 0, -SPEED * speed_mul)
+		if e.get("pattern", "") == "sniper":
+			lasers[-1].vel = d * 120.0 + Vector3(0, 0, -SPEED * speed_mul)
 	Audio.play("enemy_shot", -14.0)
 
 
@@ -866,12 +1198,24 @@ func _update_props() -> void:
 				shield = minf(max_shield, shield + max_shield * 0.1)
 				Audio.play("ring", -4.0)
 				_center("RING %d / %d   +SHIELD" % [rings_passed, rings_total], 1.2)
-		if pr.kind == "pillar" and not dead:
+		if pr.kind == "pillar" and not dead and not in_intro:
 			var dx := absf(np.x - pp.x)
 			var dz := absf(np.z - pp.z)
-			if dx < 2.6 and dz < 2.6 and pp.y < np.y + pr.h:
+			if dx < 2.8 and dz < 2.8 and pp.y < np.y + pr.h:
 				_hurt(12.0)
 				pr.kind = "pillar_hit"
+		if pr.kind == "gate" and not pr.done and absf(np.z - pp.z) < 1.5:
+			pr.done = true
+			if absf(pp.x - np.x) < pr.half_w:
+				var hit := false
+				for by in pr.bars:
+					if absf(pp.y - by) < 1.1:
+						hit = true
+				if hit:
+					_hurt(15.0)
+					_center("LASER GATE!", 1.0)
+				else:
+					Audio.play("ring", -10.0, 1.4)
 		if np.z > rz + 30.0:
 			pr.node.queue_free()
 			props.remove_at(i)
@@ -882,13 +1226,19 @@ func _update_boss(delta: float) -> void:
 		return
 	boss.t += delta
 	var n: Node3D = boss.node
-	var target_z := -95.0
-	n.position = Vector3(sin(boss.t * 0.45) * 12.0, 5.0 + sin(boss.t * 0.8) * 2.0, lerpf(n.position.z, target_z, delta * 0.5))
+	var target_z := -110.0
+	var hover: float = float(Units.info(boss.unit).get("hover_y", 8.0))
+	n.position = Vector3(sin(boss.t * 0.45) * 12.0, hover + sin(boss.t * 0.8) * 2.0, lerpf(n.position.z, target_z, delta * 0.5))
+	n.rotation.z = sin(boss.t * 0.45) * -0.08
 	var alive := 0
 	for c in boss.cores:
 		if c.hp > 0:
 			alive += 1
-			c.node.scale = c.node.scale.lerp(Vector3.ONE, delta * 6.0)
+			var pulse := 1.0 + 0.08 * sin(boss.t * 5.0 + c.node.position.x)
+			c.shell.scale = c.shell.scale.lerp(Vector3.ONE * pulse, delta * 6.0)
+	if alive <= boss.cores.size() / 2 and not boss.hurt_said:
+		boss.hurt_said = true
+		_enemy_say("boss_hurt", 3, 8.0)
 	boss.fire_t -= delta
 	if boss.fire_t <= 0.0 and not dead:
 		boss.fire_t = 1.5 if alive > 1 else 0.9
@@ -896,25 +1246,28 @@ func _update_boss(delta: float) -> void:
 			if c.hp > 0:
 				var from: Vector3 = c.node.global_position
 				var lead := player.global_position + Vector3(randf_range(-4, 4), randf_range(-2, 2), -SPEED * 0.55 * 0.9)
-				_fire_laser(from, (lead - from).normalized(), Color(1.0, 0.4, 0.1), false, "enemy")
+				_fire_laser(from, (lead - from).normalized(), shot_color, false, "enemy")
 				lasers[-1].vel += Vector3(0, 0, -SPEED * 0.55)
 		Audio.play("enemy_shot", -8.0, 0.7)
 	if alive == 0:
 		boss.dead = true
 		# a chain of blasts across the hull, then it's gone (the tween belongs to the boss, so it stops if you leave)
 		var tw := n.create_tween()
-		for k in 6:
-			var off := Vector3(randf_range(-15, 15), randf_range(-3, 5), randf_range(-5, 5))
+		for k in 8:
+			var off := Vector3(randf_range(-15, 15), randf_range(-4, 6), randf_range(-6, 6))
 			tw.tween_callback(func(): FX.explode(rail, n.global_position + off, 3.0))
 			tw.tween_interval(0.25)
 		tw.tween_callback(n.queue_free)
 		Audio.play("big_boom")
 		finish_t = 0.0
+		_enemy_say("boss_die", 3, 10.0)
+		comm.say("control", Game.chatter_text("control", "m%d_win" % mission), Game.chatter_voice("control", "m%d_win" % mission),
+			0.6, 2, 15.0)
 		var said_win := 0
 		for w in wingmen:
-			if not w.gone and said_win < 2:
+			if not w.gone and said_win < 1:
 				said_win += 1
-				_chat(w.id, "win", 2, 12.0)
+				_chat(w.id, "win", 2, 15.0)
 		Game.unlocked = maxi(Game.unlocked, mission + 1)
 		Game.save_settings()
 
@@ -923,7 +1276,7 @@ func _nearest_enemy(from: Vector3, max_ahead: float) -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := INF
 	for e in enemies:
-		if e.hp <= 0 or e.kind == "rock":
+		if e.hp <= 0 or e.kind == "mine":
 			continue
 		var pos: Vector3 = e.node.global_position
 		var ahead := from.z - pos.z
@@ -939,13 +1292,13 @@ func _nearest_enemy(from: Vector3, max_ahead: float) -> Dictionary:
 # =============================================================== UI
 
 func _build_ui() -> void:
-	var layer := CanvasLayer.new()
-	add_child(layer)
+	ui_layer = CanvasLayer.new()
+	add_child(ui_layer)
 	hud = preload("res://scripts/hud.gd").new()
 	hud.mission = self
-	layer.add_child(UI.full(hud))
+	ui_layer.add_child(UI.full(hud))
 	comm = CommBox.new()
-	layer.add_child(comm)
+	ui_layer.add_child(comm)
 	center_msg = UI.label("", 40, Color(1, 1, 1), true, 10, Color(0, 0, 0, 0.8))
 	center_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center_msg.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -953,11 +1306,11 @@ func _build_ui() -> void:
 	center_msg.offset_right = 600
 	center_msg.offset_top = -170
 	center_msg.offset_bottom = -110
-	layer.add_child(center_msg)
+	ui_layer.add_child(center_msg)
 	add_child(UI.PauseCatcher.new(_toggle_pause))
 	overlay = Control.new()
 	overlay.process_mode = Node.PROCESS_MODE_ALWAYS
-	layer.add_child(UI.full(overlay))
+	ui_layer.add_child(UI.full(overlay))
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -967,6 +1320,9 @@ func _center(text: String, secs: float) -> void:
 
 
 func _toggle_pause() -> void:
+	if in_intro:
+		intro.skip()
+		return
 	if not done and not dead:
 		if get_tree().paused:
 			_close_overlay()

@@ -1,0 +1,43 @@
+{
+  "_about": "The two chosen enemy factions and every unit, for the Enemy Roster page (tools/make_faction_page.py). Game stats live in scripts/units.gd.",
+  "factions": [
+    {"key": "brood", "name": "The Vhorr Brood", "mission": "Mission 1: Earthfall (Earth)", "voice": "vhorr", "accent": "#9dff3a",
+     "units": [
+      {"key": "mite", "name": "Mite", "group": "Ships", "role": "Swarmling", "text": "Tiny and fast. Comes in clouds of ten or more, and the carriers hatch more of them."},
+      {"key": "gnasher", "name": "Gnasher", "group": "Ships", "role": "Swarm fighter", "text": "The standard Brood fighter: hooked mandibles, an acid sac and four buzzing wings. Flies in lines and V's."},
+      {"key": "spitter", "name": "Spitter", "group": "Ships", "role": "Acid artillery", "text": "A swollen glowing abdomen and a long acid cannon. Parks in front of you and keeps spitting."},
+      {"key": "needlewing", "name": "Needlewing", "group": "Ships", "role": "Dive attacker", "text": "A dragonfly with a bone lance. Drops out of the sky straight at where you are."},
+      {"key": "ravager", "name": "Ravager", "group": "Ships", "role": "Heavy fighter", "text": "An armored crab shell with two big pincers. Tough, slow, and it hits hard when it parks in front of you."},
+      {"key": "leech", "name": "Leech", "group": "Ships", "role": "Chaser", "text": "A segmented eel with a round mouth of teeth. It latches onto your wingmen's tails."},
+      {"key": "sporecaster", "name": "Sporecaster", "group": "Ships", "role": "Mine layer", "text": "A floating jellyfish that drops glowing spore mines in your path. Shoot them or fly around them."},
+      {"key": "gloomray", "name": "Gloomray", "group": "Ships", "role": "Bomber", "text": "A manta ray with acid bombs slung underneath. Fires wide spreads."},
+      {"key": "broodmaw", "name": "Broodmaw", "group": "Ships", "role": "Carrier", "text": "A flying brood womb. Parks ahead of the squad and hatches Mites until you kill it."},
+      {"key": "hive_tyrant", "name": "Hive Tyrant", "group": "Ships", "role": "Mission 1 boss", "text": "The Brood's flying queen. Four glowing sacs on its body are the weak points."},
+      {"key": "crawler", "name": "Crawler", "group": "Land vehicles", "role": "Centipede tank", "text": "Five armored segments, twenty legs and an acid mortar on its back. Crawls across your path firing up."},
+      {"key": "burrower", "name": "Burrower", "group": "Land vehicles", "role": "Fast digger", "text": "A wide armored tick with two drill mandibles. Quick and hard to hit."},
+      {"key": "siege_grub", "name": "Siege Grub", "group": "Land vehicles", "role": "Artillery", "text": "A huge slug that lobs acid shells into the sky from the mortar on its back. Slow and very tough."},
+      {"key": "spore_tower", "name": "Spore Tower", "group": "Turrets", "role": "Anti-air", "text": "A stalk with a glowing spore bulb in a cage of bone petals."},
+      {"key": "acid_geyser", "name": "Acid Geyser", "group": "Turrets", "role": "Vent turret", "text": "A mound with a glowing acid pit that bursts upward."},
+      {"key": "hive_spire", "name": "Hive Spire", "group": "Turrets", "role": "Obstacle", "text": "A tall twisted bone spire studded with eyes. Fly around it, not into it."}
+     ]},
+    {"key": "null", "name": "The Null Concord", "mission": "Mission 2: Reclaim the Moon", "voice": "null", "accent": "#ff2a2a",
+     "units": [
+      {"key": "bit", "name": "Bit", "group": "Ships", "role": "Swarm drone", "text": "A small black cube with a red eye. Comes in swarms, and the Monolith builds more."},
+      {"key": "cipher", "name": "Cipher", "group": "Ships", "role": "Interceptor", "text": "A floating octahedron circled by four blades. Flies in perfect formations."},
+      {"key": "vector", "name": "Vector", "group": "Ships", "role": "Dive attacker / chaser", "text": "A long black needle with floating tail fins. Dives at you, and hunts your wingmen."},
+      {"key": "tessera", "name": "Tessera", "group": "Ships", "role": "Shield ship", "text": "A cube split into six floating faces around a red core. Tough, parks in front of you."},
+      {"key": "lattice", "name": "Lattice", "group": "Ships", "role": "Gunship", "text": "A flat grid of black bars with red nodes. Fires spreads of lasers."},
+      {"key": "orbital", "name": "Orbital", "group": "Ships", "role": "Mine layer", "text": "A black sphere inside two broken spinning rings. Leaves red mines behind it."},
+      {"key": "apex", "name": "Apex", "group": "Ships", "role": "Bomber", "text": "A black pyramid with its capstone floating on red light. Fires wide spreads."},
+      {"key": "splitter", "name": "Splitter", "group": "Ships", "role": "Sniper", "text": "Three long prisms joined by light. Parks far away and fires fast, accurate shots."},
+      {"key": "monolith", "name": "Monolith", "group": "Ships", "role": "Carrier", "text": "A tall slab inside a ring of shards. Parks ahead and launches Bits until you destroy it."},
+      {"key": "arbiter", "name": "The Arbiter", "group": "Ships", "role": "Mission 2 boss", "text": "A huge octahedron inside three broken rings. Its four red cores are the weak points."},
+      {"key": "sentinel", "name": "Sentinel", "group": "Land vehicles", "role": "Hover tank", "text": "A flat black hull on red light with a floating turret cube and a long gun."},
+      {"key": "tripod", "name": "Tripod", "group": "Land vehicles", "role": "Walker", "text": "A black sphere with a red eye on three long legs made of floating segments."},
+      {"key": "plough", "name": "Plough", "group": "Land vehicles", "role": "Fast sled", "text": "A black wedge with a sweeping red scanner bar. Fast across the dust."},
+      {"key": "eye_turret", "name": "Eye Turret", "group": "Turrets", "role": "Anti-air", "text": "A stack of floating cubes with a big red eye on top."},
+      {"key": "pylon", "name": "Pylon", "group": "Turrets", "role": "Obstacle", "text": "A tall black obelisk with floating rings. Fly around it."},
+      {"key": "grid_gate", "name": "Laser Gate", "group": "Turrets", "role": "Obstacle", "text": "Two posts with laser bars across the whole path. Fly through the gaps, not the beams."}
+     ]}
+  ]
+}

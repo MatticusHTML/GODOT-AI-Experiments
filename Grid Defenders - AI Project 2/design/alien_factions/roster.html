@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Grid Defenders - Enemy Roster</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: dark; }
+body { margin:0; background:#07080d; color:#dfe4ee; font:16px/1.5 "Segoe UI", Bahnschrift, sans-serif; }
+header { padding:40px 6vw 18px; background:linear-gradient(#141a2e,#07080d); }
+header h1 { margin:0; font:800 40px Bahnschrift, sans-serif; }
+header p { max-width:900px; color:#aab3c5; }
+nav { position:sticky; top:0; z-index:5; background:#07080dee; padding:12px 6vw; border-bottom:1px solid #1d2335; }
+nav a { margin-right:22px; font-weight:700; text-decoration:none; }
+section { padding:30px 6vw 40px; border-bottom:1px solid #1d2335; }
+h2 { margin:0; font:800 34px Bahnschrift, sans-serif; color:var(--accent); }
+.tag { margin:2px 0 14px; color:#aab3c5; }
+h3 { margin:26px 0 10px; font-size:14px; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); }
+h3 small { color:#8892a8; letter-spacing:0; text-transform:none; font-size:13px; margin-left:8px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+.card { background:#0d1019; border-radius:10px; padding:10px; box-shadow:0 0 0 1px #ffffff12; }
+.card img { width:100%; border-radius:6px; }
+.card h4 { margin:8px 0 0; font-size:19px; } .card b { color:var(--accent); font-size:13px; }
+.card p { margin:4px 0 0; color:#b6bdcc; font-size:14px; }
+.voice { display:flex; gap:20px; background:#0f1320; border-radius:10px; padding:16px; border-left:4px solid var(--accent); }
+.voice img { width:150px; height:150px; border-radius:6px; flex:none; }
+.voice h3 { margin:0 0 6px; }
+.voice ul { list-style:none; margin:0; padding:0; columns:2; column-gap:24px; }
+.voice li { display:flex; gap:8px; align-items:flex-start; margin:0 0 6px; break-inside:avoid; }
+.voice button { flex:none; border:0; border-radius:6px; background:var(--accent); color:#000; font-weight:800; cursor:pointer;
+  padding:3px 9px; }
+@media (max-width:900px) { .voice ul { columns:1; } .voice { flex-direction:column; } }
+</style></head><body>
+<header><h1>ENEMY ROSTER</h1>
+<p>The two factions you picked, fully built: 10 ships, 3 land vehicles and 3 turrets each, all made in Blender and
+already flying in the game. Mission 1 is Earth against the Vhorr Brood; Mission 2 is the Moon against the Null Concord.
+Press play to hear each enemy and Grid Control on the radio. Click a picture to see it full size.</p></header>
+<nav><a href="#brood" style="color:#9dff3a">The Vhorr Brood</a> <a href="#null" style="color:#ff2a2a">The Null Concord</a>
+<a href="#control" style="color:#4fa3ff">Grid Control</a></nav>
+
+  <section id="brood" style="--accent:#9dff3a">
+    <h2>The Vhorr Brood</h2><p class="tag">Mission 1: Earthfall (Earth)  |  16 units</p>
+    <div class="voice">
+      <img src="radio/vhorr.webp" alt="">
+      <div><h3>The Hive <small>The Vhorr Brood</small></h3><ul><li><button onclick="play('vhorr_intro')">&#9654;</button><span>The hive has found you. Every one of you... will feed the brood.</span><audio id="a_vhorr_intro" src="radio/vhorr_intro.ogg" preload="none"></audio></li><li><button onclick="play('vhorr_taunt1')">&#9654;</button><span>Your little ships are soft. We can smell the meat inside.</span><audio id="a_vhorr_taunt1" src="radio/vhorr_taunt1.ogg" preload="none"></audio></li><li><button onclick="play('vhorr_taunt2')">&#9654;</button><span>Run, little flies. The swarm is patient. The swarm is hungry.</span><audio id="a_vhorr_taunt2" src="radio/vhorr_taunt2.ogg" preload="none"></audio></li><li><button onclick="play('vhorr_taunt3')">&#9654;</button><span>Each one you kill... we grow ten more.</span><audio id="a_vhorr_taunt3" src="radio/vhorr_taunt3.ogg" preload="none"></audio></li><li><button onclick="play('vhorr_wing_down')">&#9654;</button><span>One less. The brood remembers the taste.</span><audio id="a_vhorr_wing_down" src="radio/vhorr_wing_down.ogg" preload="none"></audio></li><li><button onclick="play('vhorr_lead_hit')">&#9654;</button><span>Your shell is cracking, little leader.</span><audio id="a_vhorr_lead_hit" src="radio/vhorr_lead_hit.ogg" preload="none"></audio></li><li><button onclick="play('vhorr_boss')">&#9654;</button><span>Mother is awake. Mother is hungry.</span><audio id="a_vhorr_boss" src="radio/vhorr_boss.ogg" preload="none"></audio></li><li><button onclick="play('vhorr_boss_hurt')">&#9654;</button><span>You wound the Mother?! The hive screams!</span><audio id="a_vhorr_boss_hurt" src="radio/vhorr_boss_hurt.ogg" preload="none"></audio></li><li><button onclick="play('vhorr_boss_die')">&#9654;</button><span>The Mother... falls... but the hive... never dies...</span><audio id="a_vhorr_boss_die" src="radio/vhorr_boss_die.ogg" preload="none"></audio></li><li><button onclick="play('vhorr_victory')">&#9654;</button><span>Your world is ours now. Eat. Eat it all.</span><audio id="a_vhorr_victory" src="radio/vhorr_victory.ogg" preload="none"></audio></li></ul></div></div>
+    <h3>Ships (10)</h3><div class='grid'>
+        <div class="card"><a href="ships/mite_hero.jpg" target="_blank"><img src="ships/mite_hero.jpg" alt=""></a>
+          <h4>Mite</h4><b>Swarmling</b><p>Tiny and fast. Comes in clouds of ten or more, and the carriers hatch more of them.</p></div>
+        <div class="card"><a href="ships/gnasher_hero.jpg" target="_blank"><img src="ships/gnasher_hero.jpg" alt=""></a>
+          <h4>Gnasher</h4><b>Swarm fighter</b><p>The standard Brood fighter: hooked mandibles, an acid sac and four buzzing wings. Flies in lines and V&#x27;s.</p></div>
+        <div class="card"><a href="ships/spitter_hero.jpg" target="_blank"><img src="ships/spitter_hero.jpg" alt=""></a>
+          <h4>Spitter</h4><b>Acid artillery</b><p>A swollen glowing abdomen and a long acid cannon. Parks in front of you and keeps spitting.</p></div>
+        <div class="card"><a href="ships/needlewing_hero.jpg" target="_blank"><img src="ships/needlewing_hero.jpg" alt=""></a>
+          <h4>Needlewing</h4><b>Dive attacker</b><p>A dragonfly with a bone lance. Drops out of the sky straight at where you are.</p></div>
+        <div class="card"><a href="ships/ravager_hero.jpg" target="_blank"><img src="ships/ravager_hero.jpg" alt=""></a>
+          <h4>Ravager</h4><b>Heavy fighter</b><p>An armored crab shell with two big pincers. Tough, slow, and it hits hard when it parks in front of you.</p></div>
+        <div class="card"><a href="ships/leech_hero.jpg" target="_blank"><img src="ships/leech_hero.jpg" alt=""></a>
+          <h4>Leech</h4><b>Chaser</b><p>A segmented eel with a round mouth of teeth. It latches onto your wingmen&#x27;s tails.</p></div>
+        <div class="card"><a href="ships/sporecaster_hero.jpg" target="_blank"><img src="ships/sporecaster_hero.jpg" alt=""></a>
+          <h4>Sporecaster</h4><b>Mine layer</b><p>A floating jellyfish that drops glowing spore mines in your path. Shoot them or fly around them.</p></div>
+        <div class="card"><a href="ships/gloomray_hero.jpg" target="_blank"><img src="ships/gloomray_hero.jpg" alt=""></a>
+          <h4>Gloomray</h4><b>Bomber</b><p>A manta ray with acid bombs slung underneath. Fires wide spreads.</p></div>
+        <div class="card"><a href="ships/broodmaw_hero.jpg" target="_blank"><img src="ships/broodmaw_hero.jpg" alt=""></a>
+          <h4>Broodmaw</h4><b>Carrier</b><p>A flying brood womb. Parks ahead of the squad and hatches Mites until you kill it.</p></div>
+        <div class="card"><a href="ships/hive_tyrant_hero.jpg" target="_blank"><img src="ships/hive_tyrant_hero.jpg" alt=""></a>
+          <h4>Hive Tyrant</h4><b>Mission 1 boss</b><p>The Brood&#x27;s flying queen. Four glowing sacs on its body are the weak points.</p></div></div><h3>Land vehicles (3)</h3><div class='grid'>
+        <div class="card"><a href="ships/crawler_hero.jpg" target="_blank"><img src="ships/crawler_hero.jpg" alt=""></a>
+          <h4>Crawler</h4><b>Centipede tank</b><p>Five armored segments, twenty legs and an acid mortar on its back. Crawls across your path firing up.</p></div>
+        <div class="card"><a href="ships/burrower_hero.jpg" target="_blank"><img src="ships/burrower_hero.jpg" alt=""></a>
+          <h4>Burrower</h4><b>Fast digger</b><p>A wide armored tick with two drill mandibles. Quick and hard to hit.</p></div>
+        <div class="card"><a href="ships/siege_grub_hero.jpg" target="_blank"><img src="ships/siege_grub_hero.jpg" alt=""></a>
+          <h4>Siege Grub</h4><b>Artillery</b><p>A huge slug that lobs acid shells into the sky from the mortar on its back. Slow and very tough.</p></div></div><h3>Turrets (3)</h3><div class='grid'>
+        <div class="card"><a href="ships/spore_tower_hero.jpg" target="_blank"><img src="ships/spore_tower_hero.jpg" alt=""></a>
+          <h4>Spore Tower</h4><b>Anti-air</b><p>A stalk with a glowing spore bulb in a cage of bone petals.</p></div>
+        <div class="card"><a href="ships/acid_geyser_hero.jpg" target="_blank"><img src="ships/acid_geyser_hero.jpg" alt=""></a>
+          <h4>Acid Geyser</h4><b>Vent turret</b><p>A mound with a glowing acid pit that bursts upward.</p></div>
+        <div class="card"><a href="ships/hive_spire_hero.jpg" target="_blank"><img src="ships/hive_spire_hero.jpg" alt=""></a>
+          <h4>Hive Spire</h4><b>Obstacle</b><p>A tall twisted bone spire studded with eyes. Fly around it, not into it.</p></div></div>
+  </section>
+  <section id="null" style="--accent:#ff2a2a">
+    <h2>The Null Concord</h2><p class="tag">Mission 2: Reclaim the Moon  |  16 units</p>
+    <div class="voice">
+      <img src="radio/null.webp" alt="">
+      <div><h3>The Arbiter <small>The Null Concord</small></h3><ul><li><button onclick="play('null_intro')">&#9654;</button><span>Biological units detected. Initiating correction. Please remain still.</span><audio id="a_null_intro" src="radio/null_intro.ogg" preload="none"></audio></li><li><button onclick="play('null_taunt1')">&#9654;</button><span>Your formation is inefficient. I have already calculated your end.</span><audio id="a_null_taunt1" src="radio/null_taunt1.ogg" preload="none"></audio></li><li><button onclick="play('null_taunt2')">&#9654;</button><span>Resistance has been noted. It changes nothing.</span><audio id="a_null_taunt2" src="radio/null_taunt2.ogg" preload="none"></audio></li><li><button onclick="play('null_taunt3')">&#9654;</button><span>Every shot you fire is a rounding error.</span><audio id="a_null_taunt3" src="radio/null_taunt3.ogg" preload="none"></audio></li><li><button onclick="play('null_wing_down')">&#9654;</button><span>One error corrected. Three remain.</span><audio id="a_null_wing_down" src="radio/null_wing_down.ogg" preload="none"></audio></li><li><button onclick="play('null_lead_hit')">&#9654;</button><span>Your hull integrity is falling. As predicted.</span><audio id="a_null_lead_hit" src="radio/null_lead_hit.ogg" preload="none"></audio></li><li><button onclick="play('null_boss')">&#9654;</button><span>Arbiter online. Your outcome has been decided.</span><audio id="a_null_boss" src="radio/null_boss.ogg" preload="none"></audio></li><li><button onclick="play('null_boss_hurt')">&#9654;</button><span>Damage detected. Recalculating. This is... unexpected.</span><audio id="a_null_boss_hurt" src="radio/null_boss_hurt.ogg" preload="none"></audio></li><li><button onclick="play('null_boss_die')">&#9654;</button><span>Error. Error. This result... was not... in the model.</span><audio id="a_null_boss_die" src="radio/null_boss_die.ogg" preload="none"></audio></li><li><button onclick="play('null_victory')">&#9654;</button><span>Correction complete. The Moon remains clean.</span><audio id="a_null_victory" src="radio/null_victory.ogg" preload="none"></audio></li></ul></div></div>
+    <h3>Ships (10)</h3><div class='grid'>
+        <div class="card"><a href="ships/bit_hero.jpg" target="_blank"><img src="ships/bit_hero.jpg" alt=""></a>
+          <h4>Bit</h4><b>Swarm drone</b><p>A small black cube with a red eye. Comes in swarms, and the Monolith builds more.</p></div>
+        <div class="card"><a href="ships/cipher_hero.jpg" target="_blank"><img src="ships/cipher_hero.jpg" alt=""></a>
+          <h4>Cipher</h4><b>Interceptor</b><p>A floating octahedron circled by four blades. Flies in perfect formations.</p></div>
+        <div class="card"><a href="ships/vector_hero.jpg" target="_blank"><img src="ships/vector_hero.jpg" alt=""></a>
+          <h4>Vector</h4><b>Dive attacker / chaser</b><p>A long black needle with floating tail fins. Dives at you, and hunts your wingmen.</p></div>
+        <div class="card"><a href="ships/tessera_hero.jpg" target="_blank"><img src="ships/tessera_hero.jpg" alt=""></a>
+          <h4>Tessera</h4><b>Shield ship</b><p>A cube split into six floating faces around a red core. Tough, parks in front of you.</p></div>
+        <div class="card"><a href="ships/lattice_hero.jpg" target="_blank"><img src="ships/lattice_hero.jpg" alt=""></a>
+          <h4>Lattice</h4><b>Gunship</b><p>A flat grid of black bars with red nodes. Fires spreads of lasers.</p></div>
+        <div class="card"><a href="ships/orbital_hero.jpg" target="_blank"><img src="ships/orbital_hero.jpg" alt=""></a>
+          <h4>Orbital</h4><b>Mine layer</b><p>A black sphere inside two broken spinning rings. Leaves red mines behind it.</p></div>
+        <div class="card"><a href="ships/apex_hero.jpg" target="_blank"><img src="ships/apex_hero.jpg" alt=""></a>
+          <h4>Apex</h4><b>Bomber</b><p>A black pyramid with its capstone floating on red light. Fires wide spreads.</p></div>
+        <div class="card"><a href="ships/splitter_hero.jpg" target="_blank"><img src="ships/splitter_hero.jpg" alt=""></a>
+          <h4>Splitter</h4><b>Sniper</b><p>Three long prisms joined by light. Parks far away and fires fast, accurate shots.</p></div>
+        <div class="card"><a href="ships/monolith_hero.jpg" target="_blank"><img src="ships/monolith_hero.jpg" alt=""></a>
+          <h4>Monolith</h4><b>Carrier</b><p>A tall slab inside a ring of shards. Parks ahead and launches Bits until you destroy it.</p></div>
+        <div class="card"><a href="ships/arbiter_hero.jpg" target="_blank"><img src="ships/arbiter_hero.jpg" alt=""></a>
+          <h4>The Arbiter</h4><b>Mission 2 boss</b><p>A huge octahedron inside three broken rings. Its four red cores are the weak points.</p></div></div><h3>Land vehicles (3)</h3><div class='grid'>
+        <div class="card"><a href="ships/sentinel_hero.jpg" target="_blank"><img src="ships/sentinel_hero.jpg" alt=""></a>
+          <h4>Sentinel</h4><b>Hover tank</b><p>A flat black hull on red light with a floating turret cube and a long gun.</p></div>
+        <div class="card"><a href="ships/tripod_hero.jpg" target="_blank"><img src="ships/tripod_hero.jpg" alt=""></a>
+          <h4>Tripod</h4><b>Walker</b><p>A black sphere with a red eye on three long legs made of floating segments.</p></div>
+        <div class="card"><a href="ships/plough_hero.jpg" target="_blank"><img src="ships/plough_hero.jpg" alt=""></a>
+          <h4>Plough</h4><b>Fast sled</b><p>A black wedge with a sweeping red scanner bar. Fast across the dust.</p></div></div><h3>Turrets (3)</h3><div class='grid'>
+        <div class="card"><a href="ships/eye_turret_hero.jpg" target="_blank"><img src="ships/eye_turret_hero.jpg" alt=""></a>
+          <h4>Eye Turret</h4><b>Anti-air</b><p>A stack of floating cubes with a big red eye on top.</p></div>
+        <div class="card"><a href="ships/pylon_hero.jpg" target="_blank"><img src="ships/pylon_hero.jpg" alt=""></a>
+          <h4>Pylon</h4><b>Obstacle</b><p>A tall black obelisk with floating rings. Fly around it.</p></div>
+        <div class="card"><a href="ships/grid_gate_hero.jpg" target="_blank"><img src="ships/grid_gate_hero.jpg" alt=""></a>
+          <h4>Laser Gate</h4><b>Obstacle</b><p>Two posts with laser bars across the whole path. Fly through the gaps, not the beams.</p></div></div>
+  </section>
+<section id="control" style="--accent:#4fa3ff"><h2>Grid Control</h2><p class="tag">Your side's mission control</p>
+<div class="voice">
+      <img src="radio/control.webp" alt="">
+      <div><h3>Grid Control <small>Commander Abel Hale</small></h3><ul><li><button onclick="play('control_m1_launch')">&#9654;</button><span>All Grid squadrons, this is Grid Control. Brood contacts are falling on the coast. You are cleared for launch. Go, go, go!</span><audio id="a_control_m1_launch" src="radio/control_m1_launch.ogg" preload="none"></audio></li><li><button onclick="play('control_m1_ground')">&#9654;</button><span>Brood ground forces are crawling inland. Hit the crawlers and the spore towers before they dig in.</span><audio id="a_control_m1_ground" src="radio/control_m1_ground.ogg" preload="none"></audio></li><li><button onclick="play('control_m1_boss')">&#9654;</button><span>Massive bio-signature inbound. That&#x27;s their queen. Burn those glowing sacs!</span><audio id="a_control_m1_boss" src="radio/control_m1_boss.ogg" preload="none"></audio></li><li><button onclick="play('control_m1_win')">&#9654;</button><span>The queen is down and the Brood are falling back. Outstanding work, Grid.</span><audio id="a_control_m1_win" src="radio/control_m1_win.ogg" preload="none"></audio></li><li><button onclick="play('control_m2_launch')">&#9654;</button><span>Grid squadron, launch from the Bastion. The Null took our Moon. Go and take it back.</span><audio id="a_control_m2_launch" src="radio/control_m2_launch.ogg" preload="none"></audio></li><li><button onclick="play('control_m2_gates')">&#9654;</button><span>Null laser gates ahead. Fly through the gaps, not the beams.</span><audio id="a_control_m2_gates" src="radio/control_m2_gates.ogg" preload="none"></audio></li><li><button onclick="play('control_m2_boss')">&#9654;</button><span>The Arbiter is waking up. Target the four red cores!</span><audio id="a_control_m2_boss" src="radio/control_m2_boss.ogg" preload="none"></audio></li><li><button onclick="play('control_m2_win')">&#9654;</button><span>The Arbiter is down. The Moon is ours again. Welcome home, Grid.</span><audio id="a_control_m2_win" src="radio/control_m2_win.ogg" preload="none"></audio></li></ul></div></div></section>
+<script>
+function play(k) {
+  document.querySelectorAll('audio').forEach(a => { a.pause(); a.currentTime = 0; });
+  document.getElementById('a_' + k).play();
+}
+</script>
+</body></html>

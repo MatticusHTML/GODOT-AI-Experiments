@@ -59,3 +59,17 @@
 - Voices: about **130 credits** at the usual 0.51 per character (the key can't read the balance). Logged in
   `design/spend_log.txt` as `job=factions`. Voices used: Ian (Brood), Rysa (Null Concord), "Villain - Harsh" (Rustmaw),
   Kristen (Eclipse Choir), all stock ElevenLabs library voices.
+
+## Round 4 (2026-12-20): Vhorr Brood and Null Concord in the game
+
+| What | Route | Amount |
+|---|---|---|
+| 108 radio lines: 80 pilot lines (takeoff, sighting each faction, trash talk for each), 8 Grid Control, 10 Hive, 10 Arbiter (eleven_v4) | ElevenLabs plain API, `tools/make_chatter.py` | **5,746 characters** |
+| 3 radio portraits (the Hive, the Arbiter, Grid Control), 1024x1024 high (gpt-image-2.6-sunburst) | OpenAI images API | **3 calls**, 463 input + 5,268 output tokens, no redos |
+| 24 new enemy units (Blender, by code) | Blender | no cost |
+
+- Voices: about **2,900 credits** at the usual 0.51 per character. One line (`nine_brood_sight`) was paid once and only
+  needed its file rebuilt after OneDrive held it, so nothing was paid twice. All radio lines so far: 300 lines,
+  15,096 characters, about 7,700 credits. Stock voices: "Jacob L. - Military Commander" for Grid Control, Ian (Hive)
+  and Rysa (Arbiter) with alien effects.
+- Portraits: about **16 cents** at about $30 per million output tokens (estimate from the token counts).

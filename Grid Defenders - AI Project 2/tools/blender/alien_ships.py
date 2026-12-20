@@ -504,6 +504,10 @@ SHIPS = {
     "mourner": ("eclipse", "Eclipse_Mourner", build_mourner), "cantor": ("eclipse", "Eclipse_Cantor", build_cantor),
 }
 
+# the full Vhorr Brood and Null Concord rosters (ships, land vehicles, turrets) add themselves to SHIPS
+for _f in ("brood_units.py", "null_units.py"):
+    exec(compile(open(os.path.join(HERE, _f), encoding="utf-8").read(), _f, "exec"))
+
 
 def render(key, root, views):
     lo, hi = bounds(ship_meshes(root))
@@ -515,7 +519,9 @@ def render(key, root, views):
         bpy.context.view_layer.update()
         lo2, hi2 = bounds(ship_meshes(root))
         c = (lo2 + hi2) / 2
-        d = radius * dist_k
+        # fit the whole ship in the frame's height (the 50 mm lens fits the width, so height is the tight side)
+        vfov = 2 * math.atan(math.tan(math.radians(19.8)) * res[1] / res[0])
+        d = radius / math.sin(vfov / 2) * dist_k / 2.6 * 1.0
         el = math.radians(elev)
         aim(cam, (c.x, c.y - d * math.cos(el), c.z + d * math.sin(el)), c)
         r.resolution_x, r.resolution_y = res
@@ -537,8 +543,11 @@ def export(path, root):
 VIEWS = [("hero", 32, 15, 2.6, (1600, 900)), ("front", 0, 10, 2.8, (900, 600)),
          ("side", 90, 8, 2.8, (900, 600)), ("top", 270, 89, 2.8, (900, 600)), ("back", 200, 22, 2.8, (900, 600))]
 
+_want = arg("--views", "")
+if _want:
+    VIEWS = [v for v in VIEWS if v[0] in _want.split(",")]
 pick = arg("--ship", "all")
-keys = list(SHIPS) if pick == "all" else [k for k in pick.split(",") if k in SHIPS]
+keys = [k for k in SHIPS if pick == "all" or k in pick.split(",") or SHIPS[k][0] in pick.split(",")]
 info = {}
 for key in keys:
     reset()

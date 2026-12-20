@@ -37,6 +37,8 @@ var chars_shown := 0.0
 var open_k := 0.0            # 0 closed .. 1 open
 var burst := 0.0
 var speaking_id := ""        # who is talking right now (the HUD lights up their row)
+var static_floor := 0.0      # enemy transmissions stay staticky the whole time
+var enemy_lines := 0         # for the tests
 var lines_said := 0          # for the tests
 var _clock := 0.0
 
@@ -158,7 +160,18 @@ func _start(line: Dictionary) -> void:
 	call_label.add_theme_color_override("font_color", col)
 	name_label.text = str(c.get("name", ""))
 	var slot := Game.squad.find(line.id)
-	chan_label.text = ("WING-%d" % (slot + 1) if slot >= 0 else ("LEAD" if line.id == Game.pilot else "COMMS")) + "  //  SQUAD CH 2"
+	var enemy := Game.is_enemy(line.id)
+	static_floor = 0.22 if enemy else 0.0
+	if enemy:
+		enemy_lines += 1
+		chan_label.text = "!! HOSTILE SIGNAL  //  INTERCEPT"
+		chan_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4, 0.9))
+	elif line.id == "control":
+		chan_label.text = "GRID CONTROL  //  COMMAND CH 1"
+		chan_label.add_theme_color_override("font_color", Color(0.6, 0.85, 1.0, 0.75))
+	else:
+		chan_label.text = ("WING-%d" % (slot + 1) if slot >= 0 else ("LEAD" if line.id == Game.pilot else "COMMS")) + "  //  SQUAD CH 2"
+		chan_label.add_theme_color_override("font_color", Color(0.6, 0.85, 1.0, 0.75))
 	text_label.text = line.text
 	text_label.visible_ratio = 0.0
 	chars_shown = 0.0
@@ -191,7 +204,8 @@ func _process(delta: float) -> void:
 	open_k = move_toward(open_k, 1.0, delta * 9.0)
 	_apply_open()
 	talk_t += delta
-	burst = move_toward(burst, 0.0, delta * 3.5)
+	burst = move_toward(burst, static_floor + (randf() * 0.25 if static_floor > 0.0 and randf() < 0.08 else 0.0),
+		delta * 3.5)
 	pic_mat.set_shader_parameter("burst", burst)
 	if talk_t > 0.12:
 		chars_shown += delta * 42.0

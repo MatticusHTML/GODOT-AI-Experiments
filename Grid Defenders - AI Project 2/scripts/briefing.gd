@@ -3,10 +3,10 @@ extends Control
 ## select screen, where you pick your pilot and 3 wingmen; free fly takes off with the last squad.
 
 const MISSIONS := [
-	{"id": 1, "name": "MISSION 1:  LUNAR GATE",
-		"text": "Raiders have taken the relay gate on the Moon's far side. Fly low over the craters, knock out their guns, and break the gate keeper before it locks the route to Earth.\n\nTip: fly through every green ring. Something might open up."},
-	{"id": 2, "name": "MISSION 2:  ATLANTIC WALL",
-		"text": "The raiders pushed through to Earth. Hold the line over the Atlantic at sunset: sea platforms, tall pylons, and a heavy carrier called the Tidecrusher.\n\nClear Mission 1 to unlock."},
+	{"id": 1, "name": "MISSION 1:  EARTHFALL",
+		"text": "The Vhorr Brood are falling on Earth: living ships, crawling beasts and spore towers. Launch from the Grid base, climb into the sky, burn the swarm, and bring down their flying queen, the Hive Tyrant.\n\nTip: fly through every green ring, and when a wingman yells for help, shoot what's on their tail."},
+	{"id": 2, "name": "MISSION 2:  RECLAIM THE MOON",
+		"text": "The Null Concord have taken the Moon. Launch from the carrier Bastion, fly through their laser gates, smash their pylons and walkers, and shut down the Arbiter at the heart of their grid.\n\nClear Mission 1 to unlock."},
 	{"id": 0, "name": "FREE FLY PRACTICE",
 		"text": "Open space above the Moon with your squad. Shoot targets, fly through rings, try barrel rolls and boosts. You cannot get shot down here."},
 ]

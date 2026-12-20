@@ -41,7 +41,7 @@ func _ready() -> void:
 	var head := UI.label("SQUAD SELECT", 34, Color(0.92, 0.97, 1.0), true)
 	head.position = Vector2(36, 14)
 	add_child(head)
-	var mname := "MISSION %d  //  %s" % [Game.mission_id, "LUNAR GATE" if Game.mission_id == 1 else "ATLANTIC WALL"]
+	var mname := "MISSION %d  //  %s" % [Game.mission_id, "EARTHFALL" if Game.mission_id == 1 else "RECLAIM THE MOON"]
 	var sub := UI.mono(mname, 14, Color(0.5, 1.0, 0.7))
 	sub.position = Vector2(38, 58)
 	add_child(sub)

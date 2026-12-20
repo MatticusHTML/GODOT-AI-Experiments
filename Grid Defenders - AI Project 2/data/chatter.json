@@ -12,7 +12,12 @@
     "retreat": "this wingman is too damaged and heads home",
     "boss": "the boss shows up",
     "win": "the boss is down, mission complete",
-    "lead_down": "Lead (the player) is shot down, everyone pulls back"
+    "lead_down": "Lead (the player) is shot down, everyone pulls back",
+    "takeoff": "lifting off in the takeoff cutscene",
+    "brood_sight": "first sight of the Vhorr Brood",
+    "null_sight": "first sight of the Null Concord",
+    "trash_brood": "trash talk at the Brood",
+    "trash_null": "trash talk at the Null"
   },
   "lines": {
     "ines": {
@@ -27,7 +32,12 @@
       "retreat": "Took a bad hit. Heading home. Don't you dare die out here.",
       "boss": "Big contact ahead. Everyone, focus fire on the glowing cores.",
       "win": "Target down. Not bad, Lead. Not bad at all.",
-      "lead_down": "Lead is down! Everyone, pull back to the carrier. Now!"
+      "lead_down": "Lead is down! Everyone, pull back to the carrier. Now!",
+      "takeoff": "Anchor, wheels up. Stay tight on the climb.",
+      "brood_sight": "Bugs. Big ones. Nobody panic, just shoot.",
+      "null_sight": "Null machines on the Moon. Our Moon. Let's evict them.",
+      "trash_brood": "Twenty years of flying, and I've never seen anything this ugly. Burn it.",
+      "trash_null": "Calculate this, you overgrown calculator."
     },
     "juno": {
       "start": "Riptide in the water! Let's catch some waves, crew!",
@@ -41,7 +51,12 @@
       "retreat": "Board's busted, I'm paddling home! Catch you later!",
       "boss": "That is one gnarly monster wave. Let's ride it!",
       "win": "[laughs] Now THAT was a session! Best day ever!",
-      "lead_down": "No no no, Lead's wiped out! Pull back, crew, pull back!"
+      "lead_down": "No no no, Lead's wiped out! Pull back, crew, pull back!",
+      "takeoff": "Riptide's up! Whoo, let's go catch some sky!",
+      "brood_sight": "Ew ew ew, space bugs! Gnarly in the worst way!",
+      "null_sight": "Whoa, floating cubes with laser eyes. Total buzzkill vibes.",
+      "trash_brood": "Hey bug-face! Hope you like getting swatted!",
+      "trash_null": "Hey tin cans! Ever seen a robot wipe out? You're about to!"
     },
     "ozzo": {
       "start": "Boulder is with you, friend. Slow breaths. We fly together.",
@@ -55,7 +70,12 @@
       "retreat": "My stones are cracked, friend. I must return to rest. Fly well.",
       "boss": "That one is very large. Even mountains fall. Together, friends.",
       "win": "It is quiet again. The mountains are pleased. And so am I.",
-      "lead_down": "Lead has fallen. Come, friends. We carry them home."
+      "lead_down": "Lead has fallen. Come, friends. We carry them home.",
+      "takeoff": "Boulder rises. Slowly. But I rise.",
+      "brood_sight": "Hungry creatures. I am sorry, little ones. You cannot eat this world.",
+      "null_sight": "Machines without hearts. I will pray for them anyway.",
+      "trash_brood": "You are very hungry. I am very large. This will not go well for you.",
+      "trash_null": "You call us errors. Even an error can break a machine, friend."
     },
     "pixel": {
       "start": "Byte online! All systems go! Some systems! Most systems!",
@@ -69,7 +89,12 @@
       "retreat": "My shields are at zero! Is that good? It sounds bad! Going home!",
       "boss": "Big ship! Big big ship! Is it on our side? It's not on our side!",
       "win": "We won! Can we do it again? Wait, no. Please no.",
-      "lead_down": "Lead is down! That's bad! That's the worst! Everybody run home!"
+      "lead_down": "Lead is down! That's bad! That's the worst! Everybody run home!",
+      "takeoff": "Byte launching! Wheee! This is my favorite part! Every part is my favorite part!",
+      "brood_sight": "Bugs! Giant bugs! Are they cute? They are NOT cute!",
+      "null_sight": "Other robots! Hi! Wait, why are they shooting? Rude!",
+      "trash_brood": "Hey bugs! I'm made of metal! I taste terrible!",
+      "trash_null": "You're a disgrace to robots everywhere! Beep boop, take that!"
     },
     "sefa": {
       "start": "Stitches on station. Come home in one piece. I'm low on glue.",
@@ -83,7 +108,12 @@
       "retreat": "I'm hit. Physician, heal thyself. I'm heading back.",
       "boss": "That is a very large problem. Aim for the glowing bits.",
       "win": "Mission over. Nobody died. My favorite outcome.",
-      "lead_down": "Lead is down. Pull back, everyone. I'll start the paperwork."
+      "lead_down": "Lead is down. Pull back, everyone. I'll start the paperwork.",
+      "takeoff": "Stitches airborne. Try not to need me today.",
+      "brood_sight": "Bio-forms. Huge ones. I don't have a bandage that big.",
+      "null_sight": "Machines. No blood, no patients. Finally, a fair fight.",
+      "trash_brood": "Diagnosis: ugly. Treatment: lasers.",
+      "trash_null": "You think life is an error? Let me show you a correction."
     },
     "vexra": {
       "start": "Afterglow, ready to dazzle. Do try to keep up, darlings.",
@@ -97,7 +127,12 @@
       "retreat": "Ugh, my paint job! I'm leaving. Don't miss me too much.",
       "boss": "Oh my. Now THAT is a ship worth stealing.",
       "win": "Flawless. Well, I was flawless. You were adequate.",
-      "lead_down": "Darling? Darling! Lead is down. Everyone, retreat. Now."
+      "lead_down": "Darling? Darling! Lead is down. Everyone, retreat. Now.",
+      "takeoff": "Afterglow, airborne and looking fabulous.",
+      "brood_sight": "Oh, darling, no. Bugs. Slimy ones. How utterly common.",
+      "null_sight": "Black glass and red lights. Tacky, but I respect the commitment.",
+      "trash_brood": "You're drooling on my paint job, darling. That's a death sentence.",
+      "trash_null": "So symmetrical. So boring. Let me add some style. Boom."
     },
     "hattie": {
       "start": "Granny G on the line. Keep up, sweethearts!",
@@ -111,7 +146,12 @@
       "retreat": "Old Faithful's done in, sweetheart. Granny's going home.",
       "boss": "Now that's a big one! I shot down bigger in seventy-two!",
       "win": "That's how it's done, sweethearts! Now, who's buying?",
-      "lead_down": "Lead's down, sweethearts! Everybody back to base, move it!"
+      "lead_down": "Lead's down, sweethearts! Everybody back to base, move it!",
+      "takeoff": "Granny G is up! Still the smoothest launch on this base!",
+      "brood_sight": "Bugs?! Sweetheart, I've got a can of spray for that!",
+      "null_sight": "Robots on the Moon. In my day we just had moon dust and bad coffee.",
+      "trash_brood": "Come here, you overgrown cockroaches! Granny's got her slipper!",
+      "trash_null": "You calculate all you like, sweetheart. Granny flies by feel!"
     },
     "tomas": {
       "start": "Static online! I'm fine! Everything's fine! Let's go!",
@@ -125,7 +165,12 @@
       "retreat": "I'm hit! I'm going home! Sorry! So sorry!",
       "boss": "That is huge. That is so huge. Why is it so huge?",
       "win": "We did it? We did it! I'm never doing that again! Until tomorrow.",
-      "lead_down": "Lead is down! Lead is down! Pull back! Pull back!"
+      "lead_down": "Lead is down! Lead is down! Pull back! Pull back!",
+      "takeoff": "Static launching! Okay! Okay! We're flying! We're definitely flying!",
+      "brood_sight": "Those are bugs. Those are giant space bugs. Why is it always bugs?",
+      "null_sight": "Null signals everywhere! I'm jamming them! I'm trying! I'm trying!",
+      "trash_brood": "Get away from my planet, you crunchy nightmares!",
+      "trash_null": "Hey! I hacked better robots than you in college! Probably!"
     },
     "ylva": {
       "start": "Thunderhorn is HERE! Let's make some noise!",
@@ -139,7 +184,12 @@
       "retreat": "My ship is in pieces! I go home, but I go home singing!",
       "boss": "Look at the size of it! What a glorious day!",
       "win": "VICTORY! Tonight, we feast!",
-      "lead_down": "Lead has fallen! Pull back, friends! We will avenge them!"
+      "lead_down": "Lead has fallen! Pull back, friends! We will avenge them!",
+      "takeoff": "Thunderhorn rises! Let the sky tremble!",
+      "brood_sight": "Bugs as big as boats! HA! A worthy hunt!",
+      "null_sight": "Thinking machines! I will think them into pieces!",
+      "trash_brood": "Come closer, beasts! I will make a song about your defeat!",
+      "trash_null": "You fight like a toaster! A sad, cold toaster!"
     },
     "nine": {
       "start": "Nine is watching over you. Fly calmly, little ones.",
@@ -153,7 +203,12 @@
       "retreat": "Damage critical. Nine is withdrawing. Do not follow me.",
       "boss": "Large hostile detected. Probability of a fun afternoon: low.",
       "win": "All hostiles gone. You did well, little ones.",
-      "lead_down": "Lead's signal is lost. All units, withdraw. Mother has you."
+      "lead_down": "Lead's signal is lost. All units, withdraw. Mother has you.",
+      "takeoff": "Nine is airborne. Hold my signal, little ones.",
+      "brood_sight": "Organic swarm detected. They are hungry. They will stay hungry.",
+      "null_sight": "Null intelligences. Cold minds. I will be colder.",
+      "trash_brood": "Your odds of eating this world are zero. I rounded down.",
+      "trash_null": "You call life an error. I am a machine, and I chose life. Goodbye."
     },
     "zuzu": {
       "start": "Zuzu is ready! Zuzu has her helmet on and everything!",
@@ -167,7 +222,12 @@
       "retreat": "Zuzu's bubble is cracked! Zuzu is going home now. Bye bye!",
       "boss": "That ship is very big. Zuzu is very small. Zuzu is fine!",
       "win": "We won! Zuzu would like many stickers, please!",
-      "lead_down": "Lead is down! Zuzu is scared! Everybody go home!"
+      "lead_down": "Lead is down! Zuzu is scared! Everybody go home!",
+      "takeoff": "Zuzu is flying! Up, up, up! Zuzu's tummy is wobbly!",
+      "brood_sight": "Big bugs! Zuzu does not like big bugs! Zuzu is a jelly, not a snack!",
+      "null_sight": "Shiny black boxes! Zuzu wants to poke one! With lasers!",
+      "trash_brood": "Go away, bug! This is Zuzu's planet! And everyone's!",
+      "trash_null": "Zuzu is not an error! Zuzu is a jelly! Pew pew!"
     },
     "rhys": {
       "start": "Redline here. Try to keep pace. I won't wait.",
@@ -181,7 +241,12 @@
       "retreat": "I'm pulling out. This does NOT count as being shot down.",
       "boss": "A big target. Finally, a challenge worthy of me.",
       "win": "Mission complete. Mostly thanks to me. Partly thanks to you.",
-      "lead_down": "Lead is down. Everyone pull back. That's an order, for once."
+      "lead_down": "Lead is down. Everyone pull back. That's an order, for once.",
+      "takeoff": "Redline airborne. Perfect launch. As always.",
+      "brood_sight": "Bugs. How disappointing. I was hoping for a challenge.",
+      "null_sight": "Machines that never miss? We'll see about that.",
+      "trash_brood": "You're not a threat. You're a high score.",
+      "trash_null": "Calculate this. Redline has never been shot down."
     },
     "priya": {
       "start": "Prism here! Plans A through F are loaded! Let's go!",
@@ -195,7 +260,12 @@
       "retreat": "I'm hit! Executing my retreat plan! It's a good plan!",
       "boss": "Big target! Plan C, everyone! Focus the glowing cores!",
       "win": "We did it! Everything went to plan! Mostly!",
-      "lead_down": "Lead is down! Abort, abort! Everyone back to the carrier!"
+      "lead_down": "Lead is down! Abort, abort! Everyone back to the carrier!",
+      "takeoff": "Prism launching! Launch plan A, executed perfectly!",
+      "brood_sight": "Brood swarm! I've color-coded them! They're all ugly green!",
+      "null_sight": "Null formations! Ooh, they're so organized! I hate that I love it!",
+      "trash_brood": "Plan for bugs: shoot them. Backup plan: shoot them harder!",
+      "trash_null": "You predicted everything? Did you predict this? Boom!"
     },
     "grek": {
       "start": "Wrench here. Engines warm. Don't break anything.",
@@ -209,7 +279,12 @@
       "retreat": "Too much damage. Going to fix it. Back soon.",
       "boss": "Big ship. Many parts. I want some of them.",
       "win": "Done. Good work. Now I fix everything you broke.",
-      "lead_down": "Lead is down. Pull back. I will fix them later."
+      "lead_down": "Lead is down. Pull back. I will fix them later.",
+      "takeoff": "Wrench up. Engines sound good. Today.",
+      "brood_sight": "Bugs. No engines. No parts. Useless.",
+      "null_sight": "Null ships. Good metal. Bad owners.",
+      "trash_brood": "You chew on my ship, I chew on you. Fair.",
+      "trash_null": "You are badly built, machine. I can tell. I build things."
     },
     "mars": {
       "start": "Dust Devil, ready to kick up some dust. Rules optional.",
@@ -223,7 +298,12 @@
       "retreat": "I'm hit bad. Pulling out. Save some for me.",
       "boss": "Oh, that's big. That's real big. Let's break it.",
       "win": "We did it. Told you rules were overrated.",
-      "lead_down": "Lead's down! Forget the rules, everybody get out of here!"
+      "lead_down": "Lead's down! Forget the rules, everybody get out of here!",
+      "takeoff": "Dust Devil up! Let's kick some dust in their faces!",
+      "brood_sight": "Ugh, bugs. Mars had sandworms. These are worse.",
+      "null_sight": "Null took the Moon? Oh, they're getting evicted. Hard.",
+      "trash_brood": "Eat this, you slimy freaks!",
+      "trash_null": "Hey robots! Error this!"
     },
     "selk": {
       "start": "Chime has joined the song. Let us fly, little stars.",
@@ -237,7 +317,81 @@
       "retreat": "My crystal is cracked. I return to the quiet. Fly well.",
       "boss": "A great darkness rises. It will fall. Quickly.",
       "win": "The song is finished. It was a good song.",
-      "lead_down": "Lead's light has gone out. Pull back, little stars."
+      "lead_down": "Lead's light has gone out. Pull back, little stars.",
+      "takeoff": "Chime ascends. The sky remembers us.",
+      "brood_sight": "A hungry song approaches. We shall end it.",
+      "null_sight": "Cold minds that hear no music. How sad. How brief.",
+      "trash_brood": "You came to feast. You will find only stars and fire.",
+      "trash_null": "You calculate everything. Except poetry. And lasers."
+    }
+  },
+  "speakers": {
+    "control": {
+      "name": "Commander Abel Hale",
+      "callsign": "Grid Control",
+      "color": "#4fa3ff",
+      "enemy": false,
+      "voice": {
+        "id": "qQ6yw8h6WDUGtFoZPHRq",
+        "name": "Jacob L. - Military Commander",
+        "fx": "control"
+      },
+      "lines": {
+        "m1_launch": "All Grid squadrons, this is Grid Control. Brood contacts are falling on the coast. You are cleared for launch. Go, go, go!",
+        "m1_ground": "Brood ground forces are crawling inland. Hit the crawlers and the spore towers before they dig in.",
+        "m1_boss": "Massive bio-signature inbound. That's their queen. Burn those glowing sacs!",
+        "m1_win": "The queen is down and the Brood are falling back. Outstanding work, Grid.",
+        "m2_launch": "Grid squadron, launch from the Bastion. The Null took our Moon. Go and take it back.",
+        "m2_gates": "Null laser gates ahead. Fly through the gaps, not the beams.",
+        "m2_boss": "The Arbiter is waking up. Target the four red cores!",
+        "m2_win": "The Arbiter is down. The Moon is ours again. Welcome home, Grid."
+      }
+    },
+    "vhorr": {
+      "name": "The Vhorr Brood",
+      "callsign": "The Hive",
+      "color": "#9dff3a",
+      "enemy": true,
+      "voice": {
+        "id": "D2jw4N9m4xePLTQ3IHjU",
+        "name": "Ian - Strange and Distorted Alien",
+        "fx": "hive"
+      },
+      "lines": {
+        "intro": "The hive has found you. Every one of you... will feed the brood.",
+        "taunt1": "Your little ships are soft. We can smell the meat inside.",
+        "taunt2": "Run, little flies. The swarm is patient. The swarm is hungry.",
+        "taunt3": "Each one you kill... we grow ten more.",
+        "wing_down": "One less. The brood remembers the taste.",
+        "lead_hit": "Your shell is cracking, little leader.",
+        "boss": "Mother is awake. Mother is hungry.",
+        "boss_hurt": "You wound the Mother?! The hive screams!",
+        "boss_die": "The Mother... falls... but the hive... never dies...",
+        "victory": "Your world is ours now. Eat. Eat it all."
+      }
+    },
+    "null": {
+      "name": "The Null Concord",
+      "callsign": "The Arbiter",
+      "color": "#ff2a2a",
+      "enemy": true,
+      "voice": {
+        "id": "CLMEztAZ6BwLQFowkFdt",
+        "name": "Rysa - Everyday AI Assistant",
+        "fx": "machine"
+      },
+      "lines": {
+        "intro": "Biological units detected. Initiating correction. Please remain still.",
+        "taunt1": "Your formation is inefficient. I have already calculated your end.",
+        "taunt2": "Resistance has been noted. It changes nothing.",
+        "taunt3": "Every shot you fire is a rounding error.",
+        "wing_down": "One error corrected. Three remain.",
+        "lead_hit": "Your hull integrity is falling. As predicted.",
+        "boss": "Arbiter online. Your outcome has been decided.",
+        "boss_hurt": "Damage detected. Recalculating. This is... unexpected.",
+        "boss_die": "Error. Error. This result... was not... in the model.",
+        "victory": "Correction complete. The Moon remains clean."
+      }
     }
   }
 }

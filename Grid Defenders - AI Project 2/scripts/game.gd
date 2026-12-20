@@ -19,6 +19,7 @@ var master_volume := 0.8
 var unlocked := 1                   # highest mission unlocked
 var last_result: Dictionary = {}
 var chatter: Dictionary = {}        # pilot id -> {moment: line}, from data/chatter.json
+var speakers: Dictionary = {}       # Grid Control and the enemy voices: id -> {name, callsign, color, enemy, lines}
 
 
 func _ready() -> void:
@@ -38,10 +39,20 @@ func _load_characters() -> void:
 	var ch = JSON.parse_string(FileAccess.get_file_as_string("res://data/chatter.json"))
 	if ch is Dictionary:
 		chatter = ch.get("lines", {})
+		speakers = ch.get("speakers", {})
+		for sid in speakers:
+			chatter[sid] = speakers[sid].lines
 
 
+## A pilot, or one of the other radio voices (Grid Control, the Hive, the Arbiter).
 func character(id: String) -> Dictionary:
-	return by_id.get(id, {})
+	if by_id.has(id):
+		return by_id[id]
+	return speakers.get(id, {})
+
+
+func is_enemy(id: String) -> bool:
+	return bool(speakers.get(id, {}).get("enemy", false))
 
 
 var _portraits: Dictionary = {}     # kept loaded: the HUD draws them every frame without holding on to them

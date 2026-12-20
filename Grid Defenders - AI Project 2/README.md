@@ -25,9 +25,17 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
 - **Pilot Roster** (from the main menu): all 16 pilots with portrait, personality type, personality, background,
   both voice lines (press 1 and 2 to hear them), and their ship. Star the ones you like; "Copy picks" copies the list.
 - **Pick-8 sheet** outside the game: open `design/CHARACTERS.html` in your browser. Tick 8, then "Copy my picks".
-- **Mission 1: Lunar Gate.** Moon far side, turrets, rocks, towers, rings, a chased wingman or three, and the Warden.
-  Fly through all 5 rings for a "hidden route" note (the real forks come later).
-- **Mission 2: Atlantic Wall.** Sunset over the ocean, sea platforms, pylons, and the Tidecrusher. Unlocks after Mission 1.
+- **Mission 1: Earthfall.** Starts with a takeoff from the Grid base on Earth: the squad lifts off its launch pads
+  and climbs into the sky. Then you fight the **Vhorr Brood** (living alien ships) over fields, lakes and clouds:
+  swarms, dive-bombing dragonflies, acid spitters, a Broodmaw carrier that hatches more of them, crawling ground
+  beasts, spore towers, bone spires to dodge, and their flying queen, the **Hive Tyrant** (shoot its 4 glowing sacs).
+- **Mission 2: Reclaim the Moon.** Takeoff from the deck of the carrier Bastion, then take the Moon back from the
+  **Null Concord** (black glass machines with red eyes): cube swarms, snipers, a Monolith carrier, hover tanks,
+  tripod walkers, laser gates you fly through, and **the Arbiter** (shoot its 4 red cores). Unlocks after Mission 1.
+- **Enemy radio:** both factions break into your squad channel and taunt you. Grid Control talks you through launch,
+  the ground war and the boss. Your squad talks back (and trash-talks the enemy).
+- **Enemy Roster.bat:** a page with every enemy unit (32 in all) and a play button for every enemy radio line.
+- **Alien faction propositions.bat:** the four factions that were proposed (the Brood and the Null won).
 - **Free Fly Practice.** Fly anywhere above the Moon, shoot targets that come back, follow the gold ring around the loop.
 - **Squad Select** (before Missions 1 and 2): pick the pilot you fly (LEAD) and 3 wingmen from all 16. The focused
   pilot's 3D ship turns on a pad with its stats (armor, speed, handling, firepower). Enter or click a portrait to fill the
@@ -49,9 +57,9 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
 | Folder | What's there |
 |---|---|
 | `data/characters.json` | The 16 pilots: everything about them in one file |
-| `data/chatter.json` | The squad radio script: 11 lines for each pilot |
-| `assets/` | Portraits, ship pictures, 3D ships, menu backgrounds, 32 voice clips + 176 radio lines, 2 songs, icon |
-| `scripts/` | The game code (each screen is built in code; `mission.gd` is the on-rails flying) |
+| `data/chatter.json` | The radio script: 17 lines for each pilot, plus Grid Control, the Hive and the Arbiter |
+| `assets/` | Portraits, ship pictures, 3D ships (`ships3d/`) and enemies (`enemies3d/`), menu backgrounds, 32 voice clips + 300 radio lines, 2 songs, icon |
+| `scripts/` | The game code (each screen is built in code; `mission.gd` is the on-rails flying, `units.gd` the enemies, `intro.gd` the takeoff) |
 | `design/` | Pick-8 sheet, menu pictures, screenshots, Suno prompts, Claude prompts, cost notes |
 | `tools/` | Scripts that made the art and cleaned the audio, rebuild the pick-8 sheet, and record the radio lines (`make_chatter.py`) |
 | `tests/` | Checks that play the whole game by themselves (see below) |
