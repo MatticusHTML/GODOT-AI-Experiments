@@ -66,8 +66,8 @@ func _ready() -> void:
 	_build_ui()
 	Audio.play_music("res://assets/music/mission.ogg", -4.0)
 	_center("FREE FLY PRACTICE", 2.5)
-	comm.say("ines", "Free practice, Riptide. The targets don't shoot back, so no excuses.")
-	comm.say("pixel", "I will count every ring you fly through! Out loud! Is that helpful?")
+	comm.say(Game.squad[0], Game.chatter_text(Game.squad[0], "start"), Game.chatter_voice(Game.squad[0], "start"))
+	_say_voice(Game.squad[1], 2)
 
 
 func _build_world() -> void:
@@ -228,6 +228,7 @@ func _fly(delta: float) -> void:
 			_center("TURNING BACK TO THE PRACTICE AREA", 1.5)
 	player.rotation = Vector3(pitch, yaw, 0)
 	speed_mul = lerpf(speed_mul, 1.0, delta * 2.0)
+	ShipBuilder.set_thrust(player_ship, speed_mul * 1.1 if speed_mul >= 1.0 else 0.5)
 	if Input.is_action_pressed("boost") and boost > 0.05:
 		speed_mul = lerpf(speed_mul, 1.8, delta * 4.0)
 		boost -= delta * 0.4
@@ -316,7 +317,7 @@ func _hit(e: Dictionary, by: String) -> void:
 	if by == "player" and e.kind == "drone":
 		kills += 1
 		if kills == 10:
-			_say_voice("juno", 1)
+			comm.say(Game.squad[1], Game.chatter_text(Game.squad[1], "nice"), Game.chatter_voice(Game.squad[1], "nice"), 0.6, 1)
 		elif kills % 5 == 0:
 			_center("%d TARGETS" % kills, 1.2)
 
@@ -370,10 +371,9 @@ func _update_rings() -> void:
 		ring_next = (ring_next + 1) % rings.size()
 		_mark_next_ring()
 		_center("RING %d" % rings_done, 1.0)
-		if rings_done == 3:
-			comm.say("pixel", "Three! That's three rings! I said I would count. I'm counting!")
-		elif rings_done == rings.size():
-			comm.say("ozzo", "A full circle. The moon smiles at you, friend.")
+		if rings_done == 3 or rings_done == rings.size():
+			var id: String = Game.squad[2 if rings_done == 3 else 0]
+			comm.say(id, Game.chatter_text(id, "nice"), Game.chatter_voice(id, "nice"), 0.6, 1)
 
 
 func _update_squad(delta: float) -> void:
@@ -382,6 +382,7 @@ func _update_squad(delta: float) -> void:
 		var n: Node3D = w.node
 		n.global_position = n.global_position.lerp(want, clampf(delta * 2.0, 0, 1))
 		n.rotation = n.rotation.lerp(Vector3(pitch, yaw, -turn.x * 0.5), clampf(delta * 3.0, 0, 1))
+		ShipBuilder.set_thrust(n, speed_mul * 1.1 if speed_mul >= 1.0 else 0.5)
 		w.fire_t -= delta
 		if w.fire_t <= 0.0:
 			w.fire_t = randf_range(1.5, 3.0)

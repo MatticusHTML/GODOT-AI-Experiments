@@ -34,13 +34,19 @@ func _run() -> void:
 		if game.ship_art(c.id) == null:
 			missing.append(c.id + " ship art")
 		var ship: Node3D = load("res://scripts/ship_builder.gd").build(c.id)
-		if ship.get_child_count() < 3:
-			missing.append(c.id + " 3D ship")
+		var fx = ship.get_node_or_null("ShipFX")
+		if fx == null or fx.flames.is_empty() or fx.muzzles.size() < 2:
+			missing.append(c.id + " Blender ship (flames + muzzles)")
 		ship.free()
+		for moment in ["start", "warn", "kill", "tail", "hurry", "saved", "nice", "lead_hurt", "retreat", "boss", "win"]:
+			if game.chatter_text(c.id, moment) == "":
+				missing.append("%s chatter text %s" % [c.id, moment])
+			if load(game.chatter_voice(c.id, moment)) == null:
+				missing.append("%s chatter voice %s" % [c.id, moment])
 	for m in ["menu_command", "menu_arcade", "menu_hangar", "menu_deep"]:
 		if load("res://assets/menus/%s.webp" % m) == null:
 			missing.append(m)
-	check(missing.is_empty(), "all voices, portraits, ship art, 3D ships and menu art load " + str(missing))
+	check(missing.is_empty(), "all voices, 176 chatter lines, portraits, ship art, Blender ships and menu art load " + str(missing))
 	check(load("res://assets/music/menu.ogg") != null and load("res://assets/music/mission.ogg") != null, "both songs load")
 
 	change_scene_to_file("res://scenes/main_menu.tscn")
@@ -60,8 +66,32 @@ func _run() -> void:
 	await frames(10)
 	check(current_scene.buttons.size() == 3 and "locked" in current_scene.buttons[1].text, "briefing: 3 choices, Mission 2 locked at first")
 
+	# squad select: pick a lead and 3 wingmen, swapping and random fill keep the squad valid
+	game.mission_id = 1
+	change_scene_to_file("res://scenes/squad_select.tscn")
+	await frames(10)
+	var sq := current_scene
+	sq.set_active(0)
+	sq.pick("rhys")
+	sq.pick("zuzu")
+	sq.pick("nine")
+	sq.pick("grek")
+	check(sq.picks == ["rhys", "zuzu", "nine", "grek"], "squad select fills lead + 3 wingmen in order " + str(sq.picks))
+	sq.set_active(1)
+	sq.pick("rhys")
+	check(sq.picks[0] == "zuzu" and sq.picks[1] == "rhys", "picking someone already in the squad swaps the slots")
+	sq.random_wingmen()
+	check(sq._complete() and not sq.picks.slice(1, 4).has(sq.picks[0]), "random wingmen gives a full squad")
+	sq.picks = ["mars", "selk", "hattie", "pixel"]
+	sq._refresh()
+	sq.launch()
+	await frames(10)
+	check(game.pilot == "mars" and game.squad == ["selk", "hattie", "pixel"] and current_scene.name == "Mission", "launch saves the squad and starts the mission")
+
 	for m in [1, 2]:
 		game.mission_id = m
+		if m == 2:
+			game.set_squad("juno", ["ines", "ozzo", "vexra"])
 		change_scene_to_file("res://scenes/mission.tscn")
 		await frames(5)
 		var ms := current_scene

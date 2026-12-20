@@ -1,102 +1,221 @@
 class_name CommBox
 extends Control
-## The squad radio box in the lower-left corner: portrait, name, typed-out text, and the voice clip.
-## Lines wait in a queue so two wingmen never talk over each other.
+## The squad radio, lower-left: a square 1:1 portrait with a light static effect, the speaker's callsign in a mono
+## font under it, and subtitles beside it. It pops open like an old screen when someone keys the mic and closes
+## after they finish. Lines wait in a queue so two pilots never talk over each other; urgent calls (someone on a
+## wingman's tail, a wingman going down) jump the queue, and small talk that waited too long is dropped.
 
-var queue: Array = []        # {id, text, voice, hold}
+const PIC := 116.0                 # portrait size (square)
+const SUB_W := 470.0               # subtitle panel width
+const STATIC_SHADER := """
+shader_type canvas_item;
+uniform float burst = 0.0;      // 1 = full static (the mic keying on), 0 = just the light hiss
+uniform float seed = 0.0;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void fragment() {
+	vec2 uv = UV;
+	float t = TIME + seed;
+	float row = floor(uv.y * 64.0);
+	// a few rows slip sideways, more when the mic keys on
+	float slip = step(0.93 - burst * 0.5, hash(vec2(row, floor(t * 18.0))));
+	uv.x += slip * (hash(vec2(row, t)) - 0.5) * (0.015 + burst * 0.08);
+	vec4 c = texture(TEXTURE, clamp(uv, 0.0, 1.0));
+	float n = hash(floor(UV * 128.0) + fract(t * 13.0) * 97.0);
+	c.rgb = mix(c.rgb, vec3(n), 0.07 + burst * 0.6);
+	c.rgb *= 0.9 + 0.1 * sin(UV.y * 380.0);                       // scanlines
+	c.rgb *= 1.0 + 0.08 * step(0.96, fract(UV.y * 0.7 - t * 0.4)); // a slow rolling bar
+	c.rgb *= 0.96 + 0.04 * hash(vec2(floor(t * 24.0), 3.0));       // tiny flicker
+	COLOR = c * COLOR;
+}
+"""
+
+var queue: Array = []        # {id, text, voice, hold, prio, ttl, t}
 var current: Dictionary = {}
 var timer := 0.0
+var talk_t := 0.0
 var chars_shown := 0.0
-var panel: PanelContainer
-var pic: TextureRect
-var pic_frame: Panel
-var name_label: Label
-var text_label: Label
-var static_t := 0.0
+var open_k := 0.0            # 0 closed .. 1 open
+var burst := 0.0
+var speaking_id := ""        # who is talking right now (the HUD lights up their row)
 var lines_said := 0          # for the tests
+var _clock := 0.0
+
+var frame: Panel
+var pic: TextureRect
+var pic_mat: ShaderMaterial
+var call_label: Label
+var name_label: Label
+var sub_panel: Panel
+var chan_label: Label
+var text_label: Label
+var bars: Control
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	position = Vector2(20, 720 - 150)
-	size = Vector2(560, 130)
-	panel = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UI.box(Color(0.02, 0.05, 0.12, 0.82), Color(0.4, 0.8, 1.0, 0.6), 2, 4, 10))
-	panel.size = size
-	add_child(panel)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	panel.add_child(row)
-	pic_frame = Panel.new()
-	pic_frame.custom_minimum_size = Vector2(104, 104)
-	row.add_child(pic_frame)
+	anchor_left = 0.0
+	anchor_right = 0.0
+	anchor_top = 1.0
+	anchor_bottom = 1.0
+	offset_left = 22
+	offset_right = 22 + PIC + 14 + SUB_W
+	offset_top = -(PIC + 54)
+	offset_bottom = -18
+	pivot_offset = Vector2(0, PIC * 0.5)
+
+	frame = Panel.new()
+	frame.position = Vector2.ZERO
+	frame.size = Vector2(PIC, PIC)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(frame)
 	pic = UI.texture_rect(null)
-	pic.position = Vector2(2, 2)
-	pic.size = Vector2(100, 100)
-	pic_frame.add_child(pic)
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(col)
-	name_label = UI.label("", 18, Color.WHITE, true)
-	col.add_child(name_label)
-	text_label = UI.label("", 19, Color(0.95, 0.97, 1.0))
+	pic.position = Vector2(3, 3)
+	pic.size = Vector2(PIC - 6, PIC - 6)
+	pic.stretch_mode = TextureRect.STRETCH_SCALE
+	pic_mat = ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = STATIC_SHADER
+	pic_mat.shader = sh
+	pic.material = pic_mat
+	frame.add_child(pic)
+
+	call_label = UI.mono("", 16, Color.WHITE)
+	call_label.position = Vector2(1, PIC + 4)
+	add_child(call_label)
+	name_label = UI.mono("", 11, Color(0.75, 0.82, 0.9, 0.85))
+	name_label.position = Vector2(1, PIC + 22)
+	add_child(name_label)
+
+	sub_panel = Panel.new()
+	sub_panel.position = Vector2(PIC + 14, 10)
+	sub_panel.size = Vector2(SUB_W, PIC - 20)
+	sub_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(sub_panel)
+	chan_label = UI.mono("", 11, Color(0.6, 0.85, 1.0, 0.75))
+	chan_label.position = Vector2(12, 7)
+	sub_panel.add_child(chan_label)
+	bars = Control.new()
+	bars.position = Vector2(SUB_W - 52, 8)
+	bars.size = Vector2(40, 12)
+	bars.draw.connect(_draw_bars)
+	sub_panel.add_child(bars)
+	text_label = UI.label("", 19, Color(0.96, 0.98, 1.0), false, 5, Color(0, 0, 0, 0.6))
+	text_label.position = Vector2(12, 26)
+	text_label.size = Vector2(SUB_W - 24, PIC - 20 - 32)
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text_label.custom_minimum_size = Vector2(400, 0)
-	col.add_child(text_label)
+	sub_panel.add_child(text_label)
+
 	visible = false
-	modulate.a = 0.0
+	scale = Vector2(1, 0.05)
 
 
 ## Queue a line. voice: a clip path ("" for text only). hold: extra seconds on screen after it finishes.
-func say(id: String, text: String, voice := "", hold := 1.2) -> void:
-	queue.append({"id": id, "text": text, "voice": voice, "hold": hold})
+## prio: 1 small talk, 2 normal, 3 urgent (jumps the queue and cuts off small talk).
+## ttl: seconds a line may wait in the queue before it is no longer worth saying.
+func say(id: String, text: String, voice := "", hold := 0.7, prio := 2, ttl := 8.0) -> void:
+	if text == "":
+		return
+	for q in queue:
+		if q.id == id and q.text == text:
+			return
+	queue.append({"id": id, "text": text, "voice": voice, "hold": hold, "prio": prio, "ttl": ttl, "t": _clock})
+	if prio >= 3 and not current.is_empty() and current.prio <= 1 and talk_t > 0.5:
+		Audio.stop_voice()
+		timer = minf(timer, 0.15)
 
 
 func busy() -> bool:
 	return not current.is_empty() or not queue.is_empty()
 
 
+func _next_line() -> Dictionary:
+	# drop stale lines, then take the most urgent (oldest first within the same urgency)
+	for i in range(queue.size() - 1, -1, -1):
+		if _clock - queue[i].t > queue[i].ttl:
+			queue.remove_at(i)
+	var best := -1
+	for i in queue.size():
+		if best < 0 or queue[i].prio > queue[best].prio:
+			best = i
+	if best < 0:
+		return {}
+	var line: Dictionary = queue[best]
+	queue.remove_at(best)
+	return line
+
+
 func _start(line: Dictionary) -> void:
 	current = line
+	speaking_id = line.id
 	lines_said += 1
 	var c := Game.character(line.id)
 	var col := Game.color_of(line.id)
 	pic.texture = Game.portrait(line.id)
-	pic_frame.add_theme_stylebox_override("panel", UI.box(col, col, 0, 2))
-	name_label.text = "%s  (%s)" % [c.get("callsign", "?").to_upper(), c.get("name", "")]
-	name_label.add_theme_color_override("font_color", col)
+	pic_mat.set_shader_parameter("seed", randf() * 100.0)
+	frame.add_theme_stylebox_override("panel", UI.box(Color(0.02, 0.03, 0.06, 0.9), col, 2, 2))
+	sub_panel.add_theme_stylebox_override("panel", UI.box(Color(0.015, 0.03, 0.07, 0.72), Color(col, 0.45), 1, 3))
+	call_label.text = str(c.get("callsign", "?")).to_upper()
+	call_label.add_theme_color_override("font_color", col)
+	name_label.text = str(c.get("name", ""))
+	var slot := Game.squad.find(line.id)
+	chan_label.text = ("WING-%d" % (slot + 1) if slot >= 0 else ("LEAD" if line.id == Game.pilot else "COMMS")) + "  //  SQUAD CH 2"
 	text_label.text = line.text
 	text_label.visible_ratio = 0.0
 	chars_shown = 0.0
+	talk_t = 0.0
 	var length := 0.0
-	if line.voice != "":
+	if line.voice != "" and ResourceLoader.exists(line.voice):
 		length = Audio.play_voice(line.voice)
-	else:
-		Audio.play("chirp", -8.0)
-	timer = maxf(length, 0.9 + line.text.length() * 0.045) + line.hold
+	timer = maxf(length + 0.15, 1.1 + line.text.length() * 0.05) + line.hold
+	burst = 1.0
+	if open_k < 0.5:
+		Audio.play("radio_on", -9.0)
+	Audio.radio_hiss(true)
 	visible = true
-	static_t = 0.25
 
 
 func _process(delta: float) -> void:
+	_clock += delta
 	if current.is_empty():
-		if not queue.is_empty():
-			_start(queue.pop_front())
-		else:
-			modulate.a = move_toward(modulate.a, 0.0, delta * 4.0)
-			if modulate.a <= 0.0:
+		var nxt := _next_line()
+		if not nxt.is_empty():
+			_start(nxt)
+	if current.is_empty():
+		if open_k > 0.0:
+			open_k = move_toward(open_k, 0.0, delta * 7.0)
+			if open_k <= 0.0:
 				visible = false
+				speaking_id = ""
+		_apply_open()
 		return
-	modulate.a = move_toward(modulate.a, 1.0, delta * 6.0)
-	chars_shown += delta * 45.0
+	open_k = move_toward(open_k, 1.0, delta * 9.0)
+	_apply_open()
+	talk_t += delta
+	burst = move_toward(burst, 0.0, delta * 3.5)
+	pic_mat.set_shader_parameter("burst", burst)
+	if talk_t > 0.12:
+		chars_shown += delta * 42.0
 	text_label.visible_ratio = clampf(chars_shown / maxf(1.0, text_label.text.length()), 0.0, 1.0)
-	# a little radio static flicker on the portrait when a line opens
-	if static_t > 0.0:
-		static_t -= delta
-		pic.modulate = Color(1, 1, 1, 0.5 + 0.5 * randf())
-	else:
-		pic.modulate = Color.WHITE
+	bars.queue_redraw()
 	timer -= delta
 	if timer <= 0.0:
 		current = {}
+		Audio.radio_hiss(false)
+		if queue.is_empty():
+			Audio.play("radio_off", -12.0)
+
+
+func _apply_open() -> void:
+	# opens like an old screen: a thin line that grows to full height
+	var k := ease(open_k, 0.4)
+	scale = Vector2(1.0, maxf(0.04, k))
+	modulate.a = clampf(open_k * 1.6, 0.0, 1.0)
+
+
+func _draw_bars() -> void:
+	# a little signal meter that jitters while someone talks
+	var col := Game.color_of(speaking_id) if speaking_id != "" else Color.WHITE
+	for i in 4:
+		var h := 3.0 + i * 3.0
+		var on := current.size() > 0 and (i < 2 or randf() < 0.75 - i * 0.12)
+		bars.draw_rect(Rect2(Vector2(i * 9, 12 - h), Vector2(6, h)), Color(col, 0.9 if on else 0.2))

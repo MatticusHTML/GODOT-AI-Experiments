@@ -1,6 +1,6 @@
 extends Control
-## Mission select. Pick a mission (or free fly), see your pilot and your 3-ship squad, then launch.
-## In this rough draft only one pilot (Riptide) can be chosen; the full game will let you pick 1 pilot + 3 wingmen.
+## Mission select. Pick a mission (or free fly) and see your last squad. Missions 1 and 2 go on to the squad
+## select screen, where you pick your pilot and 3 wingmen; free fly takes off with the last squad.
 
 const MISSIONS := [
 	{"id": 1, "name": "MISSION 1:  LUNAR GATE",
@@ -81,7 +81,7 @@ func _ready() -> void:
 
 func _build_squad_panel() -> void:
 	var x := 600.0
-	var t := UI.label("YOUR PILOT", 20, Color(1.0, 0.85, 0.3), true)
+	var t := UI.label("YOUR PILOT  (LEAD)", 20, Color(1.0, 0.85, 0.3), true)
 	t.position = Vector2(x, 110)
 	add_child(t)
 	# the one pilot available in this draft, plus locked slots for the full roster
@@ -91,18 +91,9 @@ func _build_squad_panel() -> void:
 	var info := UI.label("%s  \"%s\"\n%s\nShip: %s (%s)" % [c.name, c.callsign, c.type, c.ship.name, c["ship"]["class"]], 15, Color(0.85, 0.9, 1.0))
 	info.position = Vector2(x + 166, 150)
 	add_child(info)
-	var locked_note := UI.label("More pilots unlock when the final 8 are chosen.", 13, Color(0.7, 0.75, 0.85, 0.8))
-	locked_note.position = Vector2(x + 166, 236)
-	add_child(locked_note)
-	for i in 3:
-		var slot := Panel.new()
-		slot.add_theme_stylebox_override("panel", UI.box(Color(0.05, 0.06, 0.1, 0.9), Color(1, 1, 1, 0.12), 1, 6))
-		slot.position = Vector2(x + 166 + i * 66, 262)
-		slot.size = Vector2(56, 34)
-		add_child(slot)
-		var q := UI.label("?", 18, Color(1, 1, 1, 0.3), true)
-		q.position = Vector2(22, 4)
-		slot.add_child(q)
+	var note := UI.label("Missions 1 and 2: you pick your pilot and 3 wingmen\nfrom all 16 on the next screen.", 13, Color(0.7, 0.75, 0.85, 0.85))
+	note.position = Vector2(x + 166, 236)
+	add_child(note)
 
 	var t2 := UI.label("YOUR SQUAD", 20, Color(1.0, 0.85, 0.3), true)
 	t2.position = Vector2(x, 330)
@@ -145,7 +136,7 @@ func _launch(m: Dictionary, locked: bool) -> void:
 		return
 	Audio.play("ui_ok")
 	Game.mission_id = m.id
-	Game.go("free_fly" if m.id == 0 else "mission")
+	Game.go("free_fly" if m.id == 0 else "squad_select")
 
 
 func _unhandled_input(event: InputEvent) -> void:

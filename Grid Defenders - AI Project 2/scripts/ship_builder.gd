@@ -75,8 +75,109 @@ static func engine_glow(parent: Node3D, color: Color, pos: Vector3, r := 0.22) -
 	part(parent, cyl(r, r * 0.8, 0.3), mat(color, 4.0), pos, Vector3(90, 0, 0))
 
 
-## Builds the ship for a character id. Returns a Node3D holding the meshes.
+## The Blender-made ship for a character (assets/ships3d/<id>.glb), with its engine flames animated.
+## Falls back to the old code-built shape if the file is missing.
 static func build(id: String) -> Node3D:
+	var path := "res://assets/ships3d/%s.glb" % id
+	if ResourceLoader.exists(path):
+		var ps: PackedScene = load(path)
+		if ps:
+			var root := Node3D.new()
+			root.name = "Ship_" + id
+			var model := ps.instantiate() as Node3D
+			root.add_child(model)
+			var fx := ShipFX.new()
+			fx.name = "ShipFX"
+			root.add_child(fx)
+			fx.setup(model)
+			return root
+	return build_simple(id)
+
+
+## The engine flames, glows and markers of a Blender ship. Flames flicker all the time and stretch with `thrust`
+## (1 = cruising, about 1.8 = boosting, 0.5 = braking). Muzzle and engine markers are kept for guns and effects.
+class ShipFX extends Node:
+	var thrust := 1.0
+	var _t := randf() * 10.0
+	var flames: Array[Node3D] = []        # pivots at the back of each FX_ mesh, scaled along Z
+	var glow_mats: Array[StandardMaterial3D] = []
+	var glow_base: Array[float] = []
+	var muzzles: Array[Node3D] = []
+	var engines: Array[Node3D] = []
+
+	func setup(model: Node3D) -> void:
+		var found: Array[MeshInstance3D] = []
+		_collect(model, found)
+		for mi in found:
+			if mi.name.begins_with("FX_"):
+				_make_flame(mi)
+			elif mi.name.begins_with("Engine_Glow") or mi.name.begins_with("Thruster_Glow"):
+				for s in mi.mesh.get_surface_count():
+					var m := mi.get_active_material(s)
+					if m is StandardMaterial3D and m.emission_enabled:
+						var dm: StandardMaterial3D = m.duplicate()
+						mi.set_surface_override_material(s, dm)
+						glow_mats.append(dm)
+						glow_base.append(dm.emission_energy_multiplier)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	func _collect(n: Node, out_meshes: Array[MeshInstance3D]) -> void:
+		for c in n.get_children():
+			if c is MeshInstance3D:
+				out_meshes.append(c)
+			elif c is Node3D and c.name.begins_with("Muzzle"):
+				muzzles.append(c)
+			elif c is Node3D and c.name.begins_with("EngineGlow"):
+				engines.append(c)
+			_collect(c, out_meshes)
+
+	func _make_flame(mi: MeshInstance3D) -> void:
+		var aabb := mi.mesh.get_aabb()
+		var parent := mi.get_parent() as Node3D
+		var pivot := Node3D.new()
+		pivot.name = "Pivot_" + mi.name
+		# the flame starts at the engine (the front of its box) and points back (+Z)
+		var back := mi.transform * Vector3(aabb.get_center().x, aabb.get_center().y, aabb.position.z)
+		pivot.position = back
+		parent.add_child(pivot)
+		var keep := mi.transform
+		mi.owner = null
+		parent.remove_child(mi)
+		pivot.add_child(mi)
+		mi.transform = Transform3D(keep.basis, keep.origin - back)
+		# brighter, see-through, unlit flames that add light instead of covering what is behind
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(s)
+			if m is StandardMaterial3D:
+				var dm: StandardMaterial3D = m.duplicate()
+				dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				dm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+				dm.cull_mode = BaseMaterial3D.CULL_DISABLED
+				var fc: Color = dm.emission if dm.emission_enabled else dm.albedo_color
+				dm.albedo_color = Color(fc.r * 0.75, fc.g * 0.75, fc.b * 0.75)
+				mi.set_surface_override_material(s, dm)
+		flames.append(pivot)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		var flick := 1.0 + sin(_t * 31.0) * 0.07 + sin(_t * 17.3) * 0.06 + randf_range(-0.05, 0.05)
+		for i in flames.size():
+			var f := flames[i]
+			var ln := thrust * flick * (1.0 + 0.04 * sin(_t * 23.0 + i))
+			f.scale = Vector3(0.92 + 0.08 * flick, 0.92 + 0.08 * flick, ln)
+		for i in glow_mats.size():
+			glow_mats[i].emission_energy_multiplier = glow_base[i] * (0.8 + 0.25 * thrust * flick)
+
+
+## Sets how hard a ship's engines are burning (see ShipFX.thrust). Safe on code-built ships too.
+static func set_thrust(ship: Node3D, value: float) -> void:
+	var fx := ship.get_node_or_null("ShipFX")
+	if fx:
+		fx.thrust = value
+
+
+## Builds the old simple ship for a character id from basic shapes. Returns a Node3D holding the meshes.
+static func build_simple(id: String) -> Node3D:
 	var c := Game.character(id)
 	var cols: Array = c.get("ship", {}).get("colors", ["#888888", "#ffffff"])
 	var a := Color(cols[0])

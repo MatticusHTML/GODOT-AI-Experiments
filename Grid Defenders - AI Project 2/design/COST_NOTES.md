@@ -17,3 +17,19 @@
 - Through the connector, speech came to about 0.5 credits per character. Neon Racers' plain-API rate was about 0.40, so for
   speech the connector was not cheaper this time. Music through the connector was half price.
 - No paid calls were made while building or testing the game itself.
+
+## Round 2 (2026-12-19): squad radio chatter
+
+| What | Route | Amount |
+|---|---|---|
+| 176 chatter lines: 16 pilots x 11 moments, one take each (eleven_v4) | ElevenLabs plain API, `tools/make_chatter.py` | **8,469 characters** |
+
+- Every request is in `design/spend_log.txt` (rows tagged `job=chatter`): 176 calls, no failures, no redos.
+- Credits: the game's ElevenLabs key can't read the account balance (HTTP 401 on the subscription endpoint), and the
+  API didn't return a per-call credit count. At the rate measured on Stick Crime 6 with the same model and route
+  (about 0.51 credits per character) this comes to **about 4,300 credits**. Check the real number on the ElevenLabs
+  usage page if it matters.
+- Voices are the same stock library voices already used for each pilot, so no new voices were made.
+- The script refuses to go past `CAP=9500` characters. Raw takes are kept in `design/raw_chatter/` (not in git), so
+  the lines can be re-processed (`--reprocess`) without paying again.
+- The 16 Blender ships were made by code in Blender: no paid generation.

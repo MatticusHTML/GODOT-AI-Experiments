@@ -3,6 +3,7 @@ extends Node
 
 var music: AudioStreamPlayer
 var voice: AudioStreamPlayer
+var hiss: AudioStreamPlayer          # very quiet radio static under a comm line
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx: Dictionary = {}
 var _current_music := ""
@@ -19,6 +20,10 @@ func _ready() -> void:
 	voice = AudioStreamPlayer.new()
 	voice.bus = "Radio"
 	add_child(voice)
+	hiss = AudioStreamPlayer.new()
+	hiss.bus = "Radio"
+	hiss.volume_db = -80.0
+	add_child(hiss)
 	for i in 10:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Sfx"
@@ -92,6 +97,18 @@ func stop_voice() -> void:
 	voice.stop()
 
 
+## Fades the faint radio hiss in while someone is on the radio, and out after.
+func radio_hiss(on: bool) -> void:
+	if hiss.stream == null:
+		return
+	if on and not hiss.playing:
+		hiss.play()
+	var tw := create_tween()
+	tw.tween_property(hiss, "volume_db", -31.0 if on else -80.0, 0.12 if on else 0.35)
+	if not on:
+		tw.tween_callback(hiss.stop)
+
+
 func play(sfx_name: String, volume_db := 0.0, pitch := 1.0) -> void:
 	if not _sfx.has(sfx_name):
 		return
@@ -151,3 +168,21 @@ func _build_sfx() -> void:
 	_sfx["ui_move"] = _wav(_sweep(0.05, 900.0, 1100.0, 0.6, 0.0, 4.0))
 	_sfx["ui_ok"] = _wav(_sweep(0.18, 700.0, 1400.0, 0.4, 0.0, 4.0))
 	_sfx["boost"] = _wav(_sweep(0.6, 120.0, 260.0, 0.1, 0.7, 2.0))
+	# the radio keying on (a crackle and a click up) and off (a short squelch)
+	var on := _sweep(0.16, 1400.0, 2600.0, 0.6, 0.85, 5.0)
+	var off := _sweep(0.11, 1900.0, 900.0, 0.8, 0.7, 6.0)
+	_sfx["radio_on"] = _wav(on)
+	_sfx["radio_off"] = _wav(off)
+	# one second of soft static that loops
+	var n := RATE
+	var noise := PackedFloat32Array()
+	noise.resize(n)
+	var prev := 0.0
+	for i in n:
+		prev = lerpf(prev, randf_range(-1.0, 1.0), 0.55)
+		noise[i] = prev * 0.5
+	var h := _wav(noise)
+	h.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	h.loop_begin = 0
+	h.loop_end = n
+	hiss.stream = h

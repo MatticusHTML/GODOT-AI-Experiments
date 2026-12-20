@@ -21,6 +21,11 @@ var dist := 0.0                  # how far along the rail
 var speed_mul := 1.0
 var boost := 1.0                 # 0..1 meter
 var shield := 100.0
+var max_shield := 100.0          # from the pilot's armor stat
+var steer := 22.0                # top steering speed, from handling
+var fire_gap := FIRE_GAP         # from firepower
+var boost_drain := 0.45          # from speed
+var muzzle_x := 0.9              # how far apart your two guns are
 var roll_t := 0.0
 var roll_dir := 1.0
 var fire_cd := 0.0
@@ -43,6 +48,8 @@ var ev_i := 0
 var boss: Dictionary = {}
 var mission_len := 7600.0
 var said: Dictionary = {}
+var chat_cd: Dictionary = {}     # moment -> seconds until that kind of small talk may be said again
+var wing_kills: Dictionary = {}  # wingman id -> kills (only the first few get a radio brag)
 var kill_streak_t := 0.0
 var streak := 0
 
@@ -61,12 +68,24 @@ func _ready() -> void:
 	mission = Game.mission_id if Game.mission_id > 0 else 1
 	autopilot = OS.get_cmdline_user_args().has("--autopilot")
 	god = autopilot
+	_apply_stats()
 	_build_world()
 	_build_squad()
 	_build_ui()
 	events = _events_m1() if mission == 1 else _events_m2()
 	Audio.play_music("res://assets/music/mission.ogg", -2.0)
 	_center("MISSION %d:  %s" % [mission, "LUNAR GATE" if mission == 1 else "ATLANTIC WALL"], 3.0)
+
+
+## Your ship's stats change how it flies: armor = shield, handling = steering, firepower = fire rate,
+## speed = how long boost and brake last.
+func _apply_stats() -> void:
+	var s := Game.stats(Game.pilot)
+	max_shield = 70.0 + 12.0 * s.armor
+	shield = max_shield
+	steer = 16.0 + 2.6 * s.handling
+	fire_gap = 0.15 - 0.012 * s.firepower
+	boost_drain = 0.62 - 0.07 * s.speed
 
 
 # =============================================================== world
@@ -147,6 +166,9 @@ func _build_world() -> void:
 	rail.add_child(player)
 	player_ship = ShipBuilder.build(Game.pilot)
 	player.add_child(player_ship)
+	var fx := player_ship.get_node_or_null("ShipFX")
+	if fx and fx.muzzles.size() >= 2:
+		muzzle_x = clampf(absf(fx.muzzles[0].position.x - fx.muzzles[1].position.x) * 0.5, 0.35, 1.6)
 
 	if mission == 1:
 		_add_stars()
@@ -213,8 +235,11 @@ func _build_squad() -> void:
 		rail.add_child(n)
 		var home: Vector3 = FORMATION[i % 3]
 		n.position = home + Vector3(0, 0, 30)
-		wingmen.append({"id": id, "node": n, "home": home, "pos": n.position, "hp": 100.0, "gone": false,
-			"chased_by": {}, "fire_t": randf_range(1.0, 3.0), "help_t": 0.0, "phase": randf() * TAU})
+		var st := Game.stats(id)
+		var hp: float = 60.0 + 16.0 * st.armor
+		wingmen.append({"id": id, "node": n, "home": home, "pos": n.position, "hp": hp, "max_hp": hp, "gone": false,
+			"chased_by": {}, "fire_t": randf_range(1.0, 3.0), "help_t": 0.0, "phase": randf() * TAU,
+			"fire_gap": 2.2 - 0.25 * st.firepower})
 
 
 func _wingman(id: String) -> Dictionary:
@@ -240,10 +265,11 @@ func _update_squad(delta: float) -> void:
 		w.node.position = w.pos
 		var vel: Vector3 = (w.pos - prev) / maxf(delta, 0.001)
 		w.node.rotation = Vector3(clampf(vel.y * 0.03, -0.5, 0.5), 0, clampf(-vel.x * 0.05, -0.9, 0.9))
+		ShipBuilder.set_thrust(w.node, (1.6 if not w.chased_by.is_empty() else 1.0) * speed_mul)
 		# wingmen take shots at enemies ahead of them
 		w.fire_t -= delta
 		if w.fire_t <= 0.0:
-			w.fire_t = randf_range(1.2, 2.6)
+			w.fire_t = randf_range(w.fire_gap * 0.6, w.fire_gap * 1.2)
 			var tgt := _nearest_enemy(rail.global_position + w.pos, 160.0)
 			if not tgt.is_empty() and tgt.kind != "boss_core":
 				var from: Vector3 = rail.global_position + w.pos + Vector3(0, 0, -2)
@@ -256,28 +282,30 @@ func _update_squad(delta: float) -> void:
 func _events_m1() -> Array:
 	mission_len = 7400.0
 	var ev := [
-		{"at": 60, "say": ["ines", 1]},
-		{"at": 300, "say": ["pixel", 2]},
-		{"at": 500, "text": ["ozzo", "The moon is quiet. Too quiet. Ah. Here they come."]},
+		{"at": 60, "chat": [0, "start"]},
+		{"at": 300, "flavor": [1, 2]},
+		{"at": 560, "chat": [2, "warn"]},
 		{"at": 650, "wave": "line", "n": 5},
 		{"at": 1000, "wave": "vee", "n": 5},
 		{"at": 1200, "rings": 5},
 		{"at": 1400, "turrets": 4},
 		{"at": 1700, "wave": "sweep", "n": 6},
 		{"at": 2100, "rocks": 14},
-		{"at": 2400, "chase": "pixel"},
+		{"at": 2400, "chase": 1},
+		{"at": 2650, "flavor": [0, 1]},
 		{"at": 2700, "wave": "vee", "n": 7},
 		{"at": 3100, "turrets": 6},
 		{"at": 3300, "wave": "line", "n": 6},
 		{"at": 3700, "pillars": 10},
-		{"at": 4000, "chase": "ozzo"},
+		{"at": 4000, "chase": 2},
+		{"at": 4250, "flavor": [2, 1]},
 		{"at": 4300, "wave": "sweep", "n": 8},
 		{"at": 4800, "rocks": 18},
 		{"at": 5200, "wave": "vee", "n": 8},
 		{"at": 5600, "turrets": 6},
-		{"at": 5900, "chase": "ines"},
+		{"at": 5900, "chase": 0},
 		{"at": 6300, "wave": "line", "n": 8},
-		{"at": 7000, "text": ["ines", "Big contact ahead. That's their gate keeper. Everyone, focus fire on the glowing cores!"]},
+		{"at": 7000, "chat": [0, "boss"]},
 		{"at": 7300, "boss": "warden"},
 	]
 	for i in 5:
@@ -289,26 +317,29 @@ func _events_m1() -> Array:
 func _events_m2() -> Array:
 	mission_len = 8200.0
 	var ev := [
-		{"at": 60, "text": ["ines", "Atlantic Wall, people. Earth is right below us, so let's keep the fight up here."]},
-		{"at": 320, "say": ["ozzo", 2]},
+		{"at": 60, "chat": [0, "start"]},
+		{"at": 320, "flavor": [2, 2]},
+		{"at": 540, "chat": [1, "warn"]},
 		{"at": 600, "wave": "sweep", "n": 6},
 		{"at": 900, "platforms": 4},
 		{"at": 1300, "wave": "vee", "n": 7},
-		{"at": 1700, "chase": "ines"},
+		{"at": 1700, "chase": 0},
+		{"at": 2150, "flavor": [1, 1]},
 		{"at": 2000, "platforms": 6},
 		{"at": 2300, "wave": "line", "n": 8},
 		{"at": 2700, "pillars": 12},
 		{"at": 3000, "wave": "sweep", "n": 8},
-		{"at": 3400, "chase": "pixel"},
+		{"at": 3400, "chase": 1},
+		{"at": 3650, "flavor": [0, 2]},
 		{"at": 3800, "platforms": 6},
 		{"at": 4200, "wave": "vee", "n": 9},
 		{"at": 4600, "wave": "line", "n": 8},
-		{"at": 5000, "chase": "ozzo"},
+		{"at": 5000, "chase": 2},
 		{"at": 5400, "platforms": 8},
 		{"at": 5900, "wave": "sweep", "n": 10},
 		{"at": 6400, "pillars": 14},
 		{"at": 6900, "wave": "vee", "n": 9},
-		{"at": 7700, "text": ["pixel", "Big ship! Big big ship! Is it on our side? It's not on our side!"]},
+		{"at": 7700, "chat": [1, "boss"]},
 		{"at": 8000, "boss": "tidecrusher"},
 	]
 	for i in 4:
@@ -321,12 +352,14 @@ func _run_events() -> void:
 	while ev_i < events.size() and dist >= events[ev_i].at:
 		var e: Dictionary = events[ev_i]
 		ev_i += 1
-		if e.has("say"):
-			_say_voice(e.say[0], e.say[1])
-		if e.has("text"):
-			comm.say(e.text[0], e.text[1])
+		if e.has("chat"):
+			_chat(_slot(e.chat[0]), e.chat[1], 2, 10.0)
+		if e.has("flavor"):
+			_say_voice(_slot(e.flavor[0]), e.flavor[1])
 		if e.has("wave"):
 			_spawn_wave(e.wave, e.n)
+			if randf() < 0.35:
+				_chat_any("warn", 1, 3.0, 20.0)
 		if e.has("turrets"):
 			for i in e.turrets:
 				_spawn_turret(Vector3(_rail_x(260 + i * 45) + randf_range(-30, 30), GROUND_Y, rail.position.z - 260 - i * 45), false)
@@ -342,7 +375,7 @@ func _run_events() -> void:
 		if e.has("ring"):
 			_spawn_ring(Vector3(_rail_x(300) + randf_range(-9, 9), randf_range(-2, 6), rail.position.z - 300))
 		if e.has("chase"):
-			_start_chase(e.chase)
+			_start_chase(_slot(e.chase))
 		if e.has("boss"):
 			_spawn_boss(e.boss)
 
@@ -352,13 +385,45 @@ func _rail_x(ahead: float) -> float:
 	return sin((dist + ahead) * 0.0011) * 25.0
 
 
-## Plays one of a character's two recorded voice lines in the comm box.
+## Plays one of a character's two recorded personality lines in the comm box (small talk, once each).
 func _say_voice(id: String, n: int) -> void:
 	var c := Game.character(id)
 	if c.is_empty() or said.has("%s%d" % [id, n]):
 		return
+	var w := _wingman(id)
+	if not w.is_empty() and w.gone:
+		return
 	said["%s%d" % [id, n]] = true
-	comm.say(id, Game.clean_line(c.lines[n - 1]), Game.voice_path(id, n))
+	comm.say(id, Game.clean_line(c.lines[n - 1]), Game.voice_path(id, n), 0.6, 1, 6.0)
+
+
+## The wingman in squad slot i (0-2), as an id.
+func _slot(i: int) -> String:
+	return wingmen[i % wingmen.size()].id if wingmen.size() > 0 else ""
+
+
+## A wingman says their line for a moment (see data/chatter.json). prio 1 = small talk, 2 = normal, 3 = urgent.
+func _chat(id: String, moment: String, prio := 2, ttl := 6.0) -> void:
+	if id == "":
+		return
+	var w := _wingman(id)
+	if not w.is_empty() and w.gone and moment != "retreat":
+		return
+	comm.say(id, Game.chatter_text(id, moment), Game.chatter_voice(id, moment), 0.6, prio, ttl)
+
+
+## A random wingman still flying says a small-talk line, if that kind of line hasn't been said for `cooldown` s.
+func _chat_any(moment: String, prio := 1, ttl := 3.0, cooldown := 15.0, exclude := "") -> void:
+	if chat_cd.get(moment, 0.0) > 0.0:
+		return
+	var pool := []
+	for w in wingmen:
+		if not w.gone and w.chased_by.is_empty() and w.id != exclude:
+			pool.append(w.id)
+	if pool.is_empty():
+		return
+	chat_cd[moment] = cooldown
+	_chat(pool.pick_random(), moment, prio, ttl)
 
 
 # =============================================================== spawning
@@ -450,12 +515,7 @@ func _start_chase(id: String) -> void:
 		"target": id, "fire_t": 2.0, "in_rail": true, "score": 2, "life": 0.0})
 	node.position = e.rel
 	w.chased_by = e
-	var help := {
-		"ines": "I've got one on my tail! Shake it off me, Riptide!",
-		"pixel": "Something is following me! Is it a friend? It is NOT a friend! Help!",
-		"ozzo": "A small angry ship is behind me. I would welcome some help, friend.",
-	}
-	comm.say(id, help.get(id, "Get this one off me!"))
+	_chat(id, "tail", 3, 12.0)
 
 
 func _spawn_boss(kind: String) -> void:
@@ -489,7 +549,7 @@ func _spawn_boss(kind: String) -> void:
 		boss.cores.append(e)
 		boss.max_hp += 14
 	_center("WARNING:  %s APPROACHING" % ("THE WARDEN" if kind == "warden" else "TIDECRUSHER"), 3.0)
-	_say_voice("ines", 2)
+	_chat(_slot(2 if mission == 1 else 0), "boss", 1, 6.0)
 
 
 # =============================================================== frame update
@@ -513,6 +573,8 @@ func _physics_process(delta: float) -> void:
 	_update_squad(delta)
 	_update_boss(delta)
 	hurt_flash = maxf(0.0, hurt_flash - delta * 2.0)
+	for k in chat_cd:
+		chat_cd[k] -= delta
 	kill_streak_t -= delta
 	if kill_streak_t <= 0.0:
 		streak = 0
@@ -546,7 +608,7 @@ func _update_player(delta: float) -> void:
 	if dead:
 		input = Vector2.ZERO
 		want_fire = false
-	pv = pv.lerp(input * 22.0, clampf(delta * 6.0, 0, 1))
+	pv = pv.lerp(input * steer, clampf(delta * 6.0, 0, 1))
 	p += pv * delta
 	p.x = clampf(p.x, -BOX_X, BOX_X)
 	p.y = clampf(p.y, BOX_Y_LOW, BOX_Y_HIGH)
@@ -555,12 +617,13 @@ func _update_player(delta: float) -> void:
 	speed_mul = lerpf(speed_mul, 1.0, delta * 2.0)
 	if Input.is_action_pressed("boost") and boost > 0.05 and not dead:
 		speed_mul = lerpf(speed_mul, 1.7, delta * 4.0)
-		boost -= delta * 0.45
+		boost -= delta * boost_drain
 	elif Input.is_action_pressed("brake") and boost > 0.05 and not dead:
 		speed_mul = lerpf(speed_mul, 0.5, delta * 4.0)
-		boost -= delta * 0.45
+		boost -= delta * boost_drain
 	else:
 		boost = minf(1.0, boost + delta * 0.2)
+	ShipBuilder.set_thrust(player_ship, lerpf(0.45, 1.0, clampf((speed_mul - 0.5) * 2.0, 0.0, 1.0)) if speed_mul < 1.0 else speed_mul * 1.1)
 	if Input.is_action_just_pressed("boost") and boost > 0.2:
 		Audio.play("boost", -6.0)
 	# barrel roll
@@ -585,11 +648,11 @@ func _update_player(delta: float) -> void:
 	# fire
 	fire_cd -= delta
 	if want_fire and fire_cd <= 0.0 and not dead:
-		fire_cd = FIRE_GAP
+		fire_cd = fire_gap
 		var aim := _aim_dir()
 		var from := player.global_position + aim * 2.5
-		_fire_laser(from + Vector3(0.9, 0, 0), aim, Color(0.3, 1.0, 0.5), true, "player")
-		_fire_laser(from + Vector3(-0.9, 0, 0), aim, Color(0.3, 1.0, 0.5), true, "player")
+		_fire_laser(from + Vector3(muzzle_x, 0, 0), aim, Color(0.3, 1.0, 0.5), true, "player")
+		_fire_laser(from + Vector3(-muzzle_x, 0, 0), aim, Color(0.3, 1.0, 0.5), true, "player")
 		shots += 1
 		Audio.play("laser", -10.0)
 
@@ -656,28 +719,25 @@ func _hurt(amount: float) -> void:
 	shield -= amount
 	hurt_flash = 1.0
 	Audio.play("hurt", -4.0)
-	if shield < 35.0 and not said.has("ozzo2") and not said.has("low"):
+	if shield < max_shield * 0.35 and not said.has("low"):
 		said["low"] = true
-		_say_voice("juno", 2)
+		_chat_any("lead_hurt", 2, 5.0, 0.0)
+	elif shield > max_shield * 0.6:
+		said.erase("low")
 	if shield <= 0.0 and not dead:
 		shield = 0.0
 		dead = true
 		FX.explode(rail, player.global_position, 2.5)
 		Audio.play("big_boom")
 		player.visible = false
-		comm.say(Game.squad[0], "Riptide is down! Pull back, pull back!")
+		comm.say(_slot(0), "Lead is down! Pull back, everyone, pull back!", "", 1.0, 3)
 		get_tree().create_timer(3.0).timeout.connect(_show_failed)
 
 
 func _check_wingman(w: Dictionary) -> void:
 	if w.hp <= 0.0 and not w.gone:
 		w.gone = true
-		var lines := {
-			"ines": "Took a bad hit. I'm heading back to the carrier. Don't you dare die on me.",
-			"pixel": "My shields are at zero! Is that good? It sounds bad! Going home!",
-			"ozzo": "My stones are cracked, friend. I must return to rest. Fly well.",
-		}
-		comm.say(w.id, lines.get(w.id, "I'm hit! Returning to base."))
+		_chat(w.id, "retreat", 3, 10.0)
 
 
 func _damage_enemy(e: Dictionary, amount: int, by: String) -> void:
@@ -697,24 +757,19 @@ func _damage_enemy(e: Dictionary, amount: int, by: String) -> void:
 		if not w.is_empty():
 			w.chased_by = {}
 			if not w.gone:
-				var thanks := {
-					"ines": "Good shooting. Now get back in formation.",
-					"pixel": "You saved me! I will remember this forever! Or until my next reboot!",
-					"ozzo": "Thank you, friend. The little ship is at peace now.",
-				}
-				comm.say(e.target, thanks.get(e.target, "Thanks!"))
+				_chat(e.target, "saved", 2, 6.0)
 	if by == "player":
 		kills += 1
 		streak += 1
 		kill_streak_t = 3.0
-		if streak >= 4 and not said.has("juno1"):
-			_say_voice("juno", 1)
-	elif by in Game.squad:
-		# a wingman got one: the first time, they brag in their own voice
-		if by == "pixel":
-			_say_voice("pixel", 1)
-		elif by == "ozzo":
-			_say_voice("ozzo", 1)
+		if streak == 4:
+			_chat_any("nice", 1, 3.0, 25.0)
+	elif _wingman(by).size() > 0:
+		# a wingman got one: now and then they brag about it on the radio
+		wing_kills[by] = wing_kills.get(by, 0) + 1
+		if wing_kills[by] <= 3 and chat_cd.get("kill", 0.0) <= 0.0 and randf() < 0.6:
+			chat_cd["kill"] = 9.0
+			_chat(by, "kill", 1, 2.5)
 
 
 func _update_enemies(delta: float) -> void:
@@ -755,9 +810,9 @@ func _update_enemies(delta: float) -> void:
 					w.hp -= 9.0
 					Audio.play("enemy_shot", -10.0)
 					_check_wingman(w)
-					if w.hp < 50.0 and not said.has("help2" + w.id):
+					if w.hp < w.max_hp * 0.5 and not w.gone and not said.has("help2" + w.id):
 						said["help2" + w.id] = true
-						comm.say(w.id, "Still on me! Hurry!")
+						_chat(w.id, "hurry", 3, 5.0)
 			e.node.position = e.rel
 			if e.rel.z > 40.0:
 				remove = true
@@ -808,7 +863,7 @@ func _update_props() -> void:
 			pr.done = true
 			if Vector2(np.x - pp.x, np.y - pp.y).length() < 4.0:
 				rings_passed += 1
-				shield = minf(100.0, shield + 10.0)
+				shield = minf(max_shield, shield + max_shield * 0.1)
 				Audio.play("ring", -4.0)
 				_center("RING %d / %d   +SHIELD" % [rings_passed, rings_total], 1.2)
 		if pr.kind == "pillar" and not dead:
@@ -855,14 +910,11 @@ func _update_boss(delta: float) -> void:
 		tw.tween_callback(n.queue_free)
 		Audio.play("big_boom")
 		finish_t = 0.0
-		var squad_alive := []
+		var said_win := 0
 		for w in wingmen:
-			if not w.gone:
-				squad_alive.append(w.id)
-		if "ines" in squad_alive:
-			comm.say("ines", "Target down. Not bad, Riptide. Not bad at all.")
-		if "pixel" in squad_alive:
-			comm.say("pixel", "We won! Can we do it again? Wait, no. Please no.")
+			if not w.gone and said_win < 2:
+				said_win += 1
+				_chat(w.id, "win", 2, 12.0)
 		Game.unlocked = maxi(Game.unlocked, mission + 1)
 		Game.save_settings()
 
@@ -978,7 +1030,7 @@ func _show_results() -> void:
 		squad_txt.append("%s %s" % [Game.character(w.id).callsign, "OK" if not w.gone else "retreated"])
 	var lines := [
 		"Enemies down: %d     Hits: %d     Accuracy: %d%%" % [kills, hits, roundi(acc)],
-		"Shield left: %d%%     Rings: %d / %d" % [roundi(shield), rings_passed, rings_total],
+		"Shield left: %d%%     Rings: %d / %d" % [roundi(100.0 * shield / max_shield), rings_passed, rings_total],
 		"Squad: " + ",  ".join(squad_txt),
 	]
 	if mission == 1 and rings_passed == rings_total:
@@ -988,7 +1040,7 @@ func _show_results() -> void:
 	if mission == 1:
 		items.append(["Next: Mission 2", func():
 			Game.mission_id = 2
-			Game.go("mission")])
+			Game.go("squad_select")])
 	items.append(["Mission select", func(): Game.go("briefing")])
 	items.append(["Main menu", func(): Game.go("main_menu")])
 	_show_menu("MISSION COMPLETE", items, lines)

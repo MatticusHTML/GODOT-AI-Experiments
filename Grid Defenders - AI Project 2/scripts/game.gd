@@ -3,9 +3,10 @@ extends Node
 
 const SETTINGS_PATH := "user://settings.cfg"
 
-## The one pilot you can fly in this rough draft, and the default squad of NPC wingmen.
-const PLAYABLE := ["juno"]
+## The default pilot and squad of NPC wingmen (any of the 16 can be picked on the squad select screen).
+const DEFAULT_PILOT := "juno"
 const DEFAULT_SQUAD := ["ines", "pixel", "ozzo"]
+const STAT_NAMES := ["armor", "speed", "handling", "firepower"]
 
 var characters: Array = []          # dictionaries from data/characters.json
 var by_id: Dictionary = {}
@@ -17,6 +18,7 @@ var shortlist: Array = []           # character ids the dev marked in the roster
 var master_volume := 0.8
 var unlocked := 1                   # highest mission unlocked
 var last_result: Dictionary = {}
+var chatter: Dictionary = {}        # pilot id -> {moment: line}, from data/chatter.json
 
 
 func _ready() -> void:
@@ -33,14 +35,22 @@ func _load_characters() -> void:
 		characters = data
 		for c in characters:
 			by_id[c.id] = c
+	var ch = JSON.parse_string(FileAccess.get_file_as_string("res://data/chatter.json"))
+	if ch is Dictionary:
+		chatter = ch.get("lines", {})
 
 
 func character(id: String) -> Dictionary:
 	return by_id.get(id, {})
 
 
+var _portraits: Dictionary = {}     # kept loaded: the HUD draws them every frame without holding on to them
+
+
 func portrait(id: String) -> Texture2D:
-	return load("res://assets/portraits/%s.webp" % id)
+	if not _portraits.has(id):
+		_portraits[id] = load("res://assets/portraits/%s.webp" % id)
+	return _portraits[id]
 
 
 func ship_art(id: String) -> Texture2D:
@@ -62,6 +72,27 @@ func voice_path(id: String, n: int) -> String:
 	return "res://assets/voices/%s_%d.ogg" % [id, n]
 
 
+## A pilot's ship stats, 1 to 5 each: armor, speed, handling, firepower.
+func stats(id: String) -> Dictionary:
+	return character(id).get("ship", {}).get("stats", {"armor": 3, "speed": 3, "handling": 3, "firepower": 3})
+
+
+## A squad radio line for one moment ("tail", "saved", "win"...; see data/chatter.json). Empty if there is none.
+func chatter_text(id: String, moment: String) -> String:
+	return clean_line(str(chatter.get(id, {}).get(moment, "")))
+
+
+func chatter_voice(id: String, moment: String) -> String:
+	return "res://assets/voices/chatter/%s_%s.ogg" % [id, moment]
+
+
+## Squad is valid when it has 3 different pilots and none of them is the player.
+func set_squad(new_pilot: String, new_squad: Array) -> void:
+	pilot = new_pilot
+	squad = new_squad.duplicate()
+	save_settings()
+
+
 func go(scene: String) -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/%s.tscn" % scene)
@@ -77,6 +108,11 @@ func _load_settings() -> void:
 	shortlist = cfg.get_value("ui", "shortlist", [])
 	master_volume = float(cfg.get_value("audio", "master", 0.8))
 	unlocked = int(cfg.get_value("progress", "unlocked", 1))
+	var p := str(cfg.get_value("squad", "pilot", DEFAULT_PILOT))
+	var s: Array = cfg.get_value("squad", "wingmen", DEFAULT_SQUAD)
+	if by_id.has(p) and s.size() == 3 and not s.has(p) and s.all(func(x): return by_id.has(x)):
+		pilot = p
+		squad = s.duplicate()
 
 
 func save_settings() -> void:
@@ -85,6 +121,8 @@ func save_settings() -> void:
 	cfg.set_value("ui", "shortlist", shortlist)
 	cfg.set_value("audio", "master", master_volume)
 	cfg.set_value("progress", "unlocked", unlocked)
+	cfg.set_value("squad", "pilot", pilot)
+	cfg.set_value("squad", "wingmen", squad)
 	cfg.save(SETTINGS_PATH)
 
 
@@ -125,6 +163,7 @@ func _setup_input() -> void:
 
 var font_display: Font
 var font_body: Font
+var font_mono: Font                 # the radio and HUD readouts
 
 
 func _setup_theme() -> void:
@@ -135,6 +174,10 @@ func _setup_theme() -> void:
 	var body := SystemFont.new()
 	body.font_names = PackedStringArray(["Bahnschrift", "Segoe UI", "Sans-Serif"])
 	font_body = body
+	var mono := SystemFont.new()
+	mono.font_names = PackedStringArray(["Cascadia Mono", "Consolas", "Lucida Console", "Monospace"])
+	mono.font_weight = 600
+	font_mono = mono
 	var theme := Theme.new()
 	theme.default_font = body
 	theme.default_font_size = 18

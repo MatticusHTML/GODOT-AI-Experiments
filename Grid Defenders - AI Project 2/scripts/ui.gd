@@ -16,6 +16,13 @@ static func label(text: String, size := 18, color := Color.WHITE, display := fal
 	return l
 
 
+## A label in the mono "tech readout" font used by the radio and the HUD.
+static func mono(text: String, size := 14, color := Color.WHITE, outline := 0) -> Label:
+	var l := label(text, size, color, false, outline, Color(0, 0, 0, 0.75))
+	l.add_theme_font_override("font", Game.font_mono)
+	return l
+
+
 static func box(bg: Color, border := Color(0, 0, 0, 0), border_w := 0, radius := 0, pad := 0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg

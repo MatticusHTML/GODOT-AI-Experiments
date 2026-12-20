@@ -18,6 +18,7 @@
     "ship": {
       "name": "Bulwark",
       "class": "Heavy interceptor",
+      "stats": {"armor": 5, "speed": 2, "handling": 2, "firepower": 4},
       "description": "A thick armored wedge with a slab of front plating and twin heavy cannons. Slow to turn, but it shrugs off hits that would scrap anything else. Like its pilot.",
       "colors": ["#4a4f57", "#d9a441"],
       "prompt": "a heavy armored wedge-shaped interceptor with a thick slab of front armor plating, twin heavy cannons under the nose, short stubby wings, gunmetal grey hull with amber hazard stripes and scuffed paint"
@@ -42,6 +43,7 @@
     "ship": {
       "name": "Tidebreaker",
       "class": "Agile fighter",
+      "stats": {"armor": 2, "speed": 4, "handling": 5, "firepower": 3},
       "description": "A surfboard-shaped hull with swept-forward wings and a tall fin. Twitchy, fast and happiest upside down.",
       "colors": ["#2ec4b6", "#ff7f6b"],
       "prompt": "a sleek agile fighter with a long surfboard-shaped fuselage, swept-forward wings, a single tall tail fin, teal hull with coral wave-pattern paint and a bubble canopy"
@@ -66,6 +68,7 @@
     "ship": {
       "name": "Cairn",
       "class": "Gunship",
+      "stats": {"armor": 5, "speed": 1, "handling": 2, "firepower": 5},
       "description": "A slab-built gunship that looks like a stack of river stones with engines bolted on. Glowing green seams, enormous guns, zero hurry.",
       "colors": ["#6b6f68", "#7fa35a"],
       "prompt": "a bulky gunship built from stacked rounded stone-like armor slabs with glowing moss-green seams between them, large cannons, heavy engines, grey and green"
@@ -90,6 +93,7 @@
     "ship": {
       "name": "Bitrunner",
       "class": "Scout",
+      "stats": {"armor": 2, "speed": 5, "handling": 4, "firepower": 2},
       "description": "A tiny boxy craft with four stubby thrusters and a screen on the front that shows Pixel's mood as a pixel face.",
       "colors": ["#ffd23f", "#2b2d42"],
       "prompt": "a tiny cube-shaped scout craft with four stubby thrusters at the corners and a small screen on the front showing a simple smiling pixel face, bright yellow with black stripes"
@@ -114,6 +118,7 @@
     "ship": {
       "name": "Lifeline",
       "class": "Support",
+      "stats": {"armor": 3, "speed": 3, "handling": 3, "firepower": 3},
       "description": "A rounded white support craft with a ring of docked repair drones. It patches up the squad mid-fight. Its guns are mostly a formality.",
       "colors": ["#f2f2f2", "#7ee0b0"],
       "prompt": "a rounded white support spacecraft with a ring of small docked repair drones around its middle, mint-green chevron markings, soft lights, friendly shape"
@@ -138,6 +143,7 @@
     "ship": {
       "name": "Afterglow",
       "class": "Stealth striker",
+      "stats": {"armor": 2, "speed": 4, "handling": 4, "firepower": 4},
       "description": "A crescent-moon fighter in violet and gold that trails glowing light ribbons. Stolen, obviously. Repainted, obviously.",
       "colors": ["#6d3fc0", "#f2c14e"],
       "prompt": "a crescent-moon-shaped stealth fighter with curved blade-like wings, deep violet hull with elegant gold trim, glowing light ribbons trailing from the wing tips"
@@ -162,6 +168,7 @@
     "ship": {
       "name": "Old Faithful",
       "class": "Vintage fighter",
+      "stats": {"armor": 3, "speed": 3, "handling": 4, "firepower": 3},
       "description": "A riveted antique fighter in cream and racing green with nose-art stars for every record. Older than most of the squad, faster than all of them.",
       "colors": ["#efe6cf", "#2f6b47"],
       "prompt": "a vintage riveted space fighter with exposed rivets and old-fashioned racing lines, cream and racing-green paint, a row of painted stars on the nose, twin jet engines"
@@ -186,6 +193,7 @@
     "ship": {
       "name": "Whisper",
       "class": "Electronic warfare",
+      "stats": {"armor": 2, "speed": 4, "handling": 3, "firepower": 3},
       "description": "A flat dark-blue craft bristling with antennas and sensor dishes. It blinds enemy radar, and sometimes friendly radar too.",
       "colors": ["#1d2b53", "#4f7cff"],
       "prompt": "a flat stealthy dark-blue spacecraft covered in antenna arrays and small radar dishes, scanning blue lights along the edges, angular low profile"
@@ -210,6 +218,7 @@
     "ship": {
       "name": "Skaldbreaker",
       "class": "Bomber",
+      "stats": {"armor": 4, "speed": 2, "handling": 2, "firepower": 5},
       "description": "A chunky heavy bomber with twin rocket pods and two forward prongs. Frost blue and iron grey, and loud in every sense.",
       "colors": ["#5c6b7a", "#8fd3ff"],
       "prompt": "a chunky heavy bomber spacecraft with two big rocket pods and two forward-pointing armored prongs, iron-grey hull with frost-blue angular markings, large exhausts"
@@ -234,6 +243,7 @@
     "ship": {
       "name": "Ninefold",
       "class": "Command drone",
+      "stats": {"armor": 3, "speed": 3, "handling": 3, "firepower": 3},
       "description": "A sleek white ring with a glowing core floating in its center. Nine does not ride in this ship. Nine is the ship.",
       "colors": ["#f5f7fa", "#7ff9ff"],
       "prompt": "a sleek white ring-shaped spacecraft with a glowing cyan sphere floating in the center of the ring, clean minimal design, soft light"
@@ -258,6 +268,7 @@
     "ship": {
       "name": "Bubblewing",
       "class": "Light fighter",
+      "stats": {"armor": 2, "speed": 4, "handling": 5, "firepower": 2},
       "description": "A round bubble cockpit with stubby fins, in tangerine and lilac. The cockpit is full of water, so Zuzu can breathe.",
       "colors": ["#ff9f43", "#c8a2ff"],
       "prompt": "a small round spacecraft that is mostly a big water-filled glass bubble cockpit with stubby fins and a little engine, tangerine orange and lilac paint, playful and cute"
@@ -282,6 +293,7 @@
     "ship": {
       "name": "Redline",
       "class": "Racer-fighter",
+      "stats": {"armor": 2, "speed": 5, "handling": 4, "firepower": 3},
       "description": "A needle-thin crimson fighter with a long nose and tiny swept wings. Built for one thing: being first.",
       "colors": ["#e63946", "#f1faee"],
       "prompt": "a needle-thin crimson racer-fighter with a very long pointed nose, tiny swept-back wings, a white racing stripe down the middle and a single big engine, polished glossy paint"
@@ -306,6 +318,7 @@
     "ship": {
       "name": "Kite",
       "class": "Tactical command",
+      "stats": {"armor": 3, "speed": 3, "handling": 4, "firepower": 3},
       "description": "A wide flat delta with prism-colored panel edges and sensor fins. It paints targets for the whole squad, in color-coded order.",
       "colors": ["#ffffff", "#ff5fa2"],
       "prompt": "a wide flat delta-wing spacecraft with sensor fins, white hull with panel edges in a prismatic rainbow gradient, clean and colorful, glowing target markers"
@@ -330,6 +343,7 @@
     "ship": {
       "name": "Anvil",
       "class": "Salvage brawler",
+      "stats": {"armor": 4, "speed": 2, "handling": 3, "firepower": 4},
       "description": "An asymmetric hauler-fighter made of mismatched panels, with four grabber arms folded underneath. No two bolts match. It has never broken down.",
       "colors": ["#6b7a3a", "#b5562c"],
       "prompt": "an asymmetric bolted-together spacecraft made of mismatched armor panels, olive and rust colors, four mechanical grabber arms folded underneath, exposed pipes and patched welds"
@@ -354,6 +368,7 @@
     "ship": {
       "name": "Dust Devil",
       "class": "Brawler",
+      "stats": {"armor": 3, "speed": 4, "handling": 3, "firepower": 4},
       "description": "A rust-orange spiky fighter wrapped in welded scrap armor, with storm-swirl paint and exposed engines. It sounds like a sandstorm with a grudge.",
       "colors": ["#b5481f", "#f2b880"],
       "prompt": "an aggressive spiky fighter covered in welded scrap armor plates, rust-orange paint with sandstorm swirl graphics, exposed glowing engines, rough and fast-looking"
@@ -378,6 +393,7 @@
     "ship": {
       "name": "Chime",
       "class": "Pathfinder",
+      "stats": {"armor": 2, "speed": 4, "handling": 4, "firepower": 3},
       "description": "A tuning-fork-shaped crystal ship, translucent ice blue, with a resonant core that hums a note only Selk can hear.",
       "colors": ["#a8dadc", "#e0fbfc"],
       "prompt": "a translucent ice-blue crystal spacecraft shaped like a tuning fork with two long prongs, a glowing resonant core at the base, faceted surfaces refracting light"
