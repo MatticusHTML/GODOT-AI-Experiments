@@ -34,3 +34,4 @@
 2026-12-17 23:56:39 ok    menu:menu_arcade  362 KB  31s  in=75 out=1132
 2026-12-17 23:56:51 ok    menu:menu_deep  30 KB  23s  in=65 out=1132
 2026-12-17 23:56:59 ok    menu:menu_hangar  227 KB  32s  in=77 out=1132
+2026-12-20 alien factions | gpt-image-2.6-sunburst 1536x1024 high | brood in=172 out=1372 | null in=168 out=1372 | rustmaw in=160 out=1372 | eclipse in=170 out=1372

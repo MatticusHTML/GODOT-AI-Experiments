@@ -190,3 +190,7 @@
 2026-12-19T20:07:40 | job=chatter | grek_lead_down | eleven_v4 | chars=47 | billed=? | running_chars=9242 | cap=9500 
 2026-12-19T20:07:42 | job=chatter | mars_lead_down | eleven_v4 | chars=57 | billed=? | running_chars=9299 | cap=9500 
 2026-12-19T20:07:44 | job=chatter | selk_lead_down | eleven_v4 | chars=51 | billed=? | running_chars=9350 | cap=9500 
+2026-12-19T22:53:20 | job=factions | brood | eleven_v4 | chars=58 | billed=? | voice=Ian - Strange and Distorted Alien
+2026-12-19T22:53:26 | job=factions | null | eleven_v4 | chars=72 | billed=? | voice=Rysa - Everyday AI Assistant
+2026-12-19T22:53:33 | job=factions | rustmaw | eleven_v4 | chars=66 | billed=? | voice=Villain - Harsh, Abrasive, and Volatile
+2026-12-19T22:53:38 | job=factions | eclipse | eleven_v4 | chars=57 | billed=? | voice=Kristen - Cold Evil Queen Villain

@@ -1,0 +1,40 @@
+{
+  "top3": [
+    "A real painted sky for every mission: a 360-degree nebula or galaxy panorama (Godot's PanoramaSkyMaterial) instead of flat black with dots. One picture per mission changes the whole mood.",
+    "Speed dust: tiny streaks of space dust that rush past the camera, faster when you boost. On-rails shooters live on the feeling of speed, and right now nothing tells you how fast you're going.",
+    "Big things in the distance: a proper Earth with a glowing atmosphere rim, a burning sun with lens glare, a ringed gas giant, a space station, and huge friendly carriers fighting far away."
+  ],
+  "groups": [
+    {"title": "The sky", "items": [
+      {"name": "Painted panoramas", "text": "One 360 sky per mission: the Moon's far side with the Milky Way band, a sunset Earth orbit, a green Brood nebula, a red Null Concord grid. Can be generated as pictures or built from the asset library."},
+      {"name": "Layered stars", "text": "Three layers of stars at different distances that drift at different speeds (parallax), plus a few bright twinkling ones."},
+      {"name": "Nebula clouds you fly through", "text": "Godot's volumetric fog boxes, colored per level. Flying through a glowing cloud with lasers lighting it up looks great."}
+    ]},
+    {"title": "Speed and motion", "items": [
+      {"name": "Space dust and streaks", "text": "Particles that stream past the camera and stretch into lines when you boost."},
+      {"name": "Warp-in and warp-out", "text": "Start each mission dropping out of a warp tunnel, end it by jumping away. Ten seconds each, huge payoff."},
+      {"name": "Camera feel", "text": "A little shake on hits and explosions, a slight zoom-out on boost, and a tiny tilt when you bank."}
+    ]},
+    {"title": "Big set pieces", "items": [
+      {"name": "Planets that look real", "text": "Textured Earth and Moon with an atmosphere glow shader, slowly turning. A ringed gas giant for a later mission."},
+      {"name": "A sun", "text": "A bright sun with glow and lens flare that lights the ships from one side (it gives the ships proper highlights and shadows)."},
+      {"name": "Battles in the background", "text": "Friendly carriers and enemy cruisers trading fire far away, with tracers and explosions you never have to fight. It makes the war feel big."},
+      {"name": "Stations and wrecks", "text": "A space station to fly through, wrecked ships drifting, a debris field from an earlier fight."}
+    ]},
+    {"title": "Ground and terrain", "items": [
+      {"name": "A real Moon surface", "text": "Craters, ridges and canyons instead of a flat grey plane, with small bases, antennas and lights. A canyon run would be a great Mission 1 moment."},
+      {"name": "Living ocean for Mission 2", "text": "Animated waves with sun glints, spray when you fly low, and sea platforms with blinking lights."}
+    ]},
+    {"title": "Faction-flavored zones", "items": [
+      {"name": "Vhorr Brood", "text": "A hive asteroid with glowing green tunnels to fly into, wet organic walls, eggs that hatch as you pass."},
+      {"name": "Null Concord", "text": "A clean black void with a red laser lattice that slides into new shapes, like flying inside a machine."},
+      {"name": "Rustmaw Clans", "text": "A junkyard of wrecked ships, swinging chains, sparks and smoke, a scrap fortress at the end."},
+      {"name": "Eclipse Choir", "text": "A sun going dark: the level slowly dims as the halo burns, and the light comes back when you win."}
+    ]},
+    {"title": "Light and polish", "items": [
+      {"name": "Color grading per mission", "text": "Each mission gets its own color mood (cold blue Moon, warm orange sunset, sick green Brood space)."},
+      {"name": "Better glow", "text": "Lasers, engines and explosions light up the ships around them, and the glow settings get tuned so bright things really pop."},
+      {"name": "Explosions", "text": "Real fireballs with smoke and flying debris instead of the current simple flashes."}
+    ]}
+  ]
+}

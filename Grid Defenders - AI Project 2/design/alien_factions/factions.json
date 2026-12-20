@@ -1,0 +1,61 @@
+{
+  "_about": "Four proposed enemy factions for Grid Defenders. Original designs. Each has a ship design language (the common theme every ship of theirs shares), two sample ships built in Blender (tools/alien_ships.py), one concept painting and one voice line.",
+  "factions": [
+    {
+      "key": "brood",
+      "name": "The Vhorr Brood",
+      "tagline": "The hunger between the stars.",
+      "pitch": "A hive of living starships. Nothing they fly was built: every ship was grown, hatched and fed. The Brood don't conquer worlds, they eat them, and Earth just started to smell like dinner.",
+      "fights_like": "Swarms. Lots of small fast fighters that rush you from every side, while big brood-carriers hang back and hatch more of them. Kill the carriers or the swarm never ends.",
+      "theme": ["No straight lines: everything is curved, segmented and organic", "Bone and chitin armor plates over soft glowing sacs", "Forward mandibles and prongs instead of guns", "Acid-green glow from veins, eyes and egg pods", "Membrane wings that twitch"],
+      "colors": [["Bone", "#d8cfb0"], ["Chitin", "#3a2f2a"], ["Acid glow", "#9dff3a"], ["Flesh", "#b4506a"]],
+      "ships": [
+        {"key": "gnasher", "name": "Gnasher", "role": "Swarm fighter", "text": "A beetle the size of a fighter jet. Two hooked mandibles in front, a glowing sac in its belly that spits acid, and four membrane wings that buzz. Comes in packs of twenty."},
+        {"key": "broodmaw", "name": "Broodmaw", "role": "Brood carrier", "text": "A swollen flying womb wrapped in bone ribs, with rows of glowing egg pods along its back. Every few seconds a pod bursts and a new Gnasher crawls out."}
+      ],
+      "voice": {"id": "D2jw4N9m4xePLTQ3IHjU", "name": "Ian - Strange and Distorted Alien", "line": "The hive is hungry. Your little world... smells like food.", "effect": "pitched-down double voice and a wet chorus, like many mouths at once"}
+    },
+    {
+      "key": "null",
+      "name": "The Null Concord",
+      "tagline": "Life is an error. Errors get corrected.",
+      "pitch": "A machine intelligence that ran the numbers and decided every living thing is a mistake. Calm, polite, perfectly logical, and it will delete Earth the way you delete a typo.",
+      "fights_like": "Precise formations and laser grids. They move in perfect patterns you can learn, they never miss twice, and their ships split apart and re-form when you shoot them.",
+      "theme": ["Perfect geometry: cubes, octahedrons, rings and slabs", "Separate floating segments held together by thin red light", "Polished black glass with white hairline edges", "One glowing red eye on every ship", "Silent: no flames, just a hum"],
+      "colors": [["Obsidian", "#101114"], ["Gunmetal", "#3c4048"], ["Signal red", "#ff2a2a"], ["Edge white", "#e8e8e8"]],
+      "ships": [
+        {"key": "cipher", "name": "Cipher", "role": "Interceptor", "text": "A floating black octahedron with a red eye, circled by four blade segments that orbit it. The blades lock forward to fire and spin out like a saw when it rams."},
+        {"key": "monolith", "name": "Monolith", "role": "Heavy warden", "text": "A tall black slab inside a ring of floating shards, with one huge red eye. The shards peel off to shield it, and the eye charges a beam that sweeps the screen."}
+      ],
+      "voice": {"id": "CLMEztAZ6BwLQFowkFdt", "name": "Rysa - Everyday AI Assistant", "line": "Organic error detected. Correction has begun. You will be... simplified.", "effect": "robotised and bit-crushed with a short metallic echo, calm and polite"}
+    },
+    {
+      "key": "rustmaw",
+      "name": "The Rustmaw Clans",
+      "tagline": "Everything you own is spare parts.",
+      "pitch": "Space raiders who weld their ships together out of whatever they stole last week. Loud, greedy and brutal. They could be the 'raiders' that already took the Lunar Gate, so they'd fit the first missions with no story changes.",
+      "fights_like": "Rams, harpoons and chaos. Ships with no two parts alike, saw blades, harpoons that reel your wingmen in, and big ramming ships that try to bite you in half. Shoot off their loose armor panels.",
+      "theme": ["Scrap: mismatched panels, welded seams, bolted-on armor", "Shark jaws painted on every nose", "Saw blades, spikes, harpoons and chains", "Yellow and black hazard stripes", "Too-big engines that spit orange fire and smoke"],
+      "colors": [["Rust", "#8a4b2a"], ["Hazard yellow", "#f2b91f"], ["Blood red", "#b3202a"], ["Scrap steel", "#6b6f74"]],
+      "ships": [
+        {"key": "gutter", "name": "Gutter", "role": "Raider fighter", "text": "A junk wedge with an engine far too big for it, a painted shark mouth, a spinning saw on one side and a harpoon on the other. No two Gutters look alike."},
+        {"key": "scrapjaw", "name": "Scrapjaw", "role": "Boarding ram", "text": "A flying crusher. Two enormous steel jaws in front that snap shut, chained armor plates, and harpoon guns that drag ships into its mouth."}
+      ],
+      "voice": {"id": "TDTTIZEngvvWARkECefs", "name": "Villain - Harsh, Abrasive, and Volatile", "line": "Nice ships, Grid! We'll take 'em. And whatever's still inside 'em!", "effect": "crackly pirate radio"}
+    },
+    {
+      "key": "eclipse",
+      "name": "The Eclipse Choir",
+      "tagline": "When the last star goes out, we sing.",
+      "pitch": "A cult that worships the darkness between stars and travels the galaxy putting out suns. Elegant, quiet and calm, they sing as they attack. Earth's sun is next on their list.",
+      "fights_like": "Slow and eerie. They glide in on long sails, dim the lights of the level, and fire curving beams that bend toward you. Their big ships make the screen go dark until you break the halo.",
+      "theme": ["Tall black cathedral spires", "Long curved sails like scythe blades", "A halo ring of pale light on every ship", "Black eclipse discs with a burning white rim", "Graceful, slow and silent"],
+      "colors": [["Void black", "#0b0a12"], ["Deep violet", "#3b1f5e"], ["Corona white", "#f3ecff"], ["Violet glow", "#b77bff"]],
+      "ships": [
+        {"key": "mourner", "name": "Mourner", "role": "Blade fighter", "text": "A thin black spire with two curved scythe sails and a small halo above it. It glides sideways and slices with its sails when it passes you."},
+        {"key": "cantor", "name": "Cantor", "role": "Cathedral ship", "text": "A flying gothic cathedral with a giant halo ring around a black eclipse disc. While the halo burns, the whole level gets darker."}
+      ],
+      "voice": {"id": "Qbw4VpyUrHEG7NigKzty", "name": "Kristen - Cold Evil Queen Villain", "line": "When the last star goes out... we will sing you to sleep.", "effect": "one voice turned into a choir, with a cathedral echo"}
+    }
+  ]
+}

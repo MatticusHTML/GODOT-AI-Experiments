@@ -45,3 +45,17 @@
 - Why the new lines were silent in game: the 176 radio clips had never been imported by Godot in this folder (the
   tests ran on a copy), so the game couldn't find them and only showed subtitles. They are imported now, and both
   Play .bat files now run Godot's quick import every time, so newly added sounds are picked up automatically.
+
+## Round 3 (2026-12-20): Alien faction propositions
+
+| What | Route | Amount |
+|---|---|---|
+| 4 concept paintings, 1536x1024, high quality (gpt-image-2.6-sunburst) | OpenAI images API | **4 calls**, 670 input + 5,488 output tokens, no redos |
+| 4 faction voice lines (eleven_v4), stock library voices + ffmpeg effects | ElevenLabs plain API, `tools/make_faction_voices.py` | **253 characters** |
+| 8 sample ships | Blender, built by code (`tools/blender/alien_ships.py`) | no cost |
+
+- Images: at the listed rate of about $30 per million output tokens that is roughly **17 cents** for all four
+  (estimate from the token counts above, not from the bill). Token counts: `design/alien_factions/_image_run.log` (local).
+- Voices: about **130 credits** at the usual 0.51 per character (the key can't read the balance). Logged in
+  `design/spend_log.txt` as `job=factions`. Voices used: Ian (Brood), Rysa (Null Concord), "Villain - Harsh" (Rustmaw),
+  Kristen (Eclipse Choir), all stock ElevenLabs library voices.

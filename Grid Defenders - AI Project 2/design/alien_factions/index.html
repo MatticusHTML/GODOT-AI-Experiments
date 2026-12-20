@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Grid Defenders - Alien faction propositions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: dark; }
+body { margin:0; background:#07080d; color:#dfe4ee; font:16px/1.55 "Segoe UI", Bahnschrift, sans-serif; }
+header { padding:42px 6vw 18px; background:linear-gradient(#141a2e,#07080d); }
+header h1 { margin:0; font:800 42px Bahnschrift, "Segoe UI", sans-serif; letter-spacing:1px; }
+header p { max-width:900px; color:#aab3c5; }
+nav { position:sticky; top:0; z-index:5; background:#07080dee; padding:12px 6vw; border-bottom:1px solid #1d2335; }
+nav a { margin-right:22px; font-weight:700; text-decoration:none; }
+nav a.env { color:#9fd3ff; }
+section { padding:34px 6vw 46px; border-bottom:1px solid #1d2335; }
+.head h2 { margin:0; font:800 36px Bahnschrift, sans-serif; color:var(--accent); }
+.tag { margin:2px 0 16px; font-style:italic; color:#c8cfdd; }
+.concept { width:100%; border-radius:10px; box-shadow:0 0 0 1px #ffffff18, 0 10px 40px #000; }
+.cols { display:grid; grid-template-columns:1fr 1fr; gap:34px; margin-top:18px; }
+h3 { margin:18px 0 6px; font-size:14px; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent, #9fd3ff); }
+ul { margin:0; padding-left:20px; }
+.swatches { margin-top:14px; display:flex; flex-wrap:wrap; gap:12px; font-size:13px; color:#aab3c5; }
+.sw i { display:inline-block; width:18px; height:18px; border-radius:4px; vertical-align:-4px; margin-right:6px;
+  box-shadow:0 0 0 1px #ffffff30; }
+code { color:#6f7890; }
+.voice { display:flex; gap:18px; align-items:center; margin:22px 0 6px; padding:14px 18px; border-radius:10px;
+  background:#0f1320; border-left:4px solid var(--accent); }
+.voice button { flex:none; padding:10px 16px; border:0; border-radius:8px; background:var(--accent); color:#000;
+  font-weight:800; cursor:pointer; }
+.voice q { display:block; font-size:19px; color:#fff; }
+.voice small { color:#8892a8; }
+.ships { display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+.ship { background:#0d1019; border-radius:10px; padding:12px; box-shadow:0 0 0 1px #ffffff12; }
+.ship .hero { width:100%; border-radius:6px; }
+.views { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:6px; }
+.views img { width:100%; border-radius:4px; opacity:.85; } .views img:hover { opacity:1; }
+.ship h4 { margin:10px 0 2px; font-size:20px; } .ship h4 span { font-size:13px; color:var(--accent); margin-left:8px; }
+.ship p { margin:0; color:#b6bdcc; }
+.lineup { width:100%; margin-top:20px; border-radius:10px; opacity:.95; }
+.ideas { display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:22px; }
+.idea { background:#0d1019; border-radius:10px; padding:6px 20px 16px; box-shadow:0 0 0 1px #ffffff12; }
+.idea li { margin:8px 0; color:#c4cad8; } .idea b { color:#fff; }
+.top3 { background:#10203a; border-radius:10px; padding:14px 20px; margin-bottom:22px; }
+footer { padding:26px 6vw 60px; color:#7d869b; font-size:14px; }
+@media (max-width:900px) { .cols, .ships { grid-template-columns:1fr; } }
+</style></head><body>
+<header>
+  <h1>ALIEN FACTION PROPOSITIONS</h1>
+  <p>Four evil alien factions for Grid Defenders. Each one has its own ship theme, so you can tell who you're fighting
+  from the silhouette alone: <b>living beasts</b>, <b>perfect machines</b>, <b>flying scrap</b> and <b>black cathedrals</b>.
+  Every faction comes with a concept painting, two sample ships built in Blender, and one voice line. Click any
+  picture to see it full size. Pick the ones you like (one, a few, or all four as different acts of the campaign).</p>
+</header>
+<nav><a href="#brood" style="color:#9dff3a">The Vhorr Brood</a> <a href="#null" style="color:#ff2a2a">The Null Concord</a> <a href="#rustmaw" style="color:#b3202a">The Rustmaw Clans</a> <a href="#eclipse" style="color:#f3ecff">The Eclipse Choir</a> <a class="env" href="#environment">Space environment ideas</a></nav>
+
+  <section id="brood" style="--accent:#9dff3a">
+    <div class="head">
+      <h2>The Vhorr Brood</h2>
+      <p class="tag">"The hunger between the stars."</p>
+    </div>
+    <a href="concept/brood.jpg" target="_blank"><img class="concept" src="concept/brood.jpg" alt="concept art"></a>
+    <div class="cols">
+      <div>
+        <h3>Who they are</h3><p>A hive of living starships. Nothing they fly was built: every ship was grown, hatched and fed. The Brood don&#x27;t conquer worlds, they eat them, and Earth just started to smell like dinner.</p>
+        <h3>How they fight</h3><p>Swarms. Lots of small fast fighters that rush you from every side, while big brood-carriers hang back and hatch more of them. Kill the carriers or the swarm never ends.</p>
+      </div>
+      <div>
+        <h3>Ship theme: what every ship of theirs shares</h3><ul><li>No straight lines: everything is curved, segmented and organic</li><li>Bone and chitin armor plates over soft glowing sacs</li><li>Forward mandibles and prongs instead of guns</li><li>Acid-green glow from veins, eyes and egg pods</li><li>Membrane wings that twitch</li></ul>
+        <div class="swatches"><span class="sw"><i style="background:#d8cfb0"></i>Bone <code>#d8cfb0</code></span><span class="sw"><i style="background:#3a2f2a"></i>Chitin <code>#3a2f2a</code></span><span class="sw"><i style="background:#9dff3a"></i>Acid glow <code>#9dff3a</code></span><span class="sw"><i style="background:#b4506a"></i>Flesh <code>#b4506a</code></span></div>
+      </div>
+    </div>
+    <div class="voice">
+      <button onclick="play('brood')">&#9654; Play voice line</button>
+      <div><q>The hive is hungry. Your little world... smells like food.</q><small>Voice: Ian - Strange and Distorted Alien (ElevenLabs library) + pitched-down double voice and a wet chorus, like many mouths at once</small></div>
+      <audio id="a_brood" src="voice/brood.ogg" preload="auto"></audio>
+    </div>
+    <h3>Sample ships (built in Blender, ready to drop in the game)</h3>
+    <div class="ships">
+      <div class="ship">
+        <a href="ships/gnasher_hero.jpg" target="_blank"><img class="hero" src="ships/gnasher_hero.jpg" alt="Gnasher"></a>
+        <div class="views"><a href="ships/gnasher_front.jpg" target="_blank"><img src="ships/gnasher_front.jpg" alt="front"></a><a href="ships/gnasher_side.jpg" target="_blank"><img src="ships/gnasher_side.jpg" alt="side"></a><a href="ships/gnasher_top.jpg" target="_blank"><img src="ships/gnasher_top.jpg" alt="top"></a><a href="ships/gnasher_back.jpg" target="_blank"><img src="ships/gnasher_back.jpg" alt="back"></a></div>
+        <h4>Gnasher <span>Swarm fighter</span></h4>
+        <p>A beetle the size of a fighter jet. Two hooked mandibles in front, a glowing sac in its belly that spits acid, and four membrane wings that buzz. Comes in packs of twenty.</p>
+      </div>
+      <div class="ship">
+        <a href="ships/broodmaw_hero.jpg" target="_blank"><img class="hero" src="ships/broodmaw_hero.jpg" alt="Broodmaw"></a>
+        <div class="views"><a href="ships/broodmaw_front.jpg" target="_blank"><img src="ships/broodmaw_front.jpg" alt="front"></a><a href="ships/broodmaw_side.jpg" target="_blank"><img src="ships/broodmaw_side.jpg" alt="side"></a><a href="ships/broodmaw_top.jpg" target="_blank"><img src="ships/broodmaw_top.jpg" alt="top"></a><a href="ships/broodmaw_back.jpg" target="_blank"><img src="ships/broodmaw_back.jpg" alt="back"></a></div>
+        <h4>Broodmaw <span>Brood carrier</span></h4>
+        <p>A swollen flying womb wrapped in bone ribs, with rows of glowing egg pods along its back. Every few seconds a pod bursts and a new Gnasher crawls out.</p>
+      </div>
+    </div>
+    <a href="ships/lineup_brood.jpg" target="_blank"><img class="lineup" src="ships/lineup_brood.jpg" alt="both ships"></a>
+  </section>
+  <section id="null" style="--accent:#ff2a2a">
+    <div class="head">
+      <h2>The Null Concord</h2>
+      <p class="tag">"Life is an error. Errors get corrected."</p>
+    </div>
+    <a href="concept/null.jpg" target="_blank"><img class="concept" src="concept/null.jpg" alt="concept art"></a>
+    <div class="cols">
+      <div>
+        <h3>Who they are</h3><p>A machine intelligence that ran the numbers and decided every living thing is a mistake. Calm, polite, perfectly logical, and it will delete Earth the way you delete a typo.</p>
+        <h3>How they fight</h3><p>Precise formations and laser grids. They move in perfect patterns you can learn, they never miss twice, and their ships split apart and re-form when you shoot them.</p>
+      </div>
+      <div>
+        <h3>Ship theme: what every ship of theirs shares</h3><ul><li>Perfect geometry: cubes, octahedrons, rings and slabs</li><li>Separate floating segments held together by thin red light</li><li>Polished black glass with white hairline edges</li><li>One glowing red eye on every ship</li><li>Silent: no flames, just a hum</li></ul>
+        <div class="swatches"><span class="sw"><i style="background:#101114"></i>Obsidian <code>#101114</code></span><span class="sw"><i style="background:#3c4048"></i>Gunmetal <code>#3c4048</code></span><span class="sw"><i style="background:#ff2a2a"></i>Signal red <code>#ff2a2a</code></span><span class="sw"><i style="background:#e8e8e8"></i>Edge white <code>#e8e8e8</code></span></div>
+      </div>
+    </div>
+    <div class="voice">
+      <button onclick="play('null')">&#9654; Play voice line</button>
+      <div><q>Organic error detected. Correction has begun. You will be... simplified.</q><small>Voice: Rysa - Everyday AI Assistant (ElevenLabs library) + robotised and bit-crushed with a short metallic echo, calm and polite</small></div>
+      <audio id="a_null" src="voice/null.ogg" preload="auto"></audio>
+    </div>
+    <h3>Sample ships (built in Blender, ready to drop in the game)</h3>
+    <div class="ships">
+      <div class="ship">
+        <a href="ships/cipher_hero.jpg" target="_blank"><img class="hero" src="ships/cipher_hero.jpg" alt="Cipher"></a>
+        <div class="views"><a href="ships/cipher_front.jpg" target="_blank"><img src="ships/cipher_front.jpg" alt="front"></a><a href="ships/cipher_side.jpg" target="_blank"><img src="ships/cipher_side.jpg" alt="side"></a><a href="ships/cipher_top.jpg" target="_blank"><img src="ships/cipher_top.jpg" alt="top"></a><a href="ships/cipher_back.jpg" target="_blank"><img src="ships/cipher_back.jpg" alt="back"></a></div>
+        <h4>Cipher <span>Interceptor</span></h4>
+        <p>A floating black octahedron with a red eye, circled by four blade segments that orbit it. The blades lock forward to fire and spin out like a saw when it rams.</p>
+      </div>
+      <div class="ship">
+        <a href="ships/monolith_hero.jpg" target="_blank"><img class="hero" src="ships/monolith_hero.jpg" alt="Monolith"></a>
+        <div class="views"><a href="ships/monolith_front.jpg" target="_blank"><img src="ships/monolith_front.jpg" alt="front"></a><a href="ships/monolith_side.jpg" target="_blank"><img src="ships/monolith_side.jpg" alt="side"></a><a href="ships/monolith_top.jpg" target="_blank"><img src="ships/monolith_top.jpg" alt="top"></a><a href="ships/monolith_back.jpg" target="_blank"><img src="ships/monolith_back.jpg" alt="back"></a></div>
+        <h4>Monolith <span>Heavy warden</span></h4>
+        <p>A tall black slab inside a ring of floating shards, with one huge red eye. The shards peel off to shield it, and the eye charges a beam that sweeps the screen.</p>
+      </div>
+    </div>
+    <a href="ships/lineup_null.jpg" target="_blank"><img class="lineup" src="ships/lineup_null.jpg" alt="both ships"></a>
+  </section>
+  <section id="rustmaw" style="--accent:#b3202a">
+    <div class="head">
+      <h2>The Rustmaw Clans</h2>
+      <p class="tag">"Everything you own is spare parts."</p>
+    </div>
+    <a href="concept/rustmaw.jpg" target="_blank"><img class="concept" src="concept/rustmaw.jpg" alt="concept art"></a>
+    <div class="cols">
+      <div>
+        <h3>Who they are</h3><p>Space raiders who weld their ships together out of whatever they stole last week. Loud, greedy and brutal. They could be the &#x27;raiders&#x27; that already took the Lunar Gate, so they&#x27;d fit the first missions with no story changes.</p>
+        <h3>How they fight</h3><p>Rams, harpoons and chaos. Ships with no two parts alike, saw blades, harpoons that reel your wingmen in, and big ramming ships that try to bite you in half. Shoot off their loose armor panels.</p>
+      </div>
+      <div>
+        <h3>Ship theme: what every ship of theirs shares</h3><ul><li>Scrap: mismatched panels, welded seams, bolted-on armor</li><li>Shark jaws painted on every nose</li><li>Saw blades, spikes, harpoons and chains</li><li>Yellow and black hazard stripes</li><li>Too-big engines that spit orange fire and smoke</li></ul>
+        <div class="swatches"><span class="sw"><i style="background:#8a4b2a"></i>Rust <code>#8a4b2a</code></span><span class="sw"><i style="background:#f2b91f"></i>Hazard yellow <code>#f2b91f</code></span><span class="sw"><i style="background:#b3202a"></i>Blood red <code>#b3202a</code></span><span class="sw"><i style="background:#6b6f74"></i>Scrap steel <code>#6b6f74</code></span></div>
+      </div>
+    </div>
+    <div class="voice">
+      <button onclick="play('rustmaw')">&#9654; Play voice line</button>
+      <div><q>Nice ships, Grid! We&#x27;ll take &#x27;em. And whatever&#x27;s still inside &#x27;em!</q><small>Voice: Villain - Harsh, Abrasive, and Volatile (ElevenLabs library) + crackly pirate radio</small></div>
+      <audio id="a_rustmaw" src="voice/rustmaw.ogg" preload="auto"></audio>
+    </div>
+    <h3>Sample ships (built in Blender, ready to drop in the game)</h3>
+    <div class="ships">
+      <div class="ship">
+        <a href="ships/gutter_hero.jpg" target="_blank"><img class="hero" src="ships/gutter_hero.jpg" alt="Gutter"></a>
+        <div class="views"><a href="ships/gutter_front.jpg" target="_blank"><img src="ships/gutter_front.jpg" alt="front"></a><a href="ships/gutter_side.jpg" target="_blank"><img src="ships/gutter_side.jpg" alt="side"></a><a href="ships/gutter_top.jpg" target="_blank"><img src="ships/gutter_top.jpg" alt="top"></a><a href="ships/gutter_back.jpg" target="_blank"><img src="ships/gutter_back.jpg" alt="back"></a></div>
+        <h4>Gutter <span>Raider fighter</span></h4>
+        <p>A junk wedge with an engine far too big for it, a painted shark mouth, a spinning saw on one side and a harpoon on the other. No two Gutters look alike.</p>
+      </div>
+      <div class="ship">
+        <a href="ships/scrapjaw_hero.jpg" target="_blank"><img class="hero" src="ships/scrapjaw_hero.jpg" alt="Scrapjaw"></a>
+        <div class="views"><a href="ships/scrapjaw_front.jpg" target="_blank"><img src="ships/scrapjaw_front.jpg" alt="front"></a><a href="ships/scrapjaw_side.jpg" target="_blank"><img src="ships/scrapjaw_side.jpg" alt="side"></a><a href="ships/scrapjaw_top.jpg" target="_blank"><img src="ships/scrapjaw_top.jpg" alt="top"></a><a href="ships/scrapjaw_back.jpg" target="_blank"><img src="ships/scrapjaw_back.jpg" alt="back"></a></div>
+        <h4>Scrapjaw <span>Boarding ram</span></h4>
+        <p>A flying crusher. Two enormous steel jaws in front that snap shut, chained armor plates, and harpoon guns that drag ships into its mouth.</p>
+      </div>
+    </div>
+    <a href="ships/lineup_rustmaw.jpg" target="_blank"><img class="lineup" src="ships/lineup_rustmaw.jpg" alt="both ships"></a>
+  </section>
+  <section id="eclipse" style="--accent:#f3ecff">
+    <div class="head">
+      <h2>The Eclipse Choir</h2>
+      <p class="tag">"When the last star goes out, we sing."</p>
+    </div>
+    <a href="concept/eclipse.jpg" target="_blank"><img class="concept" src="concept/eclipse.jpg" alt="concept art"></a>
+    <div class="cols">
+      <div>
+        <h3>Who they are</h3><p>A cult that worships the darkness between stars and travels the galaxy putting out suns. Elegant, quiet and calm, they sing as they attack. Earth&#x27;s sun is next on their list.</p>
+        <h3>How they fight</h3><p>Slow and eerie. They glide in on long sails, dim the lights of the level, and fire curving beams that bend toward you. Their big ships make the screen go dark until you break the halo.</p>
+      </div>
+      <div>
+        <h3>Ship theme: what every ship of theirs shares</h3><ul><li>Tall black cathedral spires</li><li>Long curved sails like scythe blades</li><li>A halo ring of pale light on every ship</li><li>Black eclipse discs with a burning white rim</li><li>Graceful, slow and silent</li></ul>
+        <div class="swatches"><span class="sw"><i style="background:#0b0a12"></i>Void black <code>#0b0a12</code></span><span class="sw"><i style="background:#3b1f5e"></i>Deep violet <code>#3b1f5e</code></span><span class="sw"><i style="background:#f3ecff"></i>Corona white <code>#f3ecff</code></span><span class="sw"><i style="background:#b77bff"></i>Violet glow <code>#b77bff</code></span></div>
+      </div>
+    </div>
+    <div class="voice">
+      <button onclick="play('eclipse')">&#9654; Play voice line</button>
+      <div><q>When the last star goes out... we will sing you to sleep.</q><small>Voice: Kristen - Cold Evil Queen Villain (ElevenLabs library) + one voice turned into a choir, with a cathedral echo</small></div>
+      <audio id="a_eclipse" src="voice/eclipse.ogg" preload="auto"></audio>
+    </div>
+    <h3>Sample ships (built in Blender, ready to drop in the game)</h3>
+    <div class="ships">
+      <div class="ship">
+        <a href="ships/mourner_hero.jpg" target="_blank"><img class="hero" src="ships/mourner_hero.jpg" alt="Mourner"></a>
+        <div class="views"><a href="ships/mourner_front.jpg" target="_blank"><img src="ships/mourner_front.jpg" alt="front"></a><a href="ships/mourner_side.jpg" target="_blank"><img src="ships/mourner_side.jpg" alt="side"></a><a href="ships/mourner_top.jpg" target="_blank"><img src="ships/mourner_top.jpg" alt="top"></a><a href="ships/mourner_back.jpg" target="_blank"><img src="ships/mourner_back.jpg" alt="back"></a></div>
+        <h4>Mourner <span>Blade fighter</span></h4>
+        <p>A thin black spire with two curved scythe sails and a small halo above it. It glides sideways and slices with its sails when it passes you.</p>
+      </div>
+      <div class="ship">
+        <a href="ships/cantor_hero.jpg" target="_blank"><img class="hero" src="ships/cantor_hero.jpg" alt="Cantor"></a>
+        <div class="views"><a href="ships/cantor_front.jpg" target="_blank"><img src="ships/cantor_front.jpg" alt="front"></a><a href="ships/cantor_side.jpg" target="_blank"><img src="ships/cantor_side.jpg" alt="side"></a><a href="ships/cantor_top.jpg" target="_blank"><img src="ships/cantor_top.jpg" alt="top"></a><a href="ships/cantor_back.jpg" target="_blank"><img src="ships/cantor_back.jpg" alt="back"></a></div>
+        <h4>Cantor <span>Cathedral ship</span></h4>
+        <p>A flying gothic cathedral with a giant halo ring around a black eclipse disc. While the halo burns, the whole level gets darker.</p>
+      </div>
+    </div>
+    <a href="ships/lineup_eclipse.jpg" target="_blank"><img class="lineup" src="ships/lineup_eclipse.jpg" alt="both ships"></a>
+  </section>
+<section id="environment" style="--accent:#9fd3ff">
+  <div class="head"><h2>Making space look better</h2>
+  <p class="tag">Right now space is a black background, dots for stars, and a grey floor. Here's how to make it look finished.</p></div>
+  <div class="top3"><h3>Where I'd start (biggest difference for the effort)</h3><ol><li>A real painted sky for every mission: a 360-degree nebula or galaxy panorama (Godot&#x27;s PanoramaSkyMaterial) instead of flat black with dots. One picture per mission changes the whole mood.</li><li>Speed dust: tiny streaks of space dust that rush past the camera, faster when you boost. On-rails shooters live on the feeling of speed, and right now nothing tells you how fast you&#x27;re going.</li><li>Big things in the distance: a proper Earth with a glowing atmosphere rim, a burning sun with lens glare, a ringed gas giant, a space station, and huge friendly carriers fighting far away.</li></ol></div>
+  <div class="ideas"><div class='idea'><h3>The sky</h3><ul><li><b>Painted panoramas.</b> One 360 sky per mission: the Moon&#x27;s far side with the Milky Way band, a sunset Earth orbit, a green Brood nebula, a red Null Concord grid. Can be generated as pictures or built from the asset library.</li><li><b>Layered stars.</b> Three layers of stars at different distances that drift at different speeds (parallax), plus a few bright twinkling ones.</li><li><b>Nebula clouds you fly through.</b> Godot&#x27;s volumetric fog boxes, colored per level. Flying through a glowing cloud with lasers lighting it up looks great.</li></ul></div><div class='idea'><h3>Speed and motion</h3><ul><li><b>Space dust and streaks.</b> Particles that stream past the camera and stretch into lines when you boost.</li><li><b>Warp-in and warp-out.</b> Start each mission dropping out of a warp tunnel, end it by jumping away. Ten seconds each, huge payoff.</li><li><b>Camera feel.</b> A little shake on hits and explosions, a slight zoom-out on boost, and a tiny tilt when you bank.</li></ul></div><div class='idea'><h3>Big set pieces</h3><ul><li><b>Planets that look real.</b> Textured Earth and Moon with an atmosphere glow shader, slowly turning. A ringed gas giant for a later mission.</li><li><b>A sun.</b> A bright sun with glow and lens flare that lights the ships from one side (it gives the ships proper highlights and shadows).</li><li><b>Battles in the background.</b> Friendly carriers and enemy cruisers trading fire far away, with tracers and explosions you never have to fight. It makes the war feel big.</li><li><b>Stations and wrecks.</b> A space station to fly through, wrecked ships drifting, a debris field from an earlier fight.</li></ul></div><div class='idea'><h3>Ground and terrain</h3><ul><li><b>A real Moon surface.</b> Craters, ridges and canyons instead of a flat grey plane, with small bases, antennas and lights. A canyon run would be a great Mission 1 moment.</li><li><b>Living ocean for Mission 2.</b> Animated waves with sun glints, spray when you fly low, and sea platforms with blinking lights.</li></ul></div><div class='idea'><h3>Faction-flavored zones</h3><ul><li><b>Vhorr Brood.</b> A hive asteroid with glowing green tunnels to fly into, wet organic walls, eggs that hatch as you pass.</li><li><b>Null Concord.</b> A clean black void with a red laser lattice that slides into new shapes, like flying inside a machine.</li><li><b>Rustmaw Clans.</b> A junkyard of wrecked ships, swinging chains, sparks and smoke, a scrap fortress at the end.</li><li><b>Eclipse Choir.</b> A sun going dark: the level slowly dims as the halo burns, and the light comes back when you win.</li></ul></div><div class='idea'><h3>Light and polish</h3><ul><li><b>Color grading per mission.</b> Each mission gets its own color mood (cold blue Moon, warm orange sunset, sick green Brood space).</li><li><b>Better glow.</b> Lasers, engines and explosions light up the ships around them, and the glow settings get tuned so bright things really pop.</li><li><b>Explosions.</b> Real fireballs with smoke and flying debris instead of the current simple flashes.</li></ul></div></div>
+</section>
+<footer>Made for Grid Defenders. Concept paintings: OpenAI images (gpt-image-2.6-sunburst). Ships: built by code in Blender
+(<code>tools/blender/alien_ships.py</code>), game files in <code>assets/enemies3d/</code>. Voices: ElevenLabs stock library voices
+plus effects (<code>tools/make_faction_voices.py</code>). All faction names and designs are original.</footer>
+<script>
+function play(k) {
+  document.querySelectorAll('audio').forEach(a => { a.pause(); a.currentTime = 0; });
+  document.getElementById('a_' + k).play();
+}
+</script>
+</body></html>
