@@ -149,6 +149,7 @@ func _next_line() -> Dictionary:
 func _start(line: Dictionary) -> void:
 	current = line
 	speaking_id = line.id
+	Game.speaking = line.id
 	lines_said += 1
 	var c := Game.character(line.id)
 	var col := Game.color_of(line.id)
@@ -214,6 +215,7 @@ func _process(delta: float) -> void:
 	timer -= delta
 	if timer <= 0.0:
 		current = {}
+		Game.speaking = ""
 		Audio.radio_hiss(false)
 		if queue.is_empty():
 			Audio.play("radio_off", -12.0)

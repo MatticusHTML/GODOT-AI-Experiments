@@ -149,14 +149,20 @@ func _build_viewer() -> void:
 	holder.add_child(viewport)
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.03, 0.045, 0.09)
+	var sky := Sky.new()
+	var pano := PanoramaSkyMaterial.new()
+	pano.panorama = load("res://assets/sky/space.jpg")
+	pano.energy_multiplier = 0.55
+	sky.sky_material = pano
+	e.background_mode = Environment.BG_SKY
+	e.sky = sky
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.5, 0.55, 0.7)
 	e.ambient_light_energy = 0.7
 	e.glow_enabled = true
 	e.glow_intensity = 0.7
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.environment = e
 	viewport.add_child(env)
 	var sun := DirectionalLight3D.new()

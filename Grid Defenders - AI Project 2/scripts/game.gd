@@ -19,6 +19,7 @@ var master_volume := 0.8
 var unlocked := 1                   # highest mission unlocked
 var last_result: Dictionary = {}
 var chatter: Dictionary = {}        # pilot id -> {moment: line}, from data/chatter.json
+var speaking := ""                 # who is talking on the radio right now (Byte's face screen moves its mouth)
 var speakers: Dictionary = {}       # Grid Control and the enemy voices: id -> {name, callsign, color, enemy, lines}
 
 

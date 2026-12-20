@@ -73,3 +73,10 @@
   15,096 characters, about 7,700 credits. Stock voices: "Jacob L. - Military Commander" for Grid Control, Ian (Hive)
   and Rysa (Arbiter) with alien effects.
 - Portraits: about **16 cents** at about $30 per million output tokens (estimate from the token counts).
+
+## Round 5 (2026-12-20): visual upgrade test (Static, Redline, Byte)
+
+| What | Route | Amount |
+|---|---|---|
+| 1 painted space sky panorama, 1536x1024 high (gpt-image-2.6-sunburst) | OpenAI images API | **1 call**, 115 input + 1,372 output tokens (about 4 cents) |
+| Ship textures (panel lines, grime, crease shadows, seam bumps), baked in Blender | Blender Cycles, `tools/blender/paint_ships.py` | no cost |

@@ -121,9 +121,28 @@ func _build_world() -> void:
 	e.glow_intensity = 0.6
 	e.glow_bloom = 0.05
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	# light: a key sun that casts shadows on the ships, a cool rim light from behind, punchier color
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_exposure = 1.05
+	e.glow_intensity = 0.8
+	e.glow_hdr_threshold = 0.9
+	e.ssao_enabled = true
+	e.ssao_radius = 1.2
+	e.ssao_intensity = 1.6
+	e.adjustment_enabled = true
+	e.adjustment_contrast = 1.08
+	e.adjustment_saturation = 1.12
 	var sun := DirectionalLight3D.new()
-	sun.shadow_enabled = false
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 140.0
+	sun.shadow_blur = 1.5
 	add_child(sun)
+	var rim := DirectionalLight3D.new()
+	rim.rotation_degrees = Vector3(-15, -30, 0)    # from behind-left of the squad, toward the camera
+	rim.light_color = Color(0.55, 0.7, 1.0)
+	rim.light_energy = 0.8 if mission == 2 else 0.45
+	rim.light_specular = 1.5
+	add_child(rim)
 	var ground_mat := StandardMaterial3D.new()
 	var noise := FastNoiseLite.new()
 	noise.frequency = 0.02
@@ -138,9 +157,15 @@ func _build_world() -> void:
 	ground_mat.uv1_scale = Vector3.ONE * 0.012
 	ground_mat.roughness = 0.95
 	if mission == 2:
-		# the Moon: black sky, stars, grey dust, Earth hanging overhead
-		e.background_mode = Environment.BG_COLOR
-		e.background_color = Color(0.0, 0.0, 0.02)
+		# the Moon: a painted space sky (stars, nebula, the Milky Way) that the ships' metal reflects, Earth overhead
+		var sky := Sky.new()
+		var pano := PanoramaSkyMaterial.new()
+		pano.panorama = load("res://assets/sky/space.jpg")
+		pano.energy_multiplier = 1.1
+		sky.sky_material = pano
+		e.background_mode = Environment.BG_SKY
+		e.sky = sky
+		e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 		e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		e.ambient_light_color = Color(0.35, 0.38, 0.5)
 		e.ambient_light_energy = 0.6

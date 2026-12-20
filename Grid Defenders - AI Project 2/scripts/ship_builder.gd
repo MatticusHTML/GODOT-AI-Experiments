@@ -88,6 +88,7 @@ static func build(id: String) -> Node3D:
 			root.add_child(model)
 			var fx := ShipFX.new()
 			fx.name = "ShipFX"
+			fx.pilot = id
 			root.add_child(fx)
 			fx.setup(model)
 			return root
@@ -104,6 +105,9 @@ class ShipFX extends Node:
 	var glow_base: Array[float] = []
 	var muzzles: Array[Node3D] = []
 	var engines: Array[Node3D] = []
+	var pilot := ""                       # whose ship this is (Byte's face screen talks when Byte talks)
+	var face_mat: ShaderMaterial
+	var talk := 0.0
 
 	func setup(model: Node3D) -> void:
 		var found: Array[MeshInstance3D] = []
@@ -111,6 +115,8 @@ class ShipFX extends Node:
 		for mi in found:
 			if mi.name.begins_with("FX_"):
 				_make_flame(mi)
+			elif mi.name.begins_with("Screen_Face"):
+				_make_face(mi)
 			elif mi.name.begins_with("Engine_Glow") or mi.name.begins_with("Thruster_Glow"):
 				for s in mi.mesh.get_surface_count():
 					var m := mi.get_active_material(s)
@@ -158,8 +164,35 @@ class ShipFX extends Node:
 				mi.set_surface_override_material(s, dm)
 		flames.append(pivot)
 
+	## A screen face: an animated pixel face drawn by a shader (scripts/pixel_face.gdshader).
+	func _make_face(mi: MeshInstance3D) -> void:
+		# the Blender face is a few pixel blocks; swap it for one flat screen the shader can draw anything on
+		var aabb := mi.mesh.get_aabb()
+		face_mat = ShaderMaterial.new()
+		face_mat.shader = load("res://scripts/pixel_face.gdshader")
+		var quad := QuadMesh.new()
+		var grow := 1.45   # fill the screen glass around the old face
+		quad.size = Vector2(aabb.size.x, aabb.size.y) * grow
+		var screen := MeshInstance3D.new()
+		screen.name = "Face_Screen"
+		screen.mesh = quad
+		screen.material_override = face_mat
+		screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var center := aabb.get_center()
+		screen.transform = mi.transform * Transform3D(Basis(), Vector3(center.x, center.y, aabb.position.z - 0.004))
+		mi.get_parent().add_child(screen)
+		mi.visible = false
+		face_mat.set_shader_parameter("box_pos", Vector3(-quad.size.x * 0.5, -quad.size.y * 0.5, 0.0))
+		face_mat.set_shader_parameter("box_size", Vector3(quad.size.x, quad.size.y, 1.0))
+		face_mat.set_shader_parameter("seed", randf() * 50.0)
+
 	func _process(delta: float) -> void:
 		_t += delta
+		if face_mat:
+			var game := get_node_or_null("/root/Game")
+			var speaking: bool = game != null and game.speaking == pilot and pilot != ""
+			talk = move_toward(talk, 1.0 if speaking else 0.0, delta * 5.0)
+			face_mat.set_shader_parameter("talk", talk)
 		var flick := 1.0 + sin(_t * 31.0) * 0.07 + sin(_t * 17.3) * 0.06 + randf_range(-0.05, 0.05)
 		for i in flames.size():
 			var f := flames[i]
