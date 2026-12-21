@@ -22,6 +22,7 @@ instance uniform float grown = 1.0;        // how much of the tail is out of the
 
 varying vec2 v_uv;
 varying flat vec3 v_dim;
+varying flat float v_near;                 // above 1 when the shot flies toward the camera: how much farther away its tail is
 varying flat vec2 v_dir;                   // the way the shot points on screen
 
 void vertex() {
@@ -39,6 +40,7 @@ void vertex() {
 	VERTEX = pos;
 	v_uv = uv;
 	v_dim = dim;
+	v_near = max(1.0, max(-tail.z, 0.4) / max(-head.z, 0.4));
 	vec2 dir = head.xy / -head.z - tail.xy / max(-tail.z, 0.4);
 	v_dir = length(dir) > 0.0001 ? normalize(dir) : vec2(0.0, 1.0);
 	POSITION = PROJECTION_MATRIX * vec4(pos, 1.0);
@@ -56,6 +58,7 @@ void fragment() {
 	vec2 p = v_uv;
 	float rh = v_dim.x;
 	float along = clamp(p.y / max(v_dim.z, 0.0001), 0.0, 1.0);
+	along = along * v_near / (1.0 + along * (v_near - 1.0));
 	// seen end-on there is no tail to fade
 	float tail_fade = mix(1.0, pow(along, fade), clamp(v_dim.z / rh * 0.5, 0.0, 1.0));
 	vec3 col = vec3(0.0);

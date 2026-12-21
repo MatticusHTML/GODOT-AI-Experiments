@@ -19,8 +19,17 @@ float hash2(vec2 p) {
 void streak_card(vec3 head, vec3 tail, float rad, float thin, float px_floor, vec2 corner, float pixel,
 		out vec3 out_pos, out vec2 out_uv, out vec3 out_dim) {
 	const float NEAR_Z = -0.4;
+	// whichever end is behind the camera gets pulled up to just in front of it (shots flying at or past the camera)
 	if (tail.z > NEAR_Z && head.z < NEAR_Z) {
 		tail = mix(head, tail, (NEAR_Z - head.z) / (tail.z - head.z));
+	} else if (head.z > NEAR_Z && tail.z < NEAR_Z) {
+		head = mix(tail, head, (NEAR_Z - tail.z) / (head.z - tail.z));
+	} else if (head.z > NEAR_Z) {
+		// all of it is behind the camera: nothing to draw
+		out_pos = vec3(0.0, 0.0, 1.0);
+		out_uv = vec2(0.0);
+		out_dim = vec3(1.0, 1.0, 0.0);
+		return;
 	}
 	float depth = max(-head.z, 0.05);
 	vec2 h = head.xy;
@@ -28,7 +37,7 @@ void streak_card(vec3 head, vec3 tail, float rad, float thin, float px_floor, ve
 	// far away a thin streak would vanish between two pixels, so it never gets thinner than px_floor
 	float floor_r = depth * pixel * px_floor;
 	float rh = max(rad, floor_r);
-	float rt = max(rad * thin * clamp(depth / max(-tail.z, 0.05), 1.0, 2.0), floor_r * 0.6);
+	float rt = max(rad * thin * clamp(depth / max(-tail.z, 0.05), 0.03, 2.0), floor_r * 0.6);
 	vec2 d = h - t;
 	float span = length(d);
 	d = span > 0.0001 ? d / span : vec2(0.0, 1.0);
