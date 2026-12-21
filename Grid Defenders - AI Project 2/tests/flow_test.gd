@@ -69,6 +69,34 @@ func _run() -> void:
 	check(units.of_faction("brood").size() >= 16 and units.of_faction("null").size() >= 16, "both factions have 16 units (10 ships, 3 land vehicles, 3 turrets)")
 	check(load("res://assets/music/menu.ogg") != null and load("res://assets/music/mission.ogg") != null, "both songs load")
 
+	# every pilot has their own weapon: it is named in characters.json, fires, builds its shots, and is fair
+	var weapons = load("res://scripts/weapons.gd")
+	var bad_weapons := []
+	var weapon_names := {}
+	for c in game.characters:
+		var wp: Dictionary = weapons.TABLE.get(c.id, {})
+		if wp.is_empty() or str(c.ship.get("weapon", {}).get("name", "")) != str(wp.get("name", "?")):
+			bad_weapons.append(c.id + " has no weapon, or characters.json names it differently")
+			continue
+		weapon_names[wp.name] = true
+		var wship: Node3D = load("res://scripts/ship_builder.gd").build(c.id)
+		root.add_child(wship)
+		var wgun = weapons.Gun.new(c.id, wship)
+		var volley: Array = wgun.step(0.016, true, 0.1)
+		if volley.is_empty() or wgun.sfx.is_empty() or not root.get_node("Audio")._sfx.has(wgun.sfx[0]):
+			bad_weapons.append(c.id + " does not fire, or has no sound")
+		for s in volley:
+			var l: Dictionary = wgun.launch(root, s, Vector3.FORWARD, Vector3.ZERO, "player")
+			weapons.move(l, 0.016, [])
+			if l.node.get_child_count() < 1 or l.damage < 1 or l.pos.z >= l.prev.z:
+				bad_weapons.append(c.id + " shot is empty, harmless or does not fly forward")
+			l.node.free()
+		var power: float = weapons.power(c.id)
+		if power < 1.4 or power > 2.2:
+			bad_weapons.append("%s damage per fire gap is %.2f (the old twin laser was 2)" % [c.id, power])
+		wship.free()
+	check(bad_weapons.is_empty() and weapon_names.size() == 16, "all 16 pilots have their own weapon: named, with a sound, builds its shots, fair damage " + str(bad_weapons))
+
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await frames(10)
 	for i in 4:

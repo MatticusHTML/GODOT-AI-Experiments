@@ -21,6 +21,8 @@ var hurt_flash := 0.0
 var roll_t := 0.0
 var roll_dir := 1.0
 var fire_cd := 0.0
+var gun: Weapons.Gun            # your pilot's own weapon (scripts/weapons.gd); wingmen keep theirs in w.gun
+var fire_gap := FIRE_GAP        # from your ship's firepower, the same as in a mission
 var hits := 0
 var kills := 0
 var dead := false
@@ -265,46 +267,42 @@ func _fly(delta: float) -> void:
 	cam.global_position = cam.global_position.lerp(want, clampf(delta * 6.0, 0, 1))
 	cam.look_at(player.global_position + fwd * 20.0, Vector3.UP)
 	# fire
-	fire_cd -= delta
-	if want_fire and fire_cd <= 0.0:
-		fire_cd = FIRE_GAP
-		var right := player.global_transform.basis.x
-		for side in [-0.9, 0.9]:
-			_fire(player.global_position + right * side + fwd * 2.5, fwd, Color(0.3, 1.0, 0.5), "player")
-		Audio.play("laser", -10.0)
+	# your pilot's own weapon (the same gun as in a mission)
+	if gun == null:
+		gun = Weapons.Gun.new(Game.pilot, player_ship)
+		fire_gap = 0.15 - 0.012 * float(Game.stats(Game.pilot).firepower)
+	for s in gun.step(delta, want_fire, fire_gap):
+		lasers.append(gun.launch(self, s, fwd, fwd * SPEED * speed_mul, "player"))
+	if not gun.sfx.is_empty():
+		Audio.play(gun.sfx[0], gun.sfx[1], gun.sfx[2])
 
 
 func _aim_dir() -> Vector3:
 	return -player.global_transform.basis.z
 
 
-func _fire(from: Vector3, dir: Vector3, color: Color, owner_id: String) -> void:
-	var n := FX.laser(color)
-	add_child(n)
-	n.global_position = from
-	n.look_at(from + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
-	lasers.append({"node": n, "pos": from, "vel": dir * (260.0 + SPEED * speed_mul), "life": 1.4, "owner": owner_id})
-
-
 func _update_lasers(delta: float) -> void:
 	for i in range(lasers.size() - 1, -1, -1):
 		var l: Dictionary = lasers[i]
-		l.pos += l.vel * delta
+		Weapons.move(l, delta, enemies)     # weave, spin, grow, steer
 		l.life -= delta
-		l.node.global_position = l.pos
 		var gone: bool = l.life <= 0.0
 		for e in enemies:
-			if e.hp > 0 and e.node.global_position.distance_to(l.pos) < e.radius + 0.6:
-				_hit(e, l.owner)
-				gone = true
+			if e.hp > 0 and Weapons.touches(l, e):
+				_hit(e, l.owner, l.damage)
+				# the hit effect, plus splash and chain damage; those extra hits do not count as yours
+				var extra := Weapons.impact(self, l, e, enemies, func(o: Dictionary, amount: int, by: String): _hit(o, by, amount))
+				if l.owner == "player":
+					hits -= extra
+				gone = gone or l.pierce < 0     # piercing shots keep going
 				break
 		if gone:
 			l.node.queue_free()
 			lasers.remove_at(i)
 
 
-func _hit(e: Dictionary, by: String) -> void:
-	e.hp -= 1
+func _hit(e: Dictionary, by: String, amount := 1) -> void:
+	e.hp -= amount
 	if by == "player":
 		hits += 1
 	Audio.play("hit", -12.0)
@@ -383,13 +381,18 @@ func _update_squad(delta: float) -> void:
 		n.global_position = n.global_position.lerp(want, clampf(delta * 2.0, 0, 1))
 		n.rotation = n.rotation.lerp(Vector3(pitch, yaw, -turn.x * 0.5), clampf(delta * 3.0, 0, 1))
 		ShipBuilder.set_thrust(n, speed_mul * 1.1 if speed_mul >= 1.0 else 0.5)
-		w.fire_t -= delta
-		if w.fire_t <= 0.0:
-			w.fire_t = randf_range(1.5, 3.0)
-			var t := _nearest_target(n.global_position)
-			if not t.is_empty() and t.node.global_position.distance_to(n.global_position) < 140.0:
-				var dir: Vector3 = (t.node.global_position - n.global_position).normalized()
-				_fire(n.global_position + dir * 2.5, dir, Game.color_of(w.id), w.id)
+		# wingmen shoot nearby targets with their own weapons (a smaller volley than yours)
+		if not w.has("gun"):
+			w.gun = Weapons.Gun.new(w.id, n, true)
+		var wgun: Weapons.Gun = w.gun
+		var t := _nearest_target(n.global_position)
+		var has_target: bool = not t.is_empty() and t.node.global_position.distance_to(n.global_position) < 140.0
+		if has_target:
+			wgun.aim = (t.node.global_position - n.global_position).normalized()
+		for s in wgun.step(delta, has_target, randf_range(1.5, 3.0) * 0.5):
+			lasers.append(wgun.launch(self, s, wgun.aim, -player.global_transform.basis.z * SPEED * speed_mul, w.id))
+		if not wgun.sfx.is_empty():
+			Audio.play(wgun.sfx[0], wgun.sfx[1] - 9.0, wgun.sfx[2])
 
 
 func _nearest_target(from: Variant = null) -> Dictionary:

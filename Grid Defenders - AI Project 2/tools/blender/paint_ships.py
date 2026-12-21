@@ -1,12 +1,21 @@
-"""Paints a pilot ship: panel lines, panel-to-panel tint changes, grime, shadowed creases and bumpy seams, baked into
-real textures (color, roughness, metal, normal) in Blender, then exported back to the game as a textured .glb.
+"""Paints ships and enemy units: detail is made with Blender shader nodes, baked with Cycles into real textures
+(color, roughness, metal, normal, and glow for the Null), and exported back to the game as a textured .glb.
 
-  blender -b --factory-startup -t 4 --python tools/blender/paint_ships.py -- --ship tomas,rhys,pixel [--size 2048]
+  blender -b --factory-startup -t 4 --python tools/blender/paint_ships.py -- --ship ines,juno      pilot ships
+  blender ... paint_ships.py -- --unit Brood_Gnasher,Null_Cipher [--size 1024]                     enemy units
+  blender ... paint_ships.py -- --unit brood     (or null, or all)                                 a whole faction
 
-Reads the plain ships from tools/blender/ship_sources/<id>.glb (copies of the Blender pilot ships) and writes
-assets/ships3d/<id>.glb. Glowing parts, glass, flames and screens keep their own materials (the game animates them).
+Three paint styles:
+  panels   pilot ships: panel lines, panel-to-panel tint changes, grime, rust or dust, shadowed creases, bumpy seams.
+           Each pilot has their own settings in PILOT_STYLE (a racer is clean and glossy, a salvage ship is rusty).
+  organic  the Vhorr Brood: cracked chitin plates, mottled flesh, pitted bone. No straight lines.
+  glass    the Null Concord: polished black glass with fine circuit traces, some of them glowing red.
+
+Reads plain models from tools/blender/ship_sources/<id>.glb and tools/blender/unit_sources/<Model>.glb (copies of
+the untextured Blender exports) and writes assets/ships3d/<id>.glb and assets/enemies3d/<Model>.glb.
+Glowing parts, see-through parts, flames and screens keep their own materials (the game animates them).
 """
-import bpy, os, sys, math, addon_utils
+import bpy, os, sys, math, tempfile, addon_utils
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = os.path.dirname(os.path.dirname(HERE))
@@ -17,9 +26,28 @@ def arg(flag, default=None):
     return argv[argv.index(flag) + 1] if flag in argv else default
 
 
-SHIPS = arg("--ship", "tomas,rhys,pixel").split(",")
-SIZE = int(arg("--size", "2048"))
 KEEP = ("FX_", "Engine_Glow", "Screen_Face", "Canopy", "Thruster_Glow", "Bubble_Glass")
+
+# pilot ships: (panel width, panel height, tint change 0-1, grime 0-1, rust 0-1, dust 0-1)
+PILOT_STYLE = {
+    "ines":   (1.05, 0.5, 0.5, 0.75, 0.12, 0.0),    # Bulwark: battered armor slabs
+    "juno":   (1.7, 0.45, 0.3, 0.3, 0.0, 0.0),      # Tidebreaker: long clean board panels
+    "ozzo":   (0.9, 0.75, 0.7, 0.85, 0.0, 0.25),    # Cairn: rough stone-like blocks
+    "pixel":  (1.25, 0.62, 0.45, 0.6, 0.0, 0.0),    # Bitrunner (first test, kept)
+    "sefa":   (1.3, 0.6, 0.25, 0.2, 0.0, 0.0),      # Lifeline: clean medical white
+    "vexra":  (2.0, 0.8, 0.2, 0.15, 0.0, 0.0),      # Afterglow: stealth, almost seamless
+    "hattie": (0.8, 0.4, 0.55, 0.8, 0.4, 0.0),      # Old Faithful: riveted, rusty vintage
+    "tomas":  (1.25, 0.62, 0.45, 0.6, 0.0, 0.0),    # Whisper (first test, kept)
+    "ylva":   (1.1, 0.55, 0.5, 0.8, 0.1, 0.0),      # Skaldbreaker: scorched bomber plates
+    "nine":   (1.5, 0.7, 0.2, 0.15, 0.0, 0.0),      # Ninefold: clean drone
+    "zuzu":   (1.4, 0.7, 0.3, 0.2, 0.0, 0.0),       # Bubblewing: toy-clean
+    "rhys":   (1.25, 0.62, 0.45, 0.6, 0.0, 0.0),    # Redline (first test, kept)
+    "priya":  (1.35, 0.7, 0.35, 0.25, 0.0, 0.0),    # Kite: tidy tactical panels
+    "grek":   (0.75, 0.5, 0.9, 0.9, 0.55, 0.0),     # Anvil: mismatched salvage, lots of rust
+    "mars":   (1.1, 0.55, 0.5, 0.6, 0.1, 0.6),      # Dust Devil: Mars dust everywhere
+    "selk":   (1.6, 0.8, 0.25, 0.1, 0.0, 0.0),      # Chime: crystal, barely touched
+}
+BIG_UNITS = ("Brood_HiveTyrant", "Brood_Broodmaw", "Null_Arbiter", "Null_Monolith")
 
 
 def principled(m):
@@ -29,164 +57,317 @@ def principled(m):
 def paintable(ob):
     if ob.type != "MESH" or ob.name.startswith(KEEP):
         return False
+    if not ob.material_slots:
+        return False
     for slot in ob.material_slots:
         m = slot.material
         b = principled(m) if m and m.node_tree else None
         if b is None:
             return False
-        if b.inputs["Emission Strength"].default_value > 0.01 and max(b.inputs["Emission Color"].default_value[:3]) > 0.01:
+        # real glow parts are left alone; a faint inner glow (crystal) still counts as paintable
+        if b.inputs["Emission Strength"].default_value * max(b.inputs["Emission Color"].default_value[:3]) > 0.3:
             return False
         if b.inputs["Alpha"].default_value < 0.99:
             return False
     return True
 
 
-def link(nt, a, b):
-    nt.links.new(a, b)
+# ---------------------------------------------------------------- small node helpers
+class G:
+    """Builds shader nodes in one material with short calls."""
+
+    def __init__(self, m):
+        self.nt = m.node_tree
+        self.N = self.nt.nodes
+        self.tc = self.N.new("ShaderNodeTexCoord")
+        self.pos = self.tc.outputs["Object"]
+        self.nrm = self.tc.outputs["Normal"]
+
+    def link(self, a, b):
+        self.nt.links.new(a, b)
+
+    def val(self, v):
+        n = self.N.new("ShaderNodeValue")
+        n.outputs[0].default_value = v
+        return n.outputs[0]
+
+    def math(self, op, a, b=None, c=None, clamp=False):
+        n = self.N.new("ShaderNodeMath")
+        n.operation = op
+        n.use_clamp = clamp
+        for i, x in enumerate((a, b, c)):
+            if x is None:
+                continue
+            if isinstance(x, (int, float)):
+                n.inputs[i].default_value = x
+            else:
+                self.link(x, n.inputs[i])
+        return n.outputs[0]
+
+    def mix(self, fac, a, b, blend="MIX"):
+        n = self.N.new("ShaderNodeMix")
+        n.data_type = "RGBA"
+        n.blend_type = blend
+        for key, x in (("Factor", fac), ("A", a), ("B", b)):
+            if isinstance(x, (int, float)):
+                n.inputs[key].default_value = x
+            elif isinstance(x, tuple):
+                n.inputs[key].default_value = x if len(x) == 4 else (x[0], x[1], x[2], 1.0)
+            else:
+                self.link(x, n.inputs[key])
+        return n.outputs["Result"]
+
+    def ramp(self, fac, stops):
+        n = self.N.new("ShaderNodeValToRGB")
+        el = n.color_ramp.elements
+        while len(el) < len(stops):
+            el.new(0.5)
+        for e, (p, c) in zip(el, stops):
+            e.position = p
+            e.color = c if isinstance(c, tuple) else (c, c, c, 1.0)
+        self.link(fac, n.inputs[0])
+        return n.outputs["Color"]
+
+    def noise(self, scale, detail=6.0, rough=0.6, seed=0.0, vec=None):
+        n = self.N.new("ShaderNodeTexNoise")
+        if hasattr(n, "noise_dimensions"):
+            n.noise_dimensions = "4D"
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail
+        n.inputs["Roughness"].default_value = rough
+        if "W" in n.inputs:
+            n.inputs["W"].default_value = seed
+        self.link(vec or self.pos, n.inputs["Vector"])
+        return n.outputs["Fac"]
+
+    def voronoi(self, scale, feature="DISTANCE_TO_EDGE", randomness=1.0):
+        n = self.N.new("ShaderNodeTexVoronoi")
+        n.voronoi_dimensions = "3D"
+        n.feature = feature
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Randomness"].default_value = randomness
+        self.link(self.pos, n.inputs["Vector"])
+        return n
+
+    def ao(self, distance=0.35, dark=0.45):
+        n = self.N.new("ShaderNodeAmbientOcclusion")
+        n.inputs["Distance"].default_value = distance
+        n.samples = 16
+        return self.ramp(n.outputs["AO"], [(0.0, dark), (0.9, 1.0)])
+
+    def triplanar_brick(self, width, height, mortar, tint):
+        """Brick panels projected along each axis and blended by the surface direction.
+        Returns (panel tint color ~1 on panels, seam mask 1 in seams)."""
+        sep = self.N.new("ShaderNodeSeparateXYZ")
+        self.link(self.pos, sep.inputs[0])
+        an = self.N.new("ShaderNodeVectorMath")
+        an.operation = "ABSOLUTE"
+        self.link(self.nrm, an.inputs[0])
+        sn = self.N.new("ShaderNodeSeparateXYZ")
+        self.link(an.outputs[0], sn.inputs[0])
+        px, py, pz = sep.outputs
+        w = [self.math("POWER", sn.outputs[i], 4.0) for i in range(3)]
+        total = self.math("ADD", self.math("ADD", w[0], w[1]), w[2])
+        cols, facs = [], []
+        for u, v in ((py, pz), (px, pz), (px, py)):
+            comb = self.N.new("ShaderNodeCombineXYZ")
+            self.link(u, comb.inputs[0])
+            self.link(v, comb.inputs[1])
+            br = self.N.new("ShaderNodeTexBrick")
+            br.inputs["Scale"].default_value = 1.0
+            br.inputs["Mortar Size"].default_value = mortar
+            br.inputs["Mortar Smooth"].default_value = 0.35
+            br.inputs["Brick Width"].default_value = width
+            br.inputs["Row Height"].default_value = height
+            br.inputs["Color1"].default_value = (1, 1, 1, 1)
+            c2 = 1.0 - 0.3 * tint
+            br.inputs["Color2"].default_value = (c2, c2, c2 + 0.02, 1)
+            br.inputs["Mortar"].default_value = (0, 0, 0, 1)
+            br.offset = 0.37
+            br.offset_frequency = 3
+            br.squash = 0.55
+            br.squash_frequency = 2
+            self.link(comb.outputs[0], br.inputs["Vector"])
+            cols.append(br.outputs["Color"])
+            facs.append(br.outputs["Fac"])
+        color = None
+        for cs, ws in zip(cols, w):
+            sc = self.N.new("ShaderNodeVectorMath")
+            sc.operation = "SCALE"
+            self.link(cs, sc.inputs[0])
+            self.link(ws, sc.inputs[3])
+            if color is None:
+                color = sc.outputs[0]
+            else:
+                ad = self.N.new("ShaderNodeVectorMath")
+                ad.operation = "ADD"
+                self.link(color, ad.inputs[0])
+                self.link(sc.outputs[0], ad.inputs[1])
+                color = ad.outputs[0]
+        norm = self.N.new("ShaderNodeVectorMath")
+        norm.operation = "SCALE"
+        self.link(color, norm.inputs[0])
+        self.link(self.math("DIVIDE", 1.0, total), norm.inputs[3])
+        seam = None
+        for fs, ws in zip(facs, w):
+            t = self.math("MULTIPLY", fs, ws)
+            seam = t if seam is None else self.math("ADD", seam, t)
+        seam = self.math("DIVIDE", seam, total)
+        return norm.outputs[0], seam
+
+    def bump(self, height, strength, distance):
+        n = self.N.new("ShaderNodeBump")
+        n.inputs["Strength"].default_value = strength
+        n.inputs["Distance"].default_value = distance
+        self.link(height, n.inputs["Height"])
+        return n.outputs["Normal"]
 
 
-def detail_nodes(m, seed):
-    """Adds the procedural paint to one material. Returns (color socket, roughness socket, metal value, bump normal)."""
-    nt = m.node_tree
-    N = nt.nodes
+def base_of(m):
     b = principled(m)
-    base = tuple(b.inputs["Base Color"].default_value)
-    rough0 = b.inputs["Roughness"].default_value
-    metal0 = b.inputs["Metallic"].default_value
-    tc = N.new("ShaderNodeTexCoord")
-    # triplanar brick panels: one brick pattern per axis, blended by which way the surface faces
-    sep_p = N.new("ShaderNodeSeparateXYZ")
-    link(nt, tc.outputs["Object"], sep_p.inputs[0])
-    absn = N.new("ShaderNodeVectorMath"); absn.operation = "ABSOLUTE"
-    link(nt, tc.outputs["Normal"], absn.inputs[0])
-    sep_n = N.new("ShaderNodeSeparateXYZ")
-    link(nt, absn.outputs[0], sep_n.inputs[0])
-
-    def brick(u, v, scale, width, height):
-        comb = N.new("ShaderNodeCombineXYZ")
-        link(nt, u, comb.inputs[0])
-        link(nt, v, comb.inputs[1])
-        br = N.new("ShaderNodeTexBrick")
-        br.inputs["Scale"].default_value = scale
-        br.inputs["Mortar Size"].default_value = 0.013
-        br.inputs["Mortar Smooth"].default_value = 0.35
-        br.inputs["Brick Width"].default_value = width
-        br.inputs["Row Height"].default_value = height
-        br.inputs["Color1"].default_value = (1.0, 1.0, 1.0, 1)
-        br.inputs["Color2"].default_value = (0.86, 0.86, 0.88, 1)
-        br.inputs["Mortar"].default_value = (0.0, 0.0, 0.0, 1)
-        br.offset = 0.37
-        br.offset_frequency = 3
-        br.squash = 0.55
-        br.squash_frequency = 2
-        link(nt, comb.outputs[0], br.inputs["Vector"])
-        return br
-
-    px, py, pz = sep_p.outputs
-    bx = brick(py, pz, 1.0, 1.25, 0.62)
-    by = brick(px, pz, 1.0, 1.25, 0.62)
-    bz = brick(px, py, 1.0, 1.25, 0.62)
-    # weights: the axis the normal points along most
-    def weight(axis_out):
-        pw = N.new("ShaderNodeMath"); pw.operation = "POWER"
-        link(nt, axis_out, pw.inputs[0]); pw.inputs[1].default_value = 4.0
-        return pw.outputs[0]
-    wx, wy, wz = weight(sep_n.outputs[0]), weight(sep_n.outputs[1]), weight(sep_n.outputs[2])
-    tot = N.new("ShaderNodeMath"); tot.operation = "ADD"
-    link(nt, wx, tot.inputs[0]); link(nt, wy, tot.inputs[1])
-    tot2 = N.new("ShaderNodeMath"); tot2.operation = "ADD"
-    link(nt, tot.outputs[0], tot2.inputs[0]); link(nt, wz, tot2.inputs[1])
-
-    def blend(sock_x, sock_y, sock_z, is_color):
-        acc = None
-        for s, w in ((sock_x, wx), (sock_y, wy), (sock_z, wz)):
-            mul = N.new("ShaderNodeVectorMath" if is_color else "ShaderNodeMath")
-            if is_color:
-                mul.operation = "SCALE"
-                link(nt, s, mul.inputs[0]); link(nt, w, mul.inputs[3])
-            else:
-                mul.operation = "MULTIPLY"
-                link(nt, s, mul.inputs[0]); link(nt, w, mul.inputs[1])
-            if acc is None:
-                acc = mul.outputs[0]
-            else:
-                add = N.new("ShaderNodeVectorMath" if is_color else "ShaderNodeMath")
-                add.operation = "ADD"
-                link(nt, acc, add.inputs[0]); link(nt, mul.outputs[0], add.inputs[1])
-                acc = add.outputs[0]
-        div = N.new("ShaderNodeVectorMath" if is_color else "ShaderNodeMath")
-        if is_color:
-            div.operation = "SCALE"
-            inv = N.new("ShaderNodeMath"); inv.operation = "DIVIDE"; inv.inputs[0].default_value = 1.0
-            link(nt, tot2.outputs[0], inv.inputs[1])
-            link(nt, acc, div.inputs[0]); link(nt, inv.outputs[0], div.inputs[3])
-        else:
-            div.operation = "DIVIDE"
-            link(nt, acc, div.inputs[0]); link(nt, tot2.outputs[0], div.inputs[1])
-        return div.outputs[0]
-
-    panels = blend(bx.outputs["Color"], by.outputs["Color"], bz.outputs["Color"], True)   # 0 in seams, ~1 on panels
-    seam = blend(bx.outputs["Fac"], by.outputs["Fac"], bz.outputs["Fac"], False)            # 1 in seams
-    # grime: soft noise, darker in creases (ambient occlusion)
-    noise = N.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 3.5
-    noise.inputs["Detail"].default_value = 8.0
-    noise.inputs["Roughness"].default_value = 0.62
-    if hasattr(noise, "noise_dimensions"):
-        noise.noise_dimensions = "4D"
-    if "W" in noise.inputs:
-        noise.inputs["W"].default_value = seed
-    link(nt, tc.outputs["Object"], noise.inputs["Vector"])
-    gr = N.new("ShaderNodeValToRGB")
-    gr.color_ramp.elements[0].position = 0.42
-    gr.color_ramp.elements[0].color = (1, 1, 1, 1)
-    gr.color_ramp.elements[1].position = 0.75
-    gr.color_ramp.elements[1].color = (0.62, 0.6, 0.58, 1)
-    link(nt, noise.outputs["Fac"], gr.inputs[0])
-    ao = N.new("ShaderNodeAmbientOcclusion")
-    ao.inputs["Distance"].default_value = 0.35
-    ao.samples = 16
-    aor = N.new("ShaderNodeValToRGB")
-    aor.color_ramp.elements[0].position = 0.0
-    aor.color_ramp.elements[0].color = (0.45, 0.45, 0.45, 1)
-    aor.color_ramp.elements[1].position = 0.9
-    aor.color_ramp.elements[1].color = (1, 1, 1, 1)
-    link(nt, ao.outputs["AO"], aor.inputs[0])
-    # color = base * panels (seams go dark, panels vary a little) * grime * crease shadow
-    seam_dark = N.new("ShaderNodeMix"); seam_dark.data_type = "RGBA"; seam_dark.blend_type = "MIX"
-    seam_dark.inputs["Factor"].default_value = 0.0
-    link(nt, seam, seam_dark.inputs["Factor"])
-    seam_dark.inputs["A"].default_value = (1, 1, 1, 1)
-    seam_dark.inputs["B"].default_value = (0.3, 0.3, 0.33, 1)
-    c1 = N.new("ShaderNodeMix"); c1.data_type = "RGBA"; c1.blend_type = "MULTIPLY"; c1.inputs["Factor"].default_value = 1.0
-    c1.inputs["A"].default_value = base
-    link(nt, panels, c1.inputs["B"])
-    c2 = N.new("ShaderNodeMix"); c2.data_type = "RGBA"; c2.blend_type = "MULTIPLY"; c2.inputs["Factor"].default_value = 1.0
-    link(nt, c1.outputs["Result"], c2.inputs["A"]); link(nt, seam_dark.outputs["Result"], c2.inputs["B"])
-    c3 = N.new("ShaderNodeMix"); c3.data_type = "RGBA"; c3.blend_type = "MULTIPLY"; c3.inputs["Factor"].default_value = 1.0
-    link(nt, c2.outputs["Result"], c3.inputs["A"]); link(nt, gr.outputs["Color"], c3.inputs["B"])
-    c4 = N.new("ShaderNodeMix"); c4.data_type = "RGBA"; c4.blend_type = "MULTIPLY"; c4.inputs["Factor"].default_value = 1.0
-    link(nt, c3.outputs["Result"], c4.inputs["A"]); link(nt, aor.outputs["Color"], c4.inputs["B"])
-    # roughness: grime and seams are rougher
-    rmix = N.new("ShaderNodeMath"); rmix.operation = "MULTIPLY_ADD"
-    link(nt, seam, rmix.inputs[0]); rmix.inputs[1].default_value = 0.3; rmix.inputs[2].default_value = rough0
-    g_inv = N.new("ShaderNodeMath"); g_inv.operation = "SUBTRACT"; g_inv.inputs[0].default_value = 1.0
-    link(nt, noise.outputs["Fac"], g_inv.inputs[1])
-    r2 = N.new("ShaderNodeMath"); r2.operation = "MULTIPLY_ADD"; r2.use_clamp = True
-    link(nt, noise.outputs["Fac"], r2.inputs[0]); r2.inputs[1].default_value = 0.25
-    link(nt, rmix.outputs[0], r2.inputs[2])
-    # bumpy seams for the normal map
-    bump = N.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.55
-    bump.inputs["Distance"].default_value = 0.012
-    inv_seam = N.new("ShaderNodeMath"); inv_seam.operation = "SUBTRACT"; inv_seam.inputs[0].default_value = 1.0
-    link(nt, seam, inv_seam.inputs[1])
-    link(nt, inv_seam.outputs[0], bump.inputs["Height"])
-    return c4.outputs["Result"], r2.outputs[0], metal0, bump.outputs["Normal"]
+    return (tuple(b.inputs["Base Color"].default_value), b.inputs["Roughness"].default_value,
+            b.inputs["Metallic"].default_value)
 
 
+# ---------------------------------------------------------------- the three paint styles
+def paint_panels(m, seed, style):
+    """Pilot ships. Returns dict(color, rough, metal, normal, emit=None)."""
+    pw, ph, tint, grime, rust, dust = style
+    base, rough0, metal0 = base_of(m)
+    g = G(m)
+    panels, seam = g.triplanar_brick(pw, ph, 0.013, tint)
+    dirt = g.noise(3.5, 8.0, 0.62, seed)
+    grime_c = g.ramp(dirt, [(0.42, 1.0), (0.75, 1.0 - 0.42 * grime)])
+    col = g.mix(1.0, base, panels, "MULTIPLY")
+    col = g.mix(seam, col, g.mix(1.0, col, (0.3, 0.3, 0.33), "MULTIPLY"))
+    col = g.mix(1.0, col, grime_c, "MULTIPLY")
+    rough = g.math("MULTIPLY_ADD", seam, 0.3, rough0)
+    rough = g.math("MULTIPLY_ADD", dirt, 0.25 * (0.5 + grime), rough, clamp=True)
+    metal = g.val(metal0)
+    if rust > 0.0:
+        patch = g.noise(2.2, 5.0, 0.7, seed + 7.0)
+        fine = g.noise(18.0, 3.0, 0.5, seed + 3.0)
+        mask = g.ramp(g.math("MULTIPLY_ADD", fine, 0.25, patch), [(0.62 - 0.22 * rust, 0.0), (0.78 - 0.18 * rust, 1.0)])
+        # rust also creeps along the seams
+        mask = g.math("MAXIMUM", mask, g.math("MULTIPLY", seam, 0.6 * rust))
+        col = g.mix(mask, col, g.mix(fine, (0.28, 0.11, 0.05), (0.45, 0.22, 0.09)))
+        rough = g.math("MAXIMUM", rough, g.math("MULTIPLY", mask, 0.9))
+        metal = g.math("MULTIPLY", metal, g.math("SUBTRACT", 1.0, mask))
+    if dust > 0.0:
+        # dust settles on faces that point up, and in soft patches
+        sep = g.N.new("ShaderNodeSeparateXYZ")
+        g.link(g.nrm, sep.inputs[0])
+        up = g.math("MULTIPLY", g.math("MAXIMUM", sep.outputs[2], 0.0), 0.8)
+        patch = g.noise(1.6, 4.0, 0.6, seed + 11.0)
+        mask = g.math("MULTIPLY", g.math("ADD", up, g.math("MULTIPLY", patch, 0.6)), dust, clamp=True)
+        col = g.mix(mask, col, (0.62, 0.36, 0.2))
+        rough = g.math("MAXIMUM", rough, g.math("MULTIPLY", mask, 0.85))
+    col = g.mix(1.0, col, g.ao(0.35, 0.45), "MULTIPLY")
+    normal = g.bump(g.math("SUBTRACT", 1.0, seam), 0.55, 0.012)
+    return {"color": col, "rough": rough, "metal": metal, "normal": normal, "emit": None}
+
+
+def paint_organic(m, seed, scale_hint):
+    """The Brood: living armor. Chitin cracks into plates, flesh is wet and veined, bone is pitted and streaked."""
+    base, rough0, metal0 = base_of(m)
+    name = m.name.lower()
+    g = G(m)
+    k = 1.0 / max(0.6, scale_hint)        # big creatures get proportionally bigger plates
+    cells = g.voronoi(5.0 * k, "DISTANCE_TO_EDGE", 1.0)
+    crack = g.ramp(cells.outputs["Distance"], [(0.0, 1.0), (0.06, 0.0)])          # 1 in the cracks
+    cellcol = g.voronoi(5.0 * k, "F1", 1.0)
+    plate_tint = g.ramp(g.math("FRACT", g.math("MULTIPLY", cellcol.outputs["Distance"], 3.7)), [(0.0, 0.78), (1.0, 1.08)])
+    mottle = g.noise(2.6 * k, 6.0, 0.65, seed)
+    speck = g.noise(22.0 * k, 3.0, 0.5, seed + 5.0)
+    if "flesh" in name:
+        veins = g.voronoi(3.2 * k, "DISTANCE_TO_EDGE", 1.0)
+        vein = g.ramp(veins.outputs["Distance"], [(0.0, 1.0), (0.035, 0.0)])
+        col = g.mix(mottle, base, g.mix(1.0, base, (0.55, 0.3, 0.42), "MULTIPLY"))
+        col = g.mix(vein, col, (0.22, 0.03, 0.09))
+        col = g.mix(g.math("MULTIPLY", speck, 0.35), col, (0.9, 0.55, 0.6))
+        rough = g.math("MULTIPLY_ADD", mottle, 0.2, 0.18, clamp=True)
+        height = g.math("SUBTRACT", 1.0, vein)
+        bump = g.bump(height, 0.5, 0.02)
+    elif "bone" in name:
+        sep = g.N.new("ShaderNodeSeparateXYZ")
+        g.link(g.pos, sep.inputs[0])
+        streak = g.noise(9.0 * k, 4.0, 0.6, seed + 2.0)
+        pits = g.voronoi(14.0 * k, "F1", 1.0)
+        pit = g.ramp(pits.outputs["Distance"], [(0.0, 1.0), (0.18, 0.0)])
+        col = g.mix(1.0, base, g.ramp(streak, [(0.3, 0.72), (0.7, 1.05)]), "MULTIPLY")
+        col = g.mix(g.math("MULTIPLY", pit, 0.7), col, (0.35, 0.28, 0.18))
+        col = g.mix(g.math("MULTIPLY", crack, 0.5), col, (0.3, 0.24, 0.16))
+        rough = g.math("MULTIPLY_ADD", streak, 0.3, 0.45, clamp=True)
+        bump = g.bump(g.math("SUBTRACT", 1.0, g.math("MAXIMUM", pit, crack)), 0.6, 0.02)
+    else:   # chitin and dark shell
+        col = g.mix(1.0, base, plate_tint, "MULTIPLY")
+        col = g.mix(1.0, col, g.ramp(mottle, [(0.35, 1.1), (0.75, 0.62)]), "MULTIPLY")
+        # a faint sick green sheen in the cracks, like the glow leaking through
+        col = g.mix(crack, col, (0.05, 0.09, 0.02))
+        col = g.mix(g.math("MULTIPLY", speck, 0.25), col, (0.5, 0.42, 0.3))
+        rough = g.math("MULTIPLY_ADD", mottle, 0.3, 0.25, clamp=True)
+        rough = g.math("MAXIMUM", rough, g.math("MULTIPLY", crack, 0.8))
+        bump = g.bump(g.math("SUBTRACT", 1.0, crack), 0.8, 0.03)
+    col = g.mix(1.0, col, g.ao(0.5 * max(1.0, scale_hint), 0.35), "MULTIPLY")
+    return {"color": col, "rough": rough, "metal": g.val(min(metal0, 0.15)), "normal": bump, "emit": None}
+
+
+def paint_glass(m, seed, scale_hint):
+    """The Null: black glass. Fine circuit traces, a few of them lit red, and smudges that break up the mirror."""
+    base, rough0, metal0 = base_of(m)
+    name = m.name.lower()
+    g = G(m)
+    k = max(0.7, scale_hint)
+    big, seam_big = g.triplanar_brick(2.4 * k, 1.2 * k, 0.01 * k, 0.5)
+    # the circuit: long parallel traces with a rare cross-link, not a wall of bricks
+    fine, seam_fine = g.triplanar_brick(1.9 * k, 0.11 * k, 0.012 * k, 0.3)
+    smudge = g.noise(3.0 / k, 5.0, 0.6, seed)
+    if "gun" in name:
+        # gunmetal: darker seams, brushed look
+        col = g.mix(1.0, base, big, "MULTIPLY")
+        col = g.mix(seam_big, col, (0.02, 0.02, 0.025))
+        col = g.mix(g.math("MULTIPLY", seam_fine, 0.5), col, (0.05, 0.05, 0.06))
+        col = g.mix(1.0, col, g.ramp(smudge, [(0.3, 1.1), (0.75, 0.75)]), "MULTIPLY")
+        rough = g.math("MULTIPLY_ADD", smudge, 0.25, 0.22, clamp=True)
+    else:
+        # obsidian: traces a touch lighter than the glass
+        col = g.mix(seam_fine, base, (0.09, 0.095, 0.11))
+        col = g.mix(seam_big, col, (0.16, 0.16, 0.18))
+        col = g.mix(1.0, col, g.ramp(smudge, [(0.3, 1.15), (0.8, 0.8)]), "MULTIPLY")
+        rough = g.math("MULTIPLY_ADD", smudge, 0.16, 0.06, clamp=True)
+        rough = g.math("MAXIMUM", rough, g.math("MULTIPLY", seam_fine, 0.35))
+    # which traces are lit: big soft patches switch stretches of circuit on
+    lit_zone = g.ramp(g.noise(0.9 / k, 2.0, 0.5, seed + 9.0), [(0.56, 0.0), (0.63, 1.0)])
+    lit = g.math("MULTIPLY", seam_fine, lit_zone)
+    emit = g.mix(lit, (0, 0, 0), (1.0, 0.06, 0.04))
+    col = g.mix(1.0, col, g.ao(0.4 * k, 0.5), "MULTIPLY")
+    normal = g.bump(g.math("SUBTRACT", 1.0, g.math("MAXIMUM", seam_big, g.math("MULTIPLY", seam_fine, 0.6))), 0.4, 0.01 * k)
+    return {"color": col, "rough": rough, "metal": g.val(metal0), "normal": normal, "emit": emit}
+
+
+def paint_crystal(m, seed):
+    """Chime's living crystal: frosted facets, bright fracture lines inside, and a soft glow along the fractures."""
+    base, rough0, metal0 = base_of(m)
+    b = principled(m)
+    glow = tuple(b.inputs["Emission Color"].default_value)
+    g = G(m)
+    cells = g.voronoi(2.6, "DISTANCE_TO_EDGE", 1.0)
+    fract = g.ramp(cells.outputs["Distance"], [(0.0, 1.0), (0.03, 0.0)])            # 1 on the fracture lines
+    facet = g.voronoi(2.6, "F1", 1.0)
+    tint = g.ramp(g.math("FRACT", g.math("MULTIPLY", facet.outputs["Distance"], 2.9)), [(0.0, 0.8), (1.0, 1.12)])
+    frost = g.noise(7.0, 6.0, 0.6, seed)
+    col = g.mix(1.0, base, tint, "MULTIPLY")
+    col = g.mix(g.math("MULTIPLY", frost, 0.35), col, (0.92, 0.98, 1.0))
+    col = g.mix(fract, col, (0.85, 1.0, 1.0))
+    rough = g.math("MULTIPLY_ADD", frost, 0.35, 0.04, clamp=True)
+    emit = g.mix(fract, g.mix(1.0, glow, tint, "MULTIPLY"), (0.25, 0.75, 0.9))
+    col = g.mix(1.0, col, g.ao(0.3, 0.6), "MULTIPLY")
+    normal = g.bump(g.math("SUBTRACT", 1.0, fract), 0.5, 0.012)
+    return {"color": col, "rough": rough, "metal": g.val(metal0), "normal": normal, "emit": emit}
+
+
+# ---------------------------------------------------------------- baking
 def bake(body, kind, image, setup):
-    """setup(material, nodes) wires what should be baked; then bake into `image`."""
     for slot in body.material_slots:
         m = slot.material
         nt = m.node_tree
@@ -206,14 +387,15 @@ def bake(body, kind, image, setup):
     bpy.ops.object.bake(type=kind)
 
 
-def main_ship(sid):
+def paint_model(src, out, tag, style_fn, size):
+    """style_fn(material, seed) -> dict of sockets. Paints every plain (not glowing, not see-through) part."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     addon_utils.enable("cycles", default_set=True)
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     sc.cycles.samples = 16
     sc.cycles.device = "CPU"
-    bpy.ops.import_scene.gltf(filepath=os.path.join(HERE, "ship_sources", f"{sid}.glb"))
+    bpy.ops.import_scene.gltf(filepath=src)
     # split mixed meshes by material, so a glowing trim on a hull keeps its glow and the rest gets painted
     for o in [o for o in sc.objects if o.type == "MESH" and not o.name.startswith(KEEP) and len(o.material_slots) > 1]:
         bpy.ops.object.select_all(action="DESELECT")
@@ -231,8 +413,10 @@ def main_ship(sid):
                     bpy.context.view_layer.objects.active = o
                     bpy.ops.object.material_slot_remove()
     meshes = [o for o in sc.objects if paintable(o)]
-    print("PAINT", sid, [o.name for o in meshes])
-    # one object, one atlas
+    if not meshes:
+        print("NOTHING TO PAINT", tag)
+        return
+    print("PAINT", tag, len(meshes), "parts")
     bpy.ops.object.select_all(action="DESELECT")
     for o in meshes:
         o.select_set(True)
@@ -241,7 +425,6 @@ def main_ship(sid):
         bpy.ops.object.join()
     body = bpy.context.view_layer.objects.active
     body.name = "Body"
-    # make material copies unique to this body (glTF can share them with kept parts)
     for slot in body.material_slots:
         slot.material = slot.material.copy()
     bpy.ops.object.mode_set(mode="EDIT")
@@ -249,85 +432,107 @@ def main_ship(sid):
     bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.004, area_weight=0.0, scale_to_bounds=True)
     bpy.ops.object.mode_set(mode="OBJECT")
 
-    imgs = {
-        "color": bpy.data.images.new(f"{sid}_paint_color", SIZE, SIZE, alpha=False),
-        "rough": bpy.data.images.new(f"{sid}_paint_rough", SIZE, SIZE, alpha=False, is_data=True),
-        "metal": bpy.data.images.new(f"{sid}_paint_metal", SIZE, SIZE, alpha=False, is_data=True),
-        "normal": bpy.data.images.new(f"{sid}_paint_normal", SIZE, SIZE, alpha=False, is_data=True),
-    }
     outs = {}
     for i, slot in enumerate(body.material_slots):
-        outs[slot.material.name] = detail_nodes(slot.material, float(i) * 1.7 + len(sid))
+        outs[slot.material.name] = style_fn(slot.material, float(i) * 1.7 + (sum(map(ord, tag)) % 17))
+    has_emit = any(o["emit"] is not None for o in outs.values())
+    imgs = {
+        "color": bpy.data.images.new(f"{tag}_color", size, size, alpha=False),
+        "rough": bpy.data.images.new(f"{tag}_rough", size, size, alpha=False, is_data=True),
+        "metal": bpy.data.images.new(f"{tag}_metal", size, size, alpha=False, is_data=True),
+        "normal": bpy.data.images.new(f"{tag}_normal", size, size, alpha=False, is_data=True),
+    }
+    if has_emit:
+        imgs["emit"] = bpy.data.images.new(f"{tag}_glow", size, size, alpha=False)
 
     def wire(field):
         def f(m):
             nt = m.node_tree
             b = principled(m)
-            col, rough, metal, nrm = outs[m.name]
-            for l in list(b.inputs["Base Color"].links) + list(b.inputs["Roughness"].links) + list(b.inputs["Normal"].links) \
-                    + list(b.inputs["Emission Color"].links):
-                nt.links.remove(l)
+            o = outs[m.name]
+            for key in ("Base Color", "Roughness", "Normal", "Emission Color", "Metallic"):
+                for l in list(b.inputs[key].links):
+                    nt.links.remove(l)
+            b.inputs["Emission Strength"].default_value = 0.0
             if field == "color":
-                nt.links.new(col, b.inputs["Base Color"])
+                nt.links.new(o["color"], b.inputs["Base Color"])
             elif field == "rough":
-                nt.links.new(rough, b.inputs["Roughness"])
-            elif field == "metal":
-                # bake metal through emission
-                b.inputs["Emission Color"].default_value = (metal, metal, metal, 1)
+                nt.links.new(o["rough"], b.inputs["Roughness"])
+            elif field == "metal":       # bake metal through the emission pass
+                nt.links.new(o["metal"], b.inputs["Emission Color"])
                 b.inputs["Emission Strength"].default_value = 1.0
             elif field == "normal":
-                nt.links.new(nrm, b.inputs["Normal"])
+                nt.links.new(o["normal"], b.inputs["Normal"])
+            elif field == "emit":
+                if o["emit"] is not None:
+                    nt.links.new(o["emit"], b.inputs["Emission Color"])
+                    b.inputs["Emission Strength"].default_value = 1.0
         return f
 
     bake(body, "DIFFUSE", imgs["color"], wire("color"))
     bake(body, "ROUGHNESS", imgs["rough"], wire("rough"))
     bake(body, "EMIT", imgs["metal"], wire("metal"))
     bake(body, "NORMAL", imgs["normal"], wire("normal"))
-    print("BAKED", sid)
+    if has_emit:
+        bake(body, "EMIT", imgs["emit"], wire("emit"))
     # write the maps to disk and reload them, so the glTF exporter embeds real pixels
-    import tempfile
     tmpdir = os.environ.get("PAINT_DEBUG_DIR") or tempfile.mkdtemp(prefix="paint_")
     for k, img in imgs.items():
-        img.filepath_raw = os.path.join(tmpdir, f"{sid}_{k}.png")
+        img.filepath_raw = os.path.join(tmpdir, f"{tag}_{k}.png")
         img.file_format = "PNG"
         img.save()
         img.source = "FILE"
         img.reload()
 
-    # the final material: the four baked maps
-    pm = bpy.data.materials.new(f"{sid.capitalize()}_Paint")
+    pm = bpy.data.materials.new(f"{tag}_Paint")
     pm.use_nodes = True
     nt = pm.node_tree
     b = principled(pm)
+
     def tex(img, colorspace):
         n = nt.nodes.new("ShaderNodeTexImage")
         n.image = img
         img.colorspace_settings.name = colorspace
         return n
-    tc_ = tex(imgs["color"], "sRGB")
-    nt.links.new(tc_.outputs["Color"], b.inputs["Base Color"])
-    tr = tex(imgs["rough"], "Non-Color")
-    tm = tex(imgs["metal"], "Non-Color")
+
+    nt.links.new(tex(imgs["color"], "sRGB").outputs["Color"], b.inputs["Base Color"])
     # glTF wants metal in blue and roughness in green of one image; the exporter packs them from these two
-    nt.links.new(tr.outputs["Color"], b.inputs["Roughness"])
-    nt.links.new(tm.outputs["Color"], b.inputs["Metallic"])
-    tn = tex(imgs["normal"], "Non-Color")
+    nt.links.new(tex(imgs["rough"], "Non-Color").outputs["Color"], b.inputs["Roughness"])
+    nt.links.new(tex(imgs["metal"], "Non-Color").outputs["Color"], b.inputs["Metallic"])
     nm = nt.nodes.new("ShaderNodeNormalMap")
-    nm.inputs["Strength"].default_value = 1.0
-    nt.links.new(tn.outputs["Color"], nm.inputs["Color"])
+    nt.links.new(tex(imgs["normal"], "Non-Color").outputs["Color"], nm.inputs["Color"])
     nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    if has_emit:
+        nt.links.new(tex(imgs["emit"], "sRGB").outputs["Color"], b.inputs["Emission Color"])
+        b.inputs["Emission Strength"].default_value = 1.4 if tag == "selk" else 2.5
     body.data.materials.clear()
     body.data.materials.append(pm)
     for p in body.data.polygons:
         p.material_index = 0
-
-    out = os.path.join(GAME, "assets", "ships3d", f"{sid}.glb")
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=out, export_format="GLB", use_selection=True, export_apply=False,
                               export_cameras=False, export_lights=False, export_yup=True, export_tangents=True,
                               export_image_format="JPEG", export_jpeg_quality=90)
     print("EXPORTED", out, os.path.getsize(out))
 
-for sid in SHIPS:
-    main_ship(sid)
+
+if arg("--ship"):
+    for sid in arg("--ship").split(","):
+        st = PILOT_STYLE.get(sid, PILOT_STYLE["rhys"])
+        fn = (lambda m, seed: paint_crystal(m, seed)) if sid == "selk" else (lambda m, seed, st=st: paint_panels(m, seed, st))
+        paint_model(os.path.join(HERE, "ship_sources", f"{sid}.glb"), os.path.join(GAME, "assets", "ships3d", f"{sid}.glb"),
+                    sid, fn, int(arg("--size", "2048")))
+
+if arg("--unit"):
+    src_dir = os.path.join(HERE, "unit_sources")
+    want = arg("--unit").split(",")
+    names = sorted(f[:-4] for f in os.listdir(src_dir) if f.endswith(".glb"))
+    picked = [n for n in names if n in want or "all" in want or n.split("_")[0].lower() in want]
+    for name in picked:
+        big = name in BIG_UNITS
+        hint = 3.0 if big else 1.0
+        fn = paint_organic if name.startswith("Brood_") else paint_glass
+        size = int(arg("--size", "2048" if big else "1024"))
+        paint_model(os.path.join(src_dir, f"{name}.glb"), os.path.join(GAME, "assets", "enemies3d", f"{name}.glb"),
+                    name, lambda m, seed, fn=fn, hint=hint: fn(m, seed, hint), size)
 print("DONE")

@@ -38,6 +38,8 @@ var muzzle_x := 0.9              # how far apart your two guns are
 var roll_t := 0.0
 var roll_dir := 1.0
 var fire_cd := 0.0
+var gun: Weapons.Gun             # your pilot's own weapon (scripts/weapons.gd); wingmen keep theirs in w.gun
+var fired := 0                   # single shots that left your gun (shots counts them in pairs, for accuracy)
 var shots := 0
 var hits := 0
 var kills := 0
@@ -64,6 +66,7 @@ var streak := 0
 var cloud_at := 0.0
 var seen: Dictionary = {}        # unit ids and kinds that appeared (for the tests)
 
+var scenery: Node               # Earth's landscape, buildings and roads (scripts/earth_scenery.gd), Mission 1 only
 var intro: Intro
 var in_intro := true
 var comm: CommBox
@@ -221,6 +224,11 @@ func _build_world() -> void:
 	ground.material_override = ground_mat
 	ground.position = Vector3(0, GROUND_Y, -400)
 	rail.add_child(ground)
+	# Earth gets real scenery: hills, buildings, roads. It may hide or replace the flat ground.
+	if mission == 1 and ResourceLoader.exists("res://scripts/earth_scenery.gd"):
+		scenery = load("res://scripts/earth_scenery.gd").new()
+		add_child(scenery)
+		scenery.setup(self, ground)
 
 	cam = Camera3D.new()
 	cam.fov = 70.0
@@ -395,15 +403,18 @@ func _update_squad(delta: float) -> void:
 		var vel: Vector3 = (w.pos - prev) / maxf(delta, 0.001)
 		w.node.rotation = Vector3(clampf(vel.y * 0.03, -0.5, 0.5), 0, clampf(-vel.x * 0.05, -0.9, 0.9))
 		ShipBuilder.set_thrust(w.node, (1.6 if not w.chased_by.is_empty() else 1.0) * speed_mul)
-		# wingmen take shots at enemies ahead of them
-		w.fire_t -= delta
-		if w.fire_t <= 0.0:
-			w.fire_t = randf_range(w.fire_gap * 0.6, w.fire_gap * 1.2)
-			var tgt := _nearest_enemy(rail.global_position + w.pos, 160.0)
-			if not tgt.is_empty() and tgt.kind != "boss_core":
-				var from: Vector3 = rail.global_position + w.pos + Vector3(0, 0, -2)
-				var aim: Vector3 = (tgt.node.global_position - from).normalized()
-				_fire_laser(from, aim, Game.color_of(w.id), true, w.id)
+		# wingmen take shots at enemies ahead of them, each with their own weapon (a smaller volley than yours)
+		if not w.has("gun"):
+			w.gun = Weapons.Gun.new(w.id, w.node, true)
+		var wgun: Weapons.Gun = w.gun
+		var tgt := _nearest_enemy(rail.global_position + w.pos, 160.0)
+		var has_target: bool = not tgt.is_empty() and tgt.kind != "boss_core"
+		if has_target:
+			wgun.aim = (tgt.node.global_position - (rail.global_position + w.pos + Vector3(0, 0, -2))).normalized()
+		for s in wgun.step(delta, has_target, randf_range(w.fire_gap * 0.6, w.fire_gap * 1.2)):
+			_fire_weapon(wgun, s, wgun.aim, w.id)
+		if not wgun.sfx.is_empty():
+			Audio.play(wgun.sfx[0], wgun.sfx[1] - 9.0, wgun.sfx[2])
 
 
 # =============================================================== events / level script
@@ -532,11 +543,14 @@ func _run_events() -> void:
 		if e.has("turrets"):
 			for i in e.n:
 				var unit: String = e.turrets[i % e.turrets.size()]
-				_spawn_turret(Vector3(_rail_x(260 + i * 45) + randf_range(-30, 30), GROUND_Y, rail.position.z - 260 - i * 45), unit)
+				var tx: float = _rail_x(260 + i * 45) + randf_range(-30, 30)
+				var tz: float = rail.position.z - 260 - i * 45
+				_spawn_turret(Vector3(tx, _ground_y(tx, tz), tz), unit)
 		if e.has("pillars"):
 			for i in e.n:
-				_spawn_pillar(Vector3(_rail_x(260 + i * 40) + randf_range(-20, 20), GROUND_Y, rail.position.z - 260 - i * 40),
-					e.pillars)
+				var px: float = _rail_x(260 + i * 40) + randf_range(-20, 20)
+				var pz: float = rail.position.z - 260 - i * 40
+				_spawn_pillar(Vector3(px, _ground_y(px, pz), pz), e.pillars)
 		if e.has("gate"):
 			_spawn_gate(e.gate)
 		if e.has("carrier"):
@@ -547,6 +561,13 @@ func _run_events() -> void:
 			_start_chase(_slot(e.chase))
 		if e.has("boss"):
 			_spawn_boss(e.boss)
+
+
+## How high the ground is at a spot in the world (flat, unless the mission has hilly scenery).
+func _ground_y(x: float, z: float) -> float:
+	if scenery:
+		return scenery.height_at(x, z)
+	return GROUND_Y
 
 
 ## Where the middle of the flight path will be (side to side) once the squad has flown `ahead` more units.
@@ -671,6 +692,7 @@ func _spawn_ground(id: String, n: int) -> void:
 		var side := -1.0 if i % 2 == 0 else 1.0
 		var pos := Vector3(_rail_x(ahead) + (side * randf_range(18, 34) if cross else randf_range(-14, 14)), GROUND_Y,
 			rail.position.z - ahead)
+		pos.y = _ground_y(pos.x, pos.z)
 		node.global_position = pos
 		var vel := Vector3(-side * float(u.speed), 0, 0) if cross else Vector3(0, 0, float(u.speed))
 		node.rotation.y = atan2(vel.x, vel.z)
@@ -702,10 +724,13 @@ func _spawn_gate(id: String) -> void:
 	var u := Units.info(id)
 	var node := Units.build(id)
 	add_child(node)
-	node.global_position = Vector3(_rail_x(320), GROUND_Y, rail.position.z - 320)
+	var gx := _rail_x(320)
+	var gz := rail.position.z - 320
+	var gy := _ground_y(gx, gz)
+	node.global_position = Vector3(gx, gy, gz)
 	var bars := []
 	for b in u.bars:
-		bars.append(GROUND_Y + float(b) * float(u.scale))
+		bars.append(gy + float(b) * float(u.scale))
 	props.append({"node": node, "kind": "gate", "bars": bars, "half_w": float(u.half_w) * float(u.scale), "done": false})
 	seen[id] = true
 	seen["gate"] = true
@@ -813,6 +838,8 @@ func _advance(move: float) -> void:
 	dist += move
 	rail.position.z -= move
 	rail.position.x = sin(dist * 0.0011) * 25.0
+	if scenery:
+		scenery.advance(dist)
 	if mission == 1 and dist >= cloud_at:
 		cloud_at = dist + randf_range(70.0, 140.0)
 		_spawn_cloud()
@@ -882,15 +909,15 @@ func _update_player(delta: float) -> void:
 	cam.look_at(rail.global_position + Vector3(p.x * 0.75, p.y * 0.6 + 1.0, -40), Vector3.UP)
 	cam.rotate_object_local(Vector3.FORWARD, clampf(pv.x * 0.004, -0.08, 0.08))
 	# fire
-	fire_cd -= delta
-	if want_fire and fire_cd <= 0.0 and not dead:
-		fire_cd = fire_gap
-		var aim := _aim_dir()
-		var from := player.global_position + aim * 2.5
-		_fire_laser(from + Vector3(muzzle_x, 0, 0), aim, Color(0.3, 1.0, 0.5), true, "player")
-		_fire_laser(from + Vector3(-muzzle_x, 0, 0), aim, Color(0.3, 1.0, 0.5), true, "player")
-		shots += 1
-		Audio.play("laser", -10.0)
+	# your pilot's own weapon: the gun decides when shots leave (rate, bursts, which muzzle) from your fire_gap
+	if gun == null:
+		gun = Weapons.Gun.new(Game.pilot, player_ship)
+	for s in gun.step(delta, want_fire and not dead, fire_gap):
+		_fire_weapon(gun, s, _aim_dir(), "player")
+		fired += 1
+	shots = ceili(fired * 0.5)
+	if not gun.sfx.is_empty():
+		Audio.play(gun.sfx[0], gun.sfx[1], gun.sfx[2])
 
 
 ## Where the guns point: straight ahead, tilted a little by how you are steering.
@@ -910,19 +937,32 @@ func _fire_laser(from: Vector3, dir: Vector3, color: Color, friendly: bool, owne
 		"friendly": friendly, "owner": owner_id})
 
 
+## One shot of a pilot's own weapon (see weapons.gd): leaves the gun's muzzle along aim and joins the lasers list.
+func _fire_weapon(from_gun: Weapons.Gun, s: Dictionary, aim: Vector3, owner_id: String) -> void:
+	lasers.append(from_gun.launch(rail, s, aim, Vector3(0, 0, -SPEED * speed_mul), owner_id))
+
+
 func _update_lasers(delta: float) -> void:
 	var player_pos := player.global_position
 	for i in range(lasers.size() - 1, -1, -1):
 		var l: Dictionary = lasers[i]
-		l.pos += l.vel * delta
+		if l.has("w"):
+			# a pilot's weapon: it may weave, spin, grow, speed up or steer
+			Weapons.move(l, delta, enemies)
+		else:
+			l.pos += l.vel * delta
+			l.node.global_position = l.pos
 		l.life -= delta
-		l.node.global_position = l.pos
 		var gone: bool = l.life <= 0.0
 		if l.friendly:
 			for e in enemies:
-				if e.hp > 0 and e.node.global_position.distance_to(l.pos) < e.radius + 0.6:
-					_damage_enemy(e, 1, l.owner)
-					gone = true
+				if e.hp > 0 and Weapons.touches(l, e):
+					_damage_enemy(e, l.get("damage", 1), l.owner)
+					# the hit effect, plus splash and chain damage; those extra hits do not count toward accuracy
+					var extra := Weapons.impact(rail, l, e, enemies, _damage_enemy)
+					if l.owner == "player":
+						hits -= extra
+					gone = gone or l.pierce < 0   # piercing shots keep going
 					break
 		else:
 			if not dead and l.pos.distance_to(player_pos) < 1.8:
@@ -1064,7 +1104,7 @@ func _update_enemies(delta: float) -> void:
 			var tp: Vector3 = e.node.global_position
 			e.node.global_position = tp + e.vel * delta
 			e.t += delta
-			e.node.position.y = GROUND_Y + absf(sin(e.t * 6.0)) * 0.08
+			e.node.position.y = _ground_y(e.node.position.x, e.node.position.z) + absf(sin(e.t * 6.0)) * 0.08
 			var ahead := rz - tp.z
 			_enemy_fire(e, delta, player_pos, ahead > 30.0 and ahead < 210.0)
 			if tp.z > rz + 30.0:

@@ -34,6 +34,16 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
   tripod walkers, laser gates you fly through, and **the Arbiter** (shoot its 4 red cores). Unlocks after Mission 1.
 - **Enemy radio:** both factions break into your squad channel and taunt you. Grid Control talks you through launch,
   the ground war and the boss. Your squad talks back (and trash-talks the enemy).
+- **Overhaul Report.bat:** the big overhaul on one page: all 16 ships and 32 enemy units with their baked paint,
+  Earth's new scenery, the 16 weapons, three lore ideas for every pilot, and the self-review.
+- **Earth scenery (Mission 1):** the squad flies down a valley with hills, lakes, farms, towns, a city and a highway
+  with traffic (`scripts/earth_scenery.gd`). The 57 Earth models are in `assets/earth3d/` (built by
+  `tools/blender/earth_props.py`, pictures in `design/earth/`).
+- **Weapons:** every pilot's ship fires its own weapon, with its own shape, color, movement, sound and hit effect
+  (`scripts/weapons.gd`). The weapon's name and description show on Squad Select. Wingmen fire a smaller volley.
+- **Painted ships and enemies:** every model has baked textures (`tools/blender/paint_ships.py`; the unpainted
+  sources are in `tools/blender/ship_sources/` and `tools/blender/unit_sources/`).
+- **Lore ideas** (not in the game yet): `design/lore/LORE_IDEAS.md`.
 - **Enemy Roster.bat:** a page with every enemy unit (32 in all) and a play button for every enemy radio line.
 - **Alien faction propositions.bat:** the four factions that were proposed (the Brood and the Null won).
 - **Free Fly Practice.** Fly anywhere above the Moon, shoot targets that come back, follow the gold ring around the loop.

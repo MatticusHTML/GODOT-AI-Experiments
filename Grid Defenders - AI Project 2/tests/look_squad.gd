@@ -18,6 +18,7 @@ func shot(name: String) -> void:
 func jump(ms: Node, to: float) -> void:
 	while ms.ev_i < ms.events.size() and ms.events[ms.ev_i].at < to:
 		ms.ev_i += 1
+	ms.rail.position.z -= to - ms.dist     # the world moves with it, so scenery and path stay lined up
 	ms.dist = to
 
 

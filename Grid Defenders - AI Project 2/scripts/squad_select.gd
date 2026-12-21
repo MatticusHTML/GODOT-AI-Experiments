@@ -23,6 +23,7 @@ var d_call: Label
 var d_type: Label
 var d_ship: Label
 var d_desc: Label
+var d_weapon: Label           # the pilot's weapon name, in the corner of the ship view
 var stat_rows: Array = []      # {label, pips: Array[Panel]}
 var launch_btn: Button
 var status: Label
@@ -246,6 +247,9 @@ func _build_detail() -> void:
 	d_desc.size = Vector2(330, 90)
 	d_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(d_desc)
+	d_weapon = UI.mono("", 12, Color.WHITE, 3)
+	d_weapon.position = Vector2(512, 112)       # top corner of the ship view, clear of the turntable ring
+	add_child(d_weapon)
 
 
 func _show(id: String) -> void:
@@ -259,7 +263,9 @@ func _show(id: String) -> void:
 	d_call.add_theme_color_override("font_color", col)
 	d_type.text = c.type
 	d_ship.text = "%s  //  %s" % [str(c.ship.name).to_upper(), str(c["ship"]["class"]).to_upper()]
-	d_desc.text = c.ship.description
+	d_desc.text = "%s\n%s: %s" % [c.ship.description, Weapons.name_of(id), Weapons.of(id).get("blurb", "")]
+	d_weapon.text = "WEAPON  //  %s" % Weapons.name_of(id).to_upper()
+	d_weapon.add_theme_color_override("font_color", col)
 	var st := Game.stats(id)
 	for i in stat_rows.size():
 		var v: int = st.get(Game.STAT_NAMES[i], 3)

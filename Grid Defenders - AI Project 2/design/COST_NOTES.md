@@ -80,3 +80,14 @@
 |---|---|---|
 | 1 painted space sky panorama, 1536x1024 high (gpt-image-2.6-sunburst) | OpenAI images API | **1 call**, 115 input + 1,372 output tokens (about 4 cents) |
 | Ship textures (panel lines, grime, crease shadows, seam bumps), baked in Blender | Blender Cycles, `tools/blender/paint_ships.py` | no cost |
+
+## Round 6 (2026-12-20): the big overhaul (full painted roster, Earth, weapons, lore)
+
+No paid calls. No ElevenLabs credits and no OpenAI images were used.
+
+| What | Route | Amount |
+|---|---|---|
+| Paint for the other 13 pilot ships and all 32 enemy units | Blender Cycles bakes, `tools/blender/paint_ships.py` | no cost |
+| 57 Earth models (buildings, vehicles, trees, roads, war damage) | Blender, `tools/blender/earth_props.py` | no cost |
+| Earth terrain, towns, highway and traffic; 16 weapons with made-in-code sounds | Godot scripts | no cost |
+| Lore ideas (3 per pilot) and the report page | written, `tools/make_report_page.py` | no cost |
