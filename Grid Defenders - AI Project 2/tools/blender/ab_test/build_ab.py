@@ -25,6 +25,8 @@ def arg(flag, default=None):
 
 
 MODEL = arg("--model", "tyrant")
+if MODEL == "zuzu":
+    sys.exit("Zuzu has his own build now: run.sh zuzu_make.py, then run.sh zuzu_into_ship.py A|B")
 VAR = arg("--variant", "none")
 NAME = {"tyrant": "Brood_HiveTyrant", "bowl": "zuzu", "zuzu": "zuzu_only"}[MODEL]
 SIZE = int(arg("--size", "4096" if MODEL == "tyrant" else "2048"))
@@ -330,7 +332,7 @@ if VAR in ("A", "B"):
                   "bowl": ("bowl_orange", "bowl_lilac", "bowl_mech", "bowl_jelly", "zuzu_scales", "zuzu_fin")}[MODEL]:
             make_tileable(n)
     # Zuzu gets a texture of his own (he is small next to the ship, and would get very few pixels of a shared one)
-    FISH_ROLES = ("fish", "fin", "lip", "lid", "liner") if MODEL == "bowl" else ()
+    FISH_ROLES = ()          # since version 5 Zuzu is built on his own (zuzu_make.py, then zuzu_into_ship.py)
     fish_roles_all = FISH_ROLES
     roles = tuple(r for r in roles if r not in FISH_ROLES)
     bake_objs = [o for o in meshes if any(s.material and s.material.get("role") in roles for s in o.material_slots)]

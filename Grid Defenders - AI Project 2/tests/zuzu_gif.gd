@@ -36,8 +36,8 @@ func _run() -> void:
 		v.spin_angle = PI * 0.85
 	else:                         # right up close: the camera follows Zuzu from inside the bowl
 		v.rig_focus = "Zuzu"
-		v.rig_dist = 0.26
-		v.rig_elev = 6.0
+		v.rig_dist = 0.215
+		v.rig_elev = 15.0
 		v.spin_speed = 0.0
 		v.spin_angle = PI
 	await create_timer(8.0).timeout

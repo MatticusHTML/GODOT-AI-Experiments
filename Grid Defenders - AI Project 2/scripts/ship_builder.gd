@@ -231,25 +231,31 @@ class ShipFX extends Node:
 				mi.set_surface_override_material(s, dm)
 		flames.append(pivot)
 
-	## Zuzu's skin and eyes get what a .glb can't carry: a warm rim of light and a little light bleeding through the
-	## skin (the soft look of the reference pictures), and a wet clear coat on the eyes.
+	## Zuzu's skin and eyes get what a .glb can't carry: his own soft, warm skin shader (scripts/zuzu_skin.gdshader),
+	## and a wet clear coat on the eyes.
 	func _zuzu_look(mi: MeshInstance3D, eye: bool) -> void:
 		for s in mi.mesh.get_surface_count():
 			var m := mi.get_active_material(s) as StandardMaterial3D
 			if m == null:
 				continue
-			var d: StandardMaterial3D = m.duplicate()
 			if eye:
+				var d: StandardMaterial3D = m.duplicate()
 				d.clearcoat_enabled = true
 				d.clearcoat = 1.0
 				d.clearcoat_roughness = 0.03
-			else:
-				d.rim_enabled = true
-				d.rim = 0.4
-				d.rim_tint = 0.8
-				d.subsurf_scatter_enabled = true
-				d.subsurf_scatter_strength = 0.3
-			mi.set_surface_override_material(s, d)
+				mi.set_surface_override_material(s, d)
+				continue
+			var sm := ShaderMaterial.new()
+			sm.shader = load("res://scripts/zuzu_skin.gdshader")
+			sm.set_shader_parameter("tint", m.albedo_color)
+			sm.set_shader_parameter("roughness_scale", m.roughness)
+			if m.albedo_texture:
+				sm.set_shader_parameter("skin", m.albedo_texture)
+			if m.normal_texture:
+				sm.set_shader_parameter("bumps", m.normal_texture)
+			if m.roughness_texture:
+				sm.set_shader_parameter("roughness_map", m.roughness_texture)
+			mi.set_surface_override_material(s, sm)
 
 	## Zuzu's fishbowl: clear water glass with a bright rim, so you can see in from every side.
 	func _make_bowl_glass(mi: MeshInstance3D) -> void:
@@ -317,14 +323,14 @@ class ShipFX extends Node:
 		var fish := eyes[0].get_parent().get_parent() as Node3D
 		if fish == null:
 			return
-		# the direction to look, in Zuzu's own space, held within 38 degrees of straight ahead
+		# the direction to look, in Zuzu's own space, held within 21 degrees of straight ahead (past that the iris slides under his lids)
 		var to := gaze_target - fish.global_position
 		var want := Vector3.FORWARD
 		if to.length() > 0.001:
 			want = (fish.global_basis.orthonormalized().inverse() * to).normalized()
 			var ang := Vector3.FORWARD.angle_to(want)
-			if ang > deg_to_rad(38.0):
-				want = Vector3.FORWARD.slerp(want, deg_to_rad(38.0) / ang).normalized()
+			if ang > deg_to_rad(21.0):
+				want = Vector3.FORWARD.slerp(want, deg_to_rad(21.0) / ang).normalized()
 		gaze_dir = gaze_dir.slerp(want, minf(1.0, delta * 9.0)).normalized()
 		var look := Basis.looking_at(gaze_dir, Vector3.UP)
 		for eye in eyes:

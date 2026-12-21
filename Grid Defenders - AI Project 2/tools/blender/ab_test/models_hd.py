@@ -460,8 +460,7 @@ def build_bowl():
                      ["lilac", "orange"])
 
     # ------------------------------------------------------------- Zuzu the goldfish, swimming inside
-    from zuzu_fish import build_zuzu
-    build_zuzu(M, root, anim)
+    # (he has his own build now: zuzu_make.py makes him, zuzu_into_ship.py puts him in the finished ship)
 
     # ------------------------------------------------------------- bubbles rising inside the bowl
     rnd = random.Random(3)
