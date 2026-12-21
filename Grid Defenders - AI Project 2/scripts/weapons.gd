@@ -20,6 +20,7 @@ extends RefCounted
 ##   name, blurb          shown on the squad select screen (also in data/characters.json)
 ##   c1, c2, edge         main color, second color, dark outline color
 ##   shape                which shot model to build (see build_shot)
+##   look                 instead of shape, flash and boom: the reworked glowing shots, flashes and hits (see shot_fx.gd)
 ##   pattern              twin: one shot from every muzzle     alt: muzzles take turns     center: from between them
 ##                        fan: n shots spread out evenly       scatter: n shots, random spread
 ##   n, burst, burst_gap  shots per trigger; triggers per pull and seconds between them
@@ -34,10 +35,9 @@ extends RefCounted
 ##   grow [start, per second, max]   scale over time (ring pulses, bubbles)
 ##   accel [start speed, gain per second]   rockets start slow
 ##   homing               how hard the shot steers at the nearest enemy in front of it
-##   step                 the picture only moves every so many seconds (chunky pixel motion)
 ##   trail                seconds between smoke puffs left behind
 ##   sfx, vol, pitches    sound name in audio.gd, volume, and a pitch per shot of a burst
-##   boom                 hit effect: spark, flak, rocket, pop, stone, zap, ring
+##   boom                 hit effect: spark, flak, rocket, stone, zap, ring
 ##   flash, size          muzzle flash size; how big the shot is drawn (1 = normal)
 ##   wing_n, wing_burst   a wingman's smaller volley
 
@@ -54,10 +54,10 @@ const TABLE := {
 		"c1": Color("#8dff5a"), "c2": Color("#7c8077"), "edge": Color("#1f3312"),
 		"shape": "boulder", "pattern": "center", "n": 1, "dmg": 4, "rate": 2.0, "speed": 185.0, "life": 2.2,
 		"hit": 0.9, "tumble": 5.0, "size": 1.25, "sfx": "w_ozzo", "vol": -6.0, "flash": 1.8, "boom": "stone", "wing_n": 1},
-	"pixel": {"name": "Bit Blaster", "blurb": "A fast stream of chunky pixel blocks: left, right, left, right.",
+	"pixel": {"name": "Bit Blaster", "blurb": "A fast stream of glitchy pixel bolts: left, right, left, right.",
 		"c1": Color("#ffd23f"), "c2": Color("#fff6c9"), "edge": Color("#2b2d42"),
-		"shape": "block", "pattern": "alt", "n": 1, "dmg": 1, "rate": 0.5, "speed": 250.0,
-		"step": 0.05, "sfx": "w_pixel", "vol": -14.0, "flash": 0.8, "wing_n": 1, "wing_burst": 2, "burst_gap": 0.09},
+		"look": "bit", "pattern": "alt", "n": 1, "dmg": 1, "rate": 0.5, "speed": 250.0, "size": 0.72,
+		"sfx": "w_pixel", "vol": -14.0, "wing_n": 1, "wing_burst": 2, "burst_gap": 0.09},
 	"sefa": {"name": "Suture Darts", "blurb": "Surgical needles that curve onto the target. She never misses a vein.",
 		"c1": Color("#5dffb4"), "c2": Color("#ffffff"), "edge": Color("#0b5a3a"),
 		"shape": "dart", "pattern": "twin", "n": 2, "dmg": 1, "rate": 1.2, "speed": 255.0,
@@ -83,15 +83,15 @@ const TABLE := {
 		"c1": Color("#5ff4ff"), "c2": Color("#ffffff"), "edge": Color("#0a4a78"),
 		"shape": "ring", "pattern": "center", "n": 1, "dmg": 2, "rate": 1.2, "speed": 240.0,
 		"grow": [0.7, 3.2, 3.4], "sfx": "w_nine", "vol": -10.0, "flash": 1.0, "boom": "ring", "wing_n": 1},
-	"zuzu": {"name": "Bubble Stream", "blurb": "A wobbly stream of bubbles. They look silly. They pop hard.",
+	"zuzu": {"name": "Bubble Stream", "blurb": "A wobbly stream of bubbling plasma. It looks silly. It pops hard.",
 		"c1": Color("#ff9f43"), "c2": Color("#c8a2ff"), "edge": Color("#8a5ad6"),
-		"shape": "bubble", "pattern": "alt", "n": 1, "dmg": 1, "rate": 0.5, "speed": 215.0, "life": 1.9,
-		"hit": 0.4, "wobble": ["drift", 0.8, 6.0], "grow": [0.45, 4.0, 1.0],
-		"sfx": "w_zuzu", "vol": -13.0, "flash": 0.7, "boom": "pop", "wing_n": 1, "wing_burst": 2, "burst_gap": 0.1},
+		"look": "plasma", "pattern": "alt", "n": 1, "dmg": 1, "rate": 0.5, "speed": 215.0, "life": 1.9,
+		"hit": 0.4, "wobble": ["drift", 0.4, 7.0], "grow": [0.5, 5.0, 1.0], "size": 0.72,
+		"sfx": "w_zuzu", "vol": -13.0, "wing_n": 1, "wing_burst": 2, "burst_gap": 0.1},
 	"rhys": {"name": "Redline Lance", "blurb": "One long crimson lance from the nose. Very fast, and it goes straight through.",
 		"c1": Color("#ff2b3d"), "c2": Color("#fff0f0"), "edge": Color("#5c0610"),
-		"shape": "lance", "pattern": "center", "n": 1, "dmg": 2, "rate": 1.0, "speed": 420.0, "life": 1.1,
-		"pierce": 1, "size": 1.2, "sfx": "w_rhys", "vol": -11.0, "flash": 1.1, "wing_n": 1},
+		"look": "lance", "pattern": "center", "n": 1, "dmg": 2, "rate": 1.0, "speed": 420.0, "life": 1.1,
+		"pierce": 1, "size": 0.72, "sfx": "w_rhys", "vol": -11.0, "wing_n": 1},
 	"priya": {"name": "Prism Fan", "blurb": "Three color-coded bolts in a fan: pink down the middle, cyan left, gold right.",
 		"c1": Color("#ff4f9a"), "c2": Color("#3fe0ff"), "c3": Color("#ffe14f"), "edge": Color("#4a0f2c"),
 		"shape": "prism", "pattern": "fan", "n": 3, "dmg": 1, "rate": 1.5, "speed": 255.0, "spread": 0.03,
@@ -120,7 +120,6 @@ const DEFAULT := {"name": "Twin Laser", "blurb": "The standard Grid twin laser."
 
 static var _meshes: Dictionary = {}
 static var _stone: StandardMaterial3D
-static var _bubble: ShaderMaterial
 
 
 static func of(id: String) -> Dictionary:
@@ -155,6 +154,10 @@ class Gun extends RefCounted:
 	var fired := 0                  # shots fired so far
 	var aim := Vector3.FORWARD      # where a wingman last aimed (the rest of a burst goes the same way)
 	var sfx: Array = []             # [name, volume_db, pitch] on a frame the gun went off, else empty
+	var light: OmniLight3D          # your own ship only: the muzzle flash lighting up the hull (weapons with a "look")
+	var body: Node3D                # your own ship only: the part that jolts back a little per shot
+	var body_z := 0.0
+	var kick := 0.0
 
 	func _init(pilot_id: String, ship_node: Node3D, as_wingman := false) -> void:
 		id = pilot_id
@@ -169,6 +172,14 @@ class Gun extends RefCounted:
 			f.visible = false
 			m.add_child(f)
 			flashes.append({"node": f, "t": 0.0})
+			if w.has("look"):
+				f.scale = Vector3.ONE * (0.7 if wing else 1.0)
+		if w.has("look") and ship and not wing:
+			light = ShotFX.build_light(w)
+			ship.add_child(light)
+			if fx:
+				body = ship.get_child(0)
+				body_z = body.position.z
 
 	func _n() -> int:
 		return int(w.get("wing_n", 1)) if wing else int(w.n)
@@ -180,8 +191,16 @@ class Gun extends RefCounted:
 	## Returns the shots that leave the gun this frame; give each one to launch().
 	func step(delta: float, want: bool, base_gap: float) -> Array:
 		sfx = []
+		if light and light.visible:
+			light.light_energy = move_toward(light.light_energy, 0.0, delta * 30.0)
+			light.visible = light.light_energy > 0.0
+		if body and kick > 0.0:
+			kick = maxf(0.0, kick * (1.0 - minf(1.0, delta * 16.0)) - delta * 0.02)
+			body.position.z = body_z + kick
 		for f in flashes:
-			if f.t > 0.0:
+			if f.t > 0.0 and w.has("look"):
+				ShotFX.step_flash(w, f, delta)
+			elif f.t > 0.0:
 				f.t -= delta
 				f.node.visible = f.t > 0.0
 				f.node.scale = Vector3.ONE * maxf(0.05, f.t / 0.07) * float(w.get("flash", 1.0)) * (0.7 if wing else 1.0)
@@ -260,17 +279,24 @@ class Gun extends RefCounted:
 		var dir := (aim_dir + right * tan(float(s.yaw)) + up * tan(float(s.pitch))).normalized()
 		for i in flashes.size():
 			if m < 0 or i == m % flashes.size():
+				if w.has("look"):
+					ShotFX.fire_flash(w, flashes[i])
+					continue
 				flashes[i].t = 0.07
 				flashes[i].node.visible = true
 				flashes[i].node.rotation.z = randf() * TAU
+		if light:
+			light.position = ship.global_transform.affine_inverse() * (from + dir * 0.3)
+			light.light_energy = ShotFX.look(w).light
+			light.visible = true
+			kick = ShotFX.look(w).kick
 		fired += 1
 		# your own shots are drawn bigger than a wingman's; slow heavy weapons are drawn bigger still
 		var size: float = (1.0 if wing else 1.4) * float(w.get("size", 1.0))
 		var node := Weapons.build_shot(w, k)
 		world.add_child(node)
 		node.global_position = from
-		if not w.has("step"):
-			node.look_at(from + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
+		node.look_at(from + dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT)
 		var spd: float = w.speed
 		var l := {"node": node, "pos": from, "prev": from, "base": from, "dir": dir, "carry": carry,
 			"spd": spd, "vel": dir * spd + carry, "life": float(w.get("life", 1.6)),
@@ -329,12 +355,9 @@ static func move(l: Dictionary, delta: float, enemies: Array) -> void:
 			_:
 				pos += l.right * sin(a) * reach + l.up * sin(a * 0.73 + l.phase) * reach * 0.7
 	l.pos = pos
-	if w.has("step"):
-		# the picture jumps a block at a time, like a low frame rate sprite (the real shot moves smoothly)
-		if int(t / float(w.step)) != int((t - delta) / float(w.step)):
-			node.global_position = pos
-	else:
-		node.global_position = pos
+	node.global_position = pos
+	if w.has("look"):
+		ShotFX.grow_tail(l)
 	if w.has("spin"):
 		node.rotate_object_local(Vector3.FORWARD, float(w.spin) * delta)
 	if w.has("tumble"):
@@ -346,7 +369,7 @@ static func move(l: Dictionary, delta: float, enemies: Array) -> void:
 	if w.has("grow"):
 		var g: float = minf(float(w.grow[2]), float(w.grow[0]) + float(w.grow[1]) * t)
 		node.scale = Vector3.ONE * g * size
-		if w.shape == "ring":
+		if w.get("shape", "") == "ring":
 			l.hit = g * 0.8
 	if w.has("trail") and t > 0.12 and t < 1.0:
 		var trail_t: float = float(l.get("trail_t", 0.0)) - delta
@@ -354,7 +377,7 @@ static func move(l: Dictionary, delta: float, enemies: Array) -> void:
 			trail_t = w.trail
 			FX.puff(l.world, pos - l.dir * 1.8 * size, Color(0.62, 0.7, 0.8), randf_range(0.22, 0.34) * size, 0.3, 0.0)
 		l.trail_t = trail_t
-	if w.shape == "rocket":
+	if w.get("shape", "") == "rocket":
 		var flame := node.get_node_or_null("Flame")
 		if flame:
 			flame.scale.y = randf_range(0.7, 1.3)
@@ -417,24 +440,12 @@ static func impact(world: Node, l: Dictionary, e: Dictionary, enemies: Array, hu
 	l.hit_ids.append(e.node.get_instance_id())
 	l.pierce -= 1
 	var size: float = l.size
-	match str(w.get("boom", "spark")):
-		"flak":
-			FX.flak(world, at, w.c2, Color(0.2, 0.21, 0.2), 1.5 * size)
-		"rocket":
-			FX.puff(world, at, Color(1.0, 0.75, 0.4), 3.0 * size, 0.32, 3.0)
-			FX.ring_pop(world, at, w.c1, 6.0 * size, 0.3)
-		"pop":
-			FX.ring_pop(world, at, w.c2, 1.7 * size)
-			FX.spark(world, at, w.c1, 0.7)
-		"stone":
-			FX.puff(world, at, Color(0.5, 0.52, 0.48), 2.0 * size, 0.4, 0.0)
-			FX.spark(world, at, w.c1, 1.6)
-		"zap":
-			FX.spark(world, at, w.c2, 1.2)
-		"ring":
-			FX.ring_pop(world, at, w.c1, 2.4 * size)
-		_:
-			FX.spark(world, at, w.c1, 0.9 + 0.3 * int(w.dmg))
+	if w.has("look"):
+		# a fast shot is often past the enemy by now, so show the hit on the side it came from
+		var on_path: Vector3 = l.prev + (at - l.prev) * clampf((center - l.prev).dot(at - l.prev) / maxf((at - l.prev).length_squared(), 0.0001), 0.0, 1.0)
+		ShotFX.impact(world, w, on_path.lerp(center, 0.5) - l.dir * e.radius * 0.5, l.dir, size, e.node)
+	else:
+		_boom(world, w, at, size)
 	if w.has("splash"):
 		var left: int = w.splash[2]
 		for o in enemies:
@@ -459,6 +470,25 @@ static func impact(world: Node, l: Dictionary, e: Dictionary, enemies: Array, hu
 			hurt.call(best, int(w.chain[1]), l.owner)
 			extra += 1
 	return extra
+
+
+## The hit effect of a weapon with simple mesh shots.
+static func _boom(world: Node, w: Dictionary, at: Vector3, size: float) -> void:
+	match str(w.get("boom", "spark")):
+		"flak":
+			FX.flak(world, at, w.c2, Color(0.2, 0.21, 0.2), 1.5 * size)
+		"rocket":
+			FX.puff(world, at, Color(1.0, 0.75, 0.4), 3.0 * size, 0.32, 3.0)
+			FX.ring_pop(world, at, w.c1, 6.0 * size, 0.3)
+		"stone":
+			FX.puff(world, at, Color(0.5, 0.52, 0.48), 2.0 * size, 0.4, 0.0)
+			FX.spark(world, at, w.c1, 1.6)
+		"zap":
+			FX.spark(world, at, w.c2, 1.2)
+		"ring":
+			FX.ring_pop(world, at, w.c1, 2.4 * size)
+		_:
+			FX.spark(world, at, w.c1, 0.9 + 0.3 * int(w.dmg))
 
 
 # ---------------------------------------------------------------- shot models (simple glowing meshes)
@@ -534,27 +564,6 @@ static func _crescent() -> Mesh:
 		return st.commit())
 
 
-## A soap-bubble material: see-through in the middle, a solid rim of the second color at the edge.
-static func _bubble_mat(inner: Color, rim: Color) -> ShaderMaterial:
-	if _bubble == null:
-		var sh := Shader.new()
-		sh.code = """shader_type spatial;
-render_mode unshaded, cull_back;
-uniform vec4 inner : source_color;
-uniform vec4 rim : source_color;
-void fragment() {
-	float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 1.6);
-	ALBEDO = mix(inner.rgb, rim.rgb, f) * 1.5;
-	ALPHA = mix(0.62, 1.0, f);
-}
-"""
-		_bubble = ShaderMaterial.new()
-		_bubble.shader = sh
-		_bubble.set_shader_parameter("inner", inner)
-		_bubble.set_shader_parameter("rim", rim)
-	return _bubble
-
-
 static func _part(root: Node3D, mesh: Mesh, mat: Material, pos := Vector3.ZERO, rot_deg := Vector3.ZERO, scl := Vector3.ONE) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
@@ -582,6 +591,8 @@ static func _seg(root: Node3D, a: Vector3, b: Vector3, thick: float, mat: Materi
 ## The model of one shot. It points down -Z (forward); k is which shot of the volley it is (for color and side).
 ## Shots fly away from the camera, so what you mostly see is each shape from behind: its outline in X and Y.
 static func build_shot(w: Dictionary, k := 0) -> Node3D:
+	if w.has("look"):
+		return ShotFX.build_shot(w)
 	var root := Node3D.new()
 	var c1: Color = w.c1
 	var c2: Color = w.c2
@@ -610,11 +621,6 @@ static func build_shot(w: Dictionary, k := 0) -> Node3D:
 			_hull(root, rock, edge, Vector3(1.12, 1.12, 1.12))
 			_part(root, _torus(0.9, 1.03, 14, 4), FX.glow_mat(c1, 3.0), Vector3.ZERO, Vector3(20, 0, 35), Vector3(1.0, 1.0, 1.08))
 			_part(root, _torus(0.86, 0.99, 14, 4), FX.glow_mat(c1, 3.0), Vector3.ZERO, Vector3(80, 30, 0), Vector3(1.0, 1.0, 0.92))
-		"block":     # a yellow pixel with a smaller pixel behind it
-			var px := _part(root, _box(0.8, 0.8, 0.8), FX.glow_mat(c1, 2.0))
-			_hull(root, px, edge)
-			var px2 := _part(root, _box(0.4, 0.4, 0.4), FX.glow_mat(c2, 3.0), Vector3(0, 0, 1.1))
-			_hull(root, px2, edge, Vector3(1.45, 1.45, 1.2))
 		"dart":      # a white needle with a mint cross near the tail
 			var needle := _part(root, _box(0.12, 0.12, 3.4), FX.glow_mat(c2, 3.5))
 			_hull(root, needle, edge, Vector3(1.9, 1.9, 1.02))
@@ -654,14 +660,6 @@ static func build_shot(w: Dictionary, k := 0) -> Node3D:
 			_part(root, _torus(0.72, 1.06, 20, 5), FX.edge_mat(edge), Vector3.ZERO, lay)
 			_part(root, _torus(0.8, 0.98, 20, 5), FX.glow_mat(c1, 3.0), Vector3.ZERO, lay)
 			_part(root, _ball(0.16), FX.glow_mat(c2, 4.0))
-		"bubble":    # a see-through tangerine bubble with a lilac rim and a white glint
-			_part(root, _ball(0.62, 12), _bubble_mat(c1, edge))
-			_part(root, _ball(0.13), FX.glow_mat(Color(1, 1, 1), 4.0), Vector3(-0.22, 0.26, 0.45))
-		"lance":     # a long flat crimson blade with a white spine
-			var blade := _part(root, _box(0.62, 0.07, 8.5), FX.glow_mat(c1, 2.6))
-			_hull(root, blade, edge, Vector3(1.22, 3.0, 1.01))
-			_part(root, _box(0.15, 0.15, 9.0), FX.glow_mat(c2, 4.0))
-			_part(root, _box(1.3, 0.08, 0.6), FX.glow_mat(c1, 2.6), Vector3(0, 0, 3.9))
 		"prism":     # a spinning triangle: pink in the middle of the fan, cyan left, gold right
 			var col: Color = [w.get("c2", c1), c1, w.get("c3", c1)][k % 3]
 			var tri := _part(root, _prism(1.05, 0.95, 1.5), FX.glow_mat(col, 2.3))
@@ -693,6 +691,8 @@ static func build_shot(w: Dictionary, k := 0) -> Node3D:
 
 ## The flash at a muzzle when the gun goes off: a bright bead, a star and a lick of flame, in the weapon's colors.
 static func build_flash(w: Dictionary) -> Node3D:
+	if w.has("look"):
+		return ShotFX.build_flash(w)
 	var root := Node3D.new()
 	root.name = "MuzzleFlash"
 	root.position = Vector3(0, 0, -0.15)

@@ -97,7 +97,7 @@
       "name": "Bitrunner",
       "class": "Scout",
       "stats": {"armor": 2, "speed": 5, "handling": 4, "firepower": 2},
-      "weapon": {"name": "Bit Blaster", "description": "A fast stream of chunky pixel blocks: left, right, left, right."},
+      "weapon": {"name": "Bit Blaster", "description": "A fast stream of glitchy pixel bolts: left, right, left, right."},
       "description": "A tiny boxy craft with four stubby thrusters and a screen on the front that shows Pixel's mood as a pixel face.",
       "colors": ["#ffd23f", "#2b2d42"],
       "prompt": "a tiny cube-shaped scout craft with four stubby thrusters at the corners and a small screen on the front showing a simple smiling pixel face, bright yellow with black stripes"
@@ -279,7 +279,7 @@
       "name": "Bubblewing",
       "class": "Light fighter",
       "stats": {"armor": 2, "speed": 4, "handling": 5, "firepower": 2},
-      "weapon": {"name": "Bubble Stream", "description": "A wobbly stream of bubbles. They look silly. They pop hard."},
+      "weapon": {"name": "Bubble Stream", "description": "A wobbly stream of bubbling plasma. It looks silly. It pops hard."},
       "description": "A see-through fishbowl full of water in a tangerine and lilac cage, with eight mechanical tentacles: four in front are bubble guns, four behind are thrusters. Zuzu swims around inside and keeps an eye on everything.",
       "colors": ["#ff9f43", "#c8a2ff"],
       "prompt": "a fully see-through water-filled glass fishbowl in a tangerine-orange and lilac metal cage with eight segmented mechanical tentacles, four in front ending in glowing bubble guns and four behind ending in thrusters, a grumpy cartoon goldfish swimming inside"

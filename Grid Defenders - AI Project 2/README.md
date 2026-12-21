@@ -40,7 +40,7 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
   with traffic (`scripts/earth_scenery.gd`). The 57 Earth models are in `assets/earth3d/` (built by
   `tools/blender/earth_props.py`, pictures in `design/earth/`).
 - **Weapons:** every pilot's ship fires its own weapon, with its own shape, color, movement, sound and hit effect
-  (`scripts/weapons.gd`). The weapon's name and description show on Squad Select. Wingmen fire a smaller volley.
+  (`scripts/weapons.gd`). Zuzu, Byte and Redline have the reworked glowing blasters (`scripts/shot_fx.gd`). The weapon's name and description show on Squad Select. Wingmen fire a smaller volley.
 - **Painted ships and enemies:** every model has baked textures (`tools/blender/paint_ships.py`; the unpainted
   sources are in `tools/blender/ship_sources/` and `tools/blender/unit_sources/`).
 - **Remade Hive Tyrant and Zuzu's fishbowl ship:** rebuilt with far more polygons and an idle loop (wings, legs,
