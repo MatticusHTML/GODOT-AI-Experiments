@@ -417,6 +417,10 @@ class Anim:
                 if "rot" in d:
                     obj.rotation_euler = base["rot"] + Vector([math.radians(a) for a in d["rot"]])
                     obj.keyframe_insert("rotation_euler", frame=f)
+                if "quat" in d:
+                    obj.rotation_mode = "QUATERNION"
+                    obj.rotation_quaternion = d["quat"]
+                    obj.keyframe_insert("rotation_quaternion", frame=f)
                 if "scale" in d:
                     s = d["scale"]
                     s = Vector((s, s, s)) if isinstance(s, (int, float)) else Vector(s)

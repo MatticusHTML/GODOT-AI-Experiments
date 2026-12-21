@@ -247,6 +247,10 @@ if VAR in ("A", "B"):
         for n in ("tyrant_chitin", "tyrant_bone", "tyrant_sac") if MODEL == "tyrant" else \
                  ("bowl_orange", "bowl_lilac", "bowl_mech", "bowl_jelly", "zuzu_scales", "zuzu_fin"):
             make_tileable(n)
+    # Zuzu gets a texture of his own (he is small next to the ship, and would get very few pixels of a shared one)
+    FISH_ROLES = ("fish", "fin", "lip", "lid") if MODEL == "bowl" else ()
+    fish_roles_all = FISH_ROLES
+    roles = tuple(r for r in roles if r not in FISH_ROLES)
     bake_objs = [o for o in meshes if any(s.material and s.material.get("role") in roles for s in o.material_slots)]
     unwrap(bake_objs, roles)
     style = {("tyrant", "A"): paints.paint_A_tyrant, ("tyrant", "B"): paints.paint_B_tyrant,
@@ -257,6 +261,13 @@ if VAR in ("A", "B"):
     main = textured_material(f"{tag}_Paint", imgs, emit_strength=2.2 if MODEL == "tyrant" else 2.5)
     for r in roles:
         mapping[r] = main
+    if FISH_ROLES:
+        fish_objs = [o for o in meshes if any(s.material and s.material.get("role") in FISH_ROLES for s in o.material_slots)]
+        unwrap(fish_objs, FISH_ROLES)
+        fimgs, _ = bake_maps(fish_objs, FISH_ROLES, f"{tag}_Zuzu", 2048, style, TEX)
+        fmat = textured_material(f"{tag}_ZuzuPaint", fimgs, emit_strength=1.0)
+        for r in FISH_ROLES:
+            mapping[r] = fmat
     if MODEL == "tyrant":
         mem = extra["mats"]["membrane"]
         wing_img = bake_wing_A(extra["wings"][0], mem) if VAR == "A" else ai_wing_image()

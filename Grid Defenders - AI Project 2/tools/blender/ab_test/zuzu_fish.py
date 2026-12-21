@@ -1,142 +1,338 @@
-"""Zuzu the goldfish (after Matticus's reference pictures, 2026-12-21): a chubby, grumpy cartoon goldfish with a round
-scaled body, huge green eyes under heavy brows, pouty lips, a tall dorsal fin and a big flowing forked tail.
-He swims a lazy figure-eight around the fishbowl, wags his tail, flaps his fins, blinks and looks around.
+"""Zuzu the goldfish, version 2 (after Matticus's reference pictures, 2026-12-21).
 
-Nose +Y, about 0.8 m long. Nodes the game drives: Zuzu_Eye_L / Zuzu_Eye_R (the eyeballs: ShipFX turns them toward
+A chubby, grumpy cartoon goldfish: one sculpted body (the head bump, heavy brows, thick eye sockets, cheeks and mouth
+mound are separate shapes merged by a voxel remesh and smoothed, like a clay sculpt), thick fins with ray ridges, huge
+green eyes, pouty lips. A small skeleton bends his body and tail as he swims and flaps his side fins.
+
+Nose +Y, about 0.9 m long. Nodes the game drives: Zuzu_Eye_L / Zuzu_Eye_R (the eyeballs: ShipFX turns them toward
 whatever is going on). Their parents Zuzu_EyeAim_* carry the idle look-around from the animation.
+UV layers on the body mesh: "UVMap" (the baked atlas) and "FinUV" (u across the rays, v from root to edge, fins only).
 """
-import math, bmesh
-from mathutils import Vector
+import math, bpy, bmesh
+from mathutils import Vector, Matrix, Quaternion
+import ab_kit
 from ab_kit import MB, empty, ring_pts, TAU
 
-R_EYE = 0.094
+R_EYE = 0.092
+EYE = Vector((0.096, 0.262, 0.045))        # right eye (mirror x for the left)
+EYE_YAW = 14.0                               # eyes point a little outward
 
 
 def fish_path(p):
     """Where Zuzu is in the bowl (0..1 around his 8 second loop): a lazy figure-eight with a bob."""
     t = TAU * p
-    return Vector((0.22 * math.sin(t), 0.15 * math.sin(2 * t), 0.06 * math.sin(3 * t) + 0.24))
+    return Vector((0.2 * math.sin(t), 0.14 * math.sin(2 * t), 0.06 * math.sin(3 * t) + 0.24))
 
 
-def fin_sheet(M, name, parent, loc, rot, fn, nu, nv, thick=0.003):
-    """A thin fin: the sheet plus a flipped copy a hair behind it, so it shows from both sides."""
-    b = MB(M)
-    b.grid(nu, nv, fn, "fin", uv=True)
+def _apply(ob):
+    """Bake an object's modifiers into its mesh."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    ob.modifiers.clear()
+    old = ob.data
+    ob.data = me
+    bpy.data.meshes.remove(old)
+    return me
+
+
+# ----------------------------------------------------------------------------------------------- the sculpt
+def sculpt_body(M, parent):
+    b = MB({"fish": M["fish"]})
+    prof = [(-0.37, 0.02, 0.04, 0.0), (-0.32, 0.034, 0.06, 0.0), (-0.26, 0.06, 0.1, 0.002), (-0.17, 0.125, 0.172, 0.012),
+            (-0.06, 0.178, 0.226, 0.02), (0.04, 0.2, 0.238, 0.02), (0.12, 0.197, 0.22, 0.012), (0.19, 0.18, 0.19, 0.002),
+            (0.24, 0.152, 0.158, -0.012), (0.28, 0.108, 0.11, -0.028), (0.305, 0.045, 0.045, -0.04)]
+
+    def bmod(a):     # a fuller belly, a slightly sharper back
+        return 1.0 + 0.045 * max(0.0, -math.sin(a)) - 0.03 * max(0.0, math.sin(a)) ** 6
+    b.loft([ring_pts((0, y, cz), rx, rz, 40, bmod) for (y, rx, rz, cz) in prof], "fish")
+    b.sphere((0, 0.185, 0.125), (0.125, 0.1, 0.085), "fish", seg=24, rings=14)            # forehead bump
+    b.sphere((0, 0.272, -0.088), (0.08, 0.05, 0.052), "fish", seg=20, rings=12)            # mouth mound
+    for s in (1, -1):
+        e = Vector((s * EYE.x, EYE.y, EYE.z))
+        yaw = Matrix.Rotation(math.radians(-s * EYE_YAW), 4, "Z")
+        # the socket: a thick roll of skin around the eye
+        before = b.snapshot()
+        b.torus((0, -0.02, 0), R_EYE * 1.06, 0.03, "fish", seg=28, sides=12, axis="Y")
+        b.transform_since(before, Matrix.Translation(e) @ yaw)
+        # the brow: a heavy ridge over the eye, sloping down toward the nose (grumpy)
+        before = b.snapshot()
+        b.sphere((0, 0, 0), (0.082, 0.06, 0.036), "fish", seg=22, rings=12)
+        b.transform_since(before, Matrix.Translation(e + Vector((-s * 0.012, -0.008, 0.094))) @ yaw
+                          @ Matrix.Rotation(math.radians(-s * 24.0), 4, "Y") @ Matrix.Rotation(math.radians(-14.0), 4, "X"))
+        b.sphere(e + Vector((s * 0.03, -0.035, -0.105)), (0.075, 0.07, 0.055), "fish", seg=18, rings=10)   # cheek
+    ob = b.obj("Zuzu_Body", parent)
+    # merge the shapes into one skin (voxel remesh), soften it, then thin it out to a game-size mesh
+    rm = ob.modifiers.new("Remesh", "REMESH")
+    rm.mode = "VOXEL"
+    rm.voxel_size = 0.0085
+    rm.use_smooth_shade = True
+    sm = ob.modifiers.new("Smooth", "SMOOTH")
+    sm.factor = 0.7
+    sm.iterations = 14
+    me = _apply(ob)
+    tris = sum(len(p.vertices) - 2 for p in me.polygons)
+    dec = ob.modifiers.new("Decimate", "DECIMATE")
+    dec.ratio = min(1.0, 26000.0 / max(1, tris))
+    me = _apply(ob)
+    if not me.materials:
+        me.materials.append(M["fish"])
+    for p in me.polygons:
+        p.use_smooth = True
+        p.material_index = 0
+    me.uv_layers.new(name="UVMap")
+    me.uv_layers.new(name="FinUV")
+    return ob
+
+
+# ----------------------------------------------------------------------------------------------- thick fins
+def thick_fin(M, name, parent, fn, nu, nv, t_root=0.022, t_edge=0.004, rays=9, ridge=0.0035, group=None):
+    """A fin with body to it: fn(u, v) is its middle surface (u across the rays, v from root to edge). It is thick at
+    the root and thin at the edge, with raised rays on both sides. Returns the object (FinUV = (u, v))."""
+    b = MB({"fin": M["fin"]})
     bm = b.bm
-    bm.normal_update()
-    faces = list(bm.faces)
-    res = bmesh.ops.duplicate(bm, geom=list(bm.verts) + list(bm.edges) + faces)
-    nv_ = [g for g in res["geom"] if isinstance(g, bmesh.types.BMVert)]
-    nf = [g for g in res["geom"] if isinstance(g, bmesh.types.BMFace)]
-    for v in nv_:
-        v.co -= v.normal * thick
-    bmesh.ops.reverse_faces(bm, faces=nf)
-    return b.obj(name, parent, loc=loc, rot=rot, keep_normals=True)
+    bm.loops.layers.uv.new("UVMap")
+    finuv = bm.loops.layers.uv.new("FinUV")
+    eps = 1e-3
+
+    def frame(u, v):
+        p = fn(u, v)
+        du = fn(min(1.0, u + eps), v) - fn(max(0.0, u - eps), v)
+        dv = fn(u, min(1.0, v + eps)) - fn(u, max(0.0, v - eps))
+        n = du.cross(dv)
+        return p, (n.normalized() if n.length > 1e-9 else Vector((1, 0, 0)))
+    top, bot = [], []
+    for i in range(nu + 1):
+        rt, rb = [], []
+        for j in range(nv + 1):
+            u, v = i / nu, j / nv
+            p, n = frame(u, v)
+            t = (t_root + (t_edge - t_root) * v ** 0.7) * (0.55 + 0.45 * math.sin(math.pi * u) ** 0.5)
+            r = ridge * abs(math.sin(u * math.pi * rays)) ** 0.6 * (0.3 + 0.7 * v) * math.sin(math.pi * min(1.0, u * 1.02)) ** 0.3
+            rt.append(bm.verts.new(p + n * (t * 0.5 + r)))
+            rb.append(bm.verts.new(p - n * (t * 0.5 + r)))
+        top.append(rt)
+        bot.append(rb)
+
+    def quad(vs, uvs):
+        f = bm.faces.new(vs)
+        f.smooth = True
+        f.material_index = 0
+        for loop, uv in zip(f.loops, uvs):
+            loop[finuv].uv = uv
+    for i in range(nu):
+        for j in range(nv):
+            uv = [(i / nu, j / nv), ((i + 1) / nu, j / nv), ((i + 1) / nu, (j + 1) / nv), (i / nu, (j + 1) / nv)]
+            quad((top[i][j], top[i + 1][j], top[i + 1][j + 1], top[i][j + 1]), uv)
+            quad((bot[i][j + 1], bot[i + 1][j + 1], bot[i + 1][j], bot[i][j]), [uv[3], uv[2], uv[1], uv[0]])
+    for i in range(nu):                    # close the rim
+        for j in (0, nv):
+            u0, u1, v = i / nu, (i + 1) / nu, j / nv
+            quad((top[i][j], bot[i][j], bot[i + 1][j], top[i + 1][j]), [(u0, v), (u0, v), (u1, v), (u1, v)])
+    for j in range(nv):
+        for i in (0, nu):
+            u, v0, v1 = i / nu, j / nv, (j + 1) / nv
+            quad((top[i][j], bot[i][j], bot[i][j + 1], top[i][j + 1]), [(u, v0), (u, v0), (u, v1), (u, v1)])
+    ob = b.obj(name, parent, subsurf=1)
+    if group:
+        vg = ob.vertex_groups.new(name=group)
+        vg.add(list(range(len(ob.data.vertices))), 1.0, "REPLACE")
+    return ob
 
 
+def build_fins(M, parent):
+    fins = []
+
+    # dorsal: a tall sail on the back, rays fanning from the base and sweeping back to a trailing point
+    def dorsal(u, v):
+        base = Vector((0.0, 0.13 - u * 0.33, 0.205 + 0.03 * math.sin(math.pi * u) - 0.03 * u))
+        h = 0.07 + 0.2 * math.sin(math.pi * (u ** 0.75)) ** 0.9
+        lean = -0.04 - 0.2 * u
+        wave = 0.012 * math.sin(u * 9.0 + 0.5) * v
+        return base + Vector((wave, lean * v * (0.6 + 0.4 * v), h * v))
+    fins.append(thick_fin(M, "fin_dorsal", parent, dorsal, 16, 8, t_root=0.03, rays=11))
+
+    # tail: two big flowing lobes fanning from the tail root, deeply forked, tips curling
+    def caudal(u, v):
+        a = math.radians(-68.0 + 136.0 * u)                 # ray angle, bottom lobe to top lobe
+        notch = 1.0 - 0.52 * math.exp(-((u - 0.5) / 0.13) ** 2)
+        lobe = 0.3 + 0.12 * math.sin(math.pi * u) + 0.05 * math.cos(u * TAU * 2.0)
+        r = lobe * notch * v + 0.02
+        curl = 0.035 * math.sin(u * TAU + 0.6) * v * v
+        return Vector((curl, -0.335 - math.cos(a) * r, math.sin(a) * r * 1.05))
+    fins.append(thick_fin(M, "fin_tail", parent, caudal, 22, 9, t_root=0.03, rays=13))
+
+    for s, side in ((1, "R"), (-1, "L")):
+        # pectoral: a paddle on each side, angled back and down
+        def pect(u, v, s=s):
+            base = Vector((s * 0.172, 0.1 - 0.05 * (u - 0.5), -0.075 + 0.045 * (u - 0.5)))
+            out = Vector((s * 0.085, -0.12, -0.06 + 0.07 * (u - 0.5)))
+            return base + out * v * (0.75 + 0.25 * math.sin(math.pi * u))
+        fins.append(thick_fin(M, f"fin_pec_{side}", parent, pect, 8, 5, t_root=0.016, rays=5, ridge=0.002, group=f"part_Pec{side}"))
+
+        # pelvic: a smaller pair under the belly
+        def pelv(u, v, s=s):
+            base = Vector((s * 0.06, 0.0 - 0.05 * (u - 0.5), -0.205))
+            out = Vector((s * 0.03, -0.09, -0.09 + 0.05 * (u - 0.5)))
+            return base + out * v * (0.7 + 0.3 * math.sin(math.pi * u))
+        fins.append(thick_fin(M, f"fin_pelv_{side}", parent, pelv, 6, 4, t_root=0.014, rays=4, ridge=0.002))
+
+    def anal(u, v):
+        base = Vector((0.0, -0.16 - 0.08 * u, -0.155 + 0.05 * u))
+        return base + Vector((0.0, -0.07 - 0.03 * u, -0.1 + 0.03 * u)) * v * (0.7 + 0.3 * math.sin(math.pi * u))
+    fins.append(thick_fin(M, "fin_anal", parent, anal, 6, 4, t_root=0.014, rays=4, ridge=0.002))
+    return fins
+
+
+# ----------------------------------------------------------------------------------------------- the rig
+BONES = [  # name, head, tail, parent
+    ("Head", (0, 0.3, 0.0), (0, 0.06, 0.0), None),
+    ("Spine", (0, 0.06, 0.0), (0, -0.14, 0.0), "Head"),
+    ("Tail1", (0, -0.14, 0.0), (0, -0.3, 0.0), "Spine"),
+    ("Tail2", (0, -0.3, 0.0), (0, -0.46, 0.0), "Tail1"),
+    ("Tail3", (0, -0.46, 0.0), (0, -0.66, 0.0), "Tail2"),
+    ("PecR", (0.172, 0.1, -0.075), (0.26, -0.02, -0.135), "Head"),
+    ("PecL", (-0.172, 0.1, -0.075), (-0.26, -0.02, -0.135), "Head"),
+]
+SPINE = ["Head", "Spine", "Tail1", "Tail2", "Tail3"]
+JOINTS = [0.06, -0.14, -0.3, -0.46]           # y of the joints between the spine bones
+BLEND = 0.09                                  # how far either side of a joint the bend is shared
+
+
+def spine_weights(y):
+    """How much each spine bone holds a point at y (smooth across the joints)."""
+    seg = 0
+    for k, j in enumerate(JOINTS):
+        if y < j:
+            seg = k + 1
+    w = [0.0] * 5
+    w[seg] = 1.0
+    for k, j in enumerate(JOINTS):
+        d = (y - j) / BLEND
+        if -1.0 < d < 1.0:
+            t = 0.5 + 0.5 * d                  # 1 on the front bone's side
+            t = t * t * (3 - 2 * t)
+            w = [0.0] * 5
+            w[k] = t
+            w[k + 1] = 1.0 - t
+    return w
+
+
+def rig(fish, body):
+    arm = bpy.data.armatures.new("Zuzu_Rig")
+    rig_ob = bpy.data.objects.new("Zuzu_Rig", arm)
+    ab_kit.scene.collection.objects.link(rig_ob)
+    rig_ob.parent = fish
+    bpy.ops.object.select_all(action="DESELECT")
+    rig_ob.select_set(True)
+    bpy.context.view_layer.objects.active = rig_ob
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name, head, tail, par in BONES:
+        eb = arm.edit_bones.new(name)
+        eb.head, eb.tail = head, tail
+        if par:
+            eb.parent = arm.edit_bones[par]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    groups = {b[0]: body.vertex_groups.new(name=b[0]) for b in BONES}
+    part = {}
+    for side in ("R", "L"):
+        g = body.vertex_groups.get(f"part_Pec{side}")
+        if g:
+            part[g.index] = f"Pec{side}"
+    for v in body.data.vertices:
+        pec = next((part[g.group] for g in v.groups if g.group in part and g.weight > 0.5), None)
+        if pec:
+            # the fin's root stays on the body, the rest follows its own bone
+            root = Vector(BONES[5][1]) if pec == "PecR" else Vector(BONES[6][1])
+            k = min(1.0, (v.co - root).length / 0.05)
+            groups[pec].add([v.index], k, "REPLACE")
+            if k < 1.0:
+                groups["Head"].add([v.index], 1.0 - k, "REPLACE")
+            continue
+        for name, w in zip(SPINE, spine_weights(v.co.y)):
+            if w > 0.001:
+                groups[name].add([v.index], w, "REPLACE")
+    for n in ("part_PecR", "part_PecL"):
+        g = body.vertex_groups.get(n)
+        if g:
+            body.vertex_groups.remove(g)
+    body.parent = rig_ob
+    mod = body.modifiers.new("Armature", "ARMATURE")
+    mod.object = rig_ob
+    return rig_ob
+
+
+def bone_turn(rig_ob, name, axis):
+    """A function angle(deg) -> quaternion that turns a pose bone about an axis given in the fish's own space."""
+    m = rig_ob.data.bones[name].matrix_local.to_3x3()
+    local = (m.inverted() @ Vector(axis)).normalized()
+    return lambda deg: Quaternion(local, math.radians(deg))
+
+
+# ----------------------------------------------------------------------------------------------- the fish
 def build_zuzu(M, root, anim):
     fish = empty("Zuzu", (0, 0, 0), root)
-    # ---- body: a round, short loft, blunt at the face
-    prof = [(-0.30, 0.03, 0.045, 0.0), (-0.25, 0.06, 0.085, 0.0), (-0.16, 0.13, 0.17, 0.01), (-0.05, 0.185, 0.225, 0.02),
-            (0.05, 0.205, 0.235, 0.02), (0.13, 0.2, 0.215, 0.01), (0.2, 0.175, 0.18, -0.005), (0.25, 0.14, 0.14, -0.02),
-            (0.285, 0.09, 0.09, -0.035), (0.3, 0.03, 0.03, -0.045)]
+    body = sculpt_body(M, fish)
+    fins = build_fins(M, fish)
+    # one mesh for the body and fins, so one skeleton bends all of it
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in fins + [body]:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.join()
+    body.data.uv_layers.active = body.data.uv_layers["UVMap"]
+    body.data.uv_layers["UVMap"].active_render = True
+    rig_ob = rig(fish, body)
 
-    def bmod(a):     # a slightly fuller belly, a softer back
-        return 1.0 + 0.04 * max(0.0, -math.sin(a)) - 0.03 * max(0.0, math.sin(a)) ** 6
-
+    # pouty lips: a thick upper lip arched in the middle and drooping at the corners, a lower lip pushed forward
     b = MB(M)
-    b.loft([ring_pts((0, y, cz), rx, rz, 36, bmod) for (y, rx, rz, cz) in prof], "fish", cap_key="fish")
-    for s in (1, -1):
-        # grumpy brow ridges: heavy rolls of skin sloping down toward the middle
-        b.tube([(s * 0.165, 0.2, 0.105), (s * 0.11, 0.25, 0.128), (s * 0.05, 0.272, 0.112), (s * 0.012, 0.28, 0.078)],
-               [(0, 0.012), (0.4, 0.026), (0.85, 0.022), (1, 0.01)], "fish", n=14, per=6)
-        b.sphere((s * 0.1, 0.225, -0.055), (0.06, 0.055, 0.05), "fish", seg=18, rings=10)     # cheeks
-    b.obj("Zuzu_Body", fish, subsurf=1)
-    # pouty lips
-    b = MB(M)
-    # a grumpy pout: a thick upper lip arched in the middle and drooping at the corners, a lower lip pushed forward
     up = [Vector((x, 0.0 - 0.012 * (x / 0.06) ** 2, 0.016 * (1.0 - (x / 0.062) ** 2) - 0.004)) for x in (-0.064, -0.035, 0.0, 0.035, 0.064)]
-    b.tube(up, [(0, 0.008), (0.2, 0.019), (0.5, 0.023), (0.8, 0.019), (1, 0.008)], "lip", n=12, per=4)
-    lo = [Vector((x, 0.008 - 0.01 * (x / 0.045) ** 2, -0.018 + 0.008 * (1.0 - (x / 0.045) ** 2))) for x in (-0.046, -0.022, 0.0, 0.022, 0.046)]
-    b.tube(lo, [(0, 0.008), (0.5, 0.02), (1, 0.008)], "lip", n=12, per=4)
-    lips = b.obj("Zuzu_Lips", fish, loc=(0, 0.285, -0.07), rot=(6, 0, 0), subsurf=1)
-    anim.add(lips, lambda p: {"scale": (1.0 + 0.06 * math.sin(TAU * 16 * p), 1.0, 1.0 + 0.1 * math.sin(TAU * 16 * p))})
-    # ---- eyes: big eyeballs with a green iris image on their front, under grumpy half lids
+    b.tube(up, [(0, 0.008), (0.2, 0.02), (0.5, 0.025), (0.8, 0.02), (1, 0.008)], "lip", n=12, per=4)
+    lo = [Vector((x, 0.008 - 0.01 * (x / 0.045) ** 2, -0.02 + 0.008 * (1.0 - (x / 0.045) ** 2))) for x in (-0.046, -0.022, 0.0, 0.022, 0.046)]
+    b.tube(lo, [(0, 0.008), (0.5, 0.022), (1, 0.008)], "lip", n=12, per=4)
+    lips = b.obj("Zuzu_Lips", fish, loc=(0, 0.31, -0.085), rot=(6, 0, 0), subsurf=1)
+    anim.add(lips, lambda p: {"scale": (1.0 + 0.06 * math.sin(TAU * 16 * p), 1.0, 1.0 + 0.12 * math.sin(TAU * 16 * p))})
+
+    # eyes: big eyeballs with the green iris image on their front, and upper lids that blink
     for s, side in ((1, "R"), (-1, "L")):
-        pos = Vector((s * 0.092, 0.255, 0.035))
-        aim = empty(f"Zuzu_EyeAim_{side}", pos, fish, rot=(0, 0, -s * 14))
+        pos = Vector((s * EYE.x, EYE.y, EYE.z))
+        aim = empty(f"Zuzu_EyeAim_{side}", pos, fish, rot=(0, 0, -s * EYE_YAW))
         b = MB(M)
-        b.sphere((0, 0, 0), R_EYE, "iris", seg=32, rings=18, rot=(90, 0, 0))   # poles to the sides, not the front
+        b.sphere((0, 0, 0), R_EYE, "iris", seg=32, rings=18, rot=(90, 0, 0))
         lay = b.bm.loops.layers.uv.get("UVMap") or b.bm.loops.layers.uv.new("UVMap")
         for f in b.bm.faces:
             for l in f.loops:
                 co = l.vert.co
                 if co.y > -0.25 * R_EYE:
-                    l[lay].uv = (0.5 + co.x * 1.55 / (2.05 * R_EYE), 0.5 + co.z * 1.55 / (2.05 * R_EYE))
+                    l[lay].uv = (0.5 + co.x * 1.5 / (2.05 * R_EYE), 0.5 + co.z * 1.5 / (2.05 * R_EYE))
                 else:
                     l[lay].uv = (0.03, 0.5)
         b.obj(f"Zuzu_Eye_{side}", aim)
-        anim.add(aim, lambda p, s=s: {"rot": (9.0 * math.sin(TAU * 3 * p + 0.4), 0, 24.0 * math.sin(TAU * 2 * p))})
-        # upper lid: the top of a slightly bigger sphere, tilted down toward the nose for the grumpy look
+        anim.add(aim, lambda p: {"rot": (9.0 * math.sin(TAU * 3 * p + 0.4), 0, 24.0 * math.sin(TAU * 2 * p))})
         b = MB(M)
-        b.sphere((0, 0, 0), R_EYE * 1.12, "fish", seg=28, rings=16)
-        bmesh.ops.delete(b.bm, geom=[v for v in b.bm.verts if v.co.z < R_EYE * 0.34], context="VERTS")
-        lid = b.obj(f"Zuzu_Lid_{side}", fish, loc=pos, rot=(-12, s * 16, -s * 14))
+        b.sphere((0, 0, 0), R_EYE * 1.07, "lid", seg=28, rings=16)
+        bmesh.ops.delete(b.bm, geom=[v for v in b.bm.verts if v.co.z < R_EYE * 0.3], context="VERTS")
+        lid = b.obj(f"Zuzu_Lid_{side}", fish, loc=pos, rot=(-10, s * 20, -s * EYE_YAW))
 
-        def blink(p, s=s):
+        def blink(p):
             k = 0.0
             for c in (0.31, 0.78):          # two slow grumpy blinks per loop
                 d = abs(p - c) * 192.0
                 if d < 5.0:
                     k = max(k, 1.0 - d / 5.0)
-            return {"rot": (-58.0 * k, 0, 0)}
+            return {"rot": (-62.0 * k, 0, 0)}
         anim.add(lid, blink)
-        b = MB(M)
-        b.torus((0, 0, 0), R_EYE * 1.0, R_EYE * 0.16, "fish", seg=28, sides=8, axis="Y", arc=(200, 340))
-        b.obj(f"Zuzu_LowerLid_{side}", fish, loc=pos + Vector((0, 0.012, 0.0)), rot=(0, 0, -s * 14))
 
-    # ---- fins
-    def dorsal(u, v):        # tall, swept back, with a wavy edge
-        y = 0.12 - u * 0.36 - v * 0.12 * (0.6 + u)
-        h = (0.06 + 0.2 * math.sin(math.pi * min(1.0, u * 1.25)) ** 0.8) * v
-        z = 0.2 + h - 0.02 * u + 0.012 * math.sin(u * 30) * v
-        return Vector((0.008 * math.sin(v * 3 + u * 5), y, z))
-    df = fin_sheet(M, "Zuzu_Dorsal", fish, (0, 0, 0), (0, 0, 0), dorsal, 14, 6)
-    anim.add(df, lambda p: {"rot": (0, 5.0 * math.sin(TAU * 12 * p + 1.0), 0)})
-    # tail: a pivot inside the back of the body wags, the forked fin follows a beat later
-    tail = empty("Zuzu_TailPivot", (0, -0.2, 0.0), fish)
-    anim.add(tail, lambda p: {"rot": (0, 0, 16.0 * math.sin(TAU * 12 * p))})
-    b = MB(M)
-    b.tube([(0, 0.0, 0.0), (0, -0.07, 0.0), (0, -0.13, 0.0)], [(0, 0.09), (1, 0.035)], "fish", n=20, per=3,
-           squash=(0.6, 1.0))
-    b.obj("Zuzu_Peduncle", tail, subsurf=1)
-    caud = empty("Zuzu_CaudalPivot", (0, -0.12, 0.0), tail)
-    anim.add(caud, lambda p: {"rot": (0, 0, 22.0 * math.sin(TAU * 12 * p - 1.1))})
+    # ---- the swim: a wave runs down his body into the tail; the side fins paddle
+    for name, amp, lag in (("Spine", 5.0, 0.0), ("Tail1", 11.0, 0.7), ("Tail2", 17.0, 1.4), ("Tail3", 24.0, 2.2)):
+        pb = rig_ob.pose.bones[name]
+        turn = bone_turn(rig_ob, name, (0, 0, 1))
+        anim.add(pb, lambda p, turn=turn, amp=amp, lag=lag: {"quat": turn(amp * math.sin(TAU * 12 * p - lag))})
+    for name, s in (("PecR", 1), ("PecL", -1)):
+        pb = rig_ob.pose.bones[name]
+        turn = bone_turn(rig_ob, name, (0, 1, 0))
+        anim.add(pb, lambda p, turn=turn, s=s: {"quat": turn(s * (28.0 * math.sin(TAU * 16 * p + (0 if s > 0 else 1.6)) - 8.0))})
 
-    def caudal(u, v):        # u: root to tips, v: bottom lobe to top lobe
-        a = (v - 0.5) * 2.0
-        spread = 0.05 + 0.24 * u
-        fork = 1.0 - 0.45 * math.exp(-(a * a) * 6.0) * u        # the notch in the middle
-        y = -u * 0.34 * fork - 0.04 * abs(a) * u
-        return Vector((0.02 * math.sin(u * 4 + a * 2) * u, y, a * spread))
-    cf = fin_sheet(M, "Zuzu_Tail", caud, (0, 0, 0), (0, 0, 0), caudal, 12, 12)
-    anim.add(cf, lambda p: {"rot": (0, 0, 10.0 * math.sin(TAU * 12 * p - 2.0))})
-    for s, side in ((1, "R"), (-1, "L")):
-        def pect(u, v, s=s):
-            return Vector((s * (0.01 + u * 0.06), -u * 0.12 - (v - 0.5) * 0.05, (v - 0.5) * 0.07 * (1.0 - 0.4 * u)))
-        pf = fin_sheet(M, f"Zuzu_Pectoral_{side}", fish, (s * 0.17, 0.08, -0.07), (0, s * 25, -s * 20), pect, 6, 4)
-        anim.add(pf, lambda p, s=s: {"rot": (0, s * 25.0 * math.sin(TAU * 16 * p + (0 if s > 0 else 1.6)), 0)})
-
-        def pelv(u, v, s=s):
-            return Vector((s * u * 0.02, -u * 0.08 - (v - 0.5) * 0.03, -u * 0.05 + (v - 0.5) * 0.02))
-        vf = fin_sheet(M, f"Zuzu_Pelvic_{side}", fish, (s * 0.07, -0.02, -0.2), (0, 0, 0), pelv, 4, 3)
-        anim.add(vf, lambda p: {"rot": (12.0 * math.sin(TAU * 12 * p + 0.5), 0, 0)})
-
-    def anal(u, v):
-        return Vector((0.0, -0.14 - u * 0.1 - v * 0.04, -0.15 - v * 0.08 * (1 - u * 0.5)))
-    fin_sheet(M, "Zuzu_Anal", fish, (0, 0, 0), (0, 0, 0), anal, 6, 4)
-
-    # ---- the swim: a lazy figure-eight around the bowl, facing where he goes, banking into the turns
+    # ---- where he goes: a lazy figure-eight around the bowl, facing where he swims, banking into the turns
     def heading(p):
         d = fish_path((p + 0.004) % 1.0) - fish_path((p - 0.004) % 1.0)
         return math.atan2(-d.x, d.y), d
@@ -145,8 +341,7 @@ def build_zuzu(M, root, anim):
 
     def swim(p):
         yaw, d = heading(p)
-        # keep the yaw continuous so the keys never spin the long way round
-        if unwrap["last"] is not None:
+        if unwrap["last"] is not None:      # keep the yaw continuous so the keys never spin the long way round
             while yaw + unwrap["off"] - unwrap["last"] > math.pi:
                 unwrap["off"] -= TAU
             while yaw + unwrap["off"] - unwrap["last"] < -math.pi:
@@ -156,6 +351,7 @@ def build_zuzu(M, root, anim):
         y2, _ = heading((p + 0.01) % 1.0)
         turn = math.atan2(math.sin(y2 - yaw), math.cos(y2 - yaw))
         pitch = math.degrees(math.atan2(d.z, math.hypot(d.x, d.y)))
-        return {"loc": tuple(fish_path(p)), "rot": (pitch, max(-25.0, min(25.0, -math.degrees(turn) * 6.0)), math.degrees(yaw))}
+        sway = -3.0 * math.sin(TAU * 12 * p + 0.4)          # the head sways a little against the tail
+        return {"loc": tuple(fish_path(p)), "rot": (pitch, max(-25.0, min(25.0, -math.degrees(turn) * 6.0)), math.degrees(yaw) + sway)}
     anim.add(fish, swim)
     return fish

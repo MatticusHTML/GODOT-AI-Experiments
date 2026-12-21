@@ -23,9 +23,9 @@ func _run() -> void:
 	v.rig = true
 	var wide := OS.get_environment("SHOT") == "wide"
 	v.rig_focus = "" if wide else "Zuzu_Fishbowl"
-	v.rig_dist = 0.95 if wide else 0.5
-	v.rig_elev = 18.0 if wide else 24.0
-	v.spin_speed = 0.785 if wide else 0.2      # wide: one full turn in 8 s
+	v.rig_dist = 0.95 if wide else 0.6
+	v.rig_elev = 18.0 if wide else 40.0
+	v.spin_speed = 0.785 if wide else 0.3      # wide: one full turn in 8 s
 	v.spin_angle = PI * 0.85
 	await create_timer(8.0).timeout
 	print("DONE")
