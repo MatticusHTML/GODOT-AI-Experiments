@@ -104,3 +104,14 @@ No paid calls. No ElevenLabs credits and no OpenAI images were used.
 - 2 of the 13 calls were redos: the first lilac and gunmetal swatches came back with a dark vignette and a fade to black,
   so they could not tile. The prompts were tightened and the redos worked. Rejected images: `ai_images/rejected/` on D:.
 - No ElevenLabs credits were used.
+
+## Round 8 (2026-12-21): Mission 1 Earth, three looks (A Blender, B OpenAI, C Stratum)
+
+| What | Route | Amount |
+|---|---|---|
+| Version B: 20 tileable ground and building textures (1024x1024 high, gpt-image-2.6-sunburst) | OpenAI images API, `tools/blender/earth_test/gen_images.sh` | **20 calls**, 2,499 input + 35,120 output tokens, no redos |
+| Version A textures (procedural), the higher-polygon props, terrain and shaders | Blender + Godot | no cost |
+| Version C textures | Pat's Stratum 512x pack, converted locally | no cost (the pack is not ours: never committed) |
+
+- About **$1.07** at $5 per million text input and $30 per million image output tokens (estimate from the token counts).
+  Every call is in `design/earth_test/spend_log.txt`.

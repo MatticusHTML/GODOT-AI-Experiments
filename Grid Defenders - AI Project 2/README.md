@@ -48,6 +48,11 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
   images. **B won and is the one in the game** (picked 2026-12-21). `A-B Compare.bat` shows before / A / B side by side;
   `Play (A version).bat` and `Play (old models).bat` play the game with the others (the old ones are kept as `*_OLD.glb`).
   Page: `design/ab_test/index.html` (Blender scripts in `tools/blender/ab_test/`).
+- **Mission 1 Earth look test:** the same Earth with more polygons (rounded buildings and cars, leafy tree crowns, boulders,
+  a 6x denser terrain) in three textured versions: A made in Blender only, B with OpenAI images, C with Pat's Stratum
+  512x pack. `Play (Earth A).bat`, `(Earth B)`, `(Earth C)` fly Mission 1 with each; `Play.bat` is unchanged. The
+  Stratum pack can't be shared, so version C only works on the PC that has `assets_local/` (it is never committed).
+  Code: `scripts/earth_style.gd`, `earth_terrain.gdshader`, `earth_road.gdshader`; Blender: `tools/blender/earth_test/`.
 - **Lore ideas** (not in the game yet): `design/lore/LORE_IDEAS.md`.
 - **Enemy Roster.bat:** a page with every enemy unit (32 in all) and a play button for every enemy radio line.
 - **Alien faction propositions.bat:** the four factions that were proposed (the Brood and the Null won).

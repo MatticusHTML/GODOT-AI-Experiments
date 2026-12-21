@@ -9,3 +9,6 @@ design/alien_factions/portrait_prompts/out/
 design/alien_factions/portrait_prompts/_run.log
 design/*.mp4
 design/sky/space_raw.png
+
+# Private assets that must never be committed (Pat's Stratum 512x pack, and anything made from it)
+assets_local/

@@ -24,8 +24,8 @@ var m: Node3D                   # the mission
 var ground_y := -11.0
 var chunks: Dictionary = {}     # Vector2i -> Node3D
 var queue: Array = []           # chunk keys waiting to be built, nearest first
-var land_mat: StandardMaterial3D
-var road_mat: StandardMaterial3D
+var land_mat: Material
+var road_mat: Material
 var meshes: Dictionary = {}     # model name -> Mesh (the one mesh inside the .glb)
 var scenes: Dictionary = {}     # model name -> PackedScene
 var cars: Array = []            # {node, z, lane, speed}
@@ -34,6 +34,8 @@ var n_hill := FastNoiseLite.new()
 var n_detail := FastNoiseLite.new()
 var n_town := FastNoiseLite.new()
 var n_wood := FastNoiseLite.new()
+var style := ""                 # "" = the normal look; "A", "B" or "C" = the Earth look test (see EarthStyle)
+var cells := CELLS
 var built := 0                  # for the tests
 var build_ms := 0               # how long the first fill took
 
@@ -67,14 +69,24 @@ func setup(mission: Node3D, flat_ground: MeshInstance3D) -> void:
 	flat_ground.material_override = water
 	flat_ground.scale = Vector3(2.6, 1.0, 2.6)
 	flat_ground.position.y = ground_y - WATER_DROP
-	land_mat = StandardMaterial3D.new()
-	land_mat.vertex_color_use_as_albedo = true
-	land_mat.vertex_color_is_srgb = true
-	land_mat.roughness = 0.95
-	road_mat = StandardMaterial3D.new()
-	road_mat.vertex_color_use_as_albedo = true
-	road_mat.vertex_color_is_srgb = true
-	road_mat.roughness = 0.85
+	var lm := StandardMaterial3D.new()
+	lm.vertex_color_use_as_albedo = true
+	lm.vertex_color_is_srgb = true
+	lm.roughness = 0.95
+	land_mat = lm
+	var rm := StandardMaterial3D.new()
+	rm.vertex_color_use_as_albedo = true
+	rm.vertex_color_is_srgb = true
+	rm.roughness = 0.85
+	road_mat = rm
+	style = EarthStyle.current()
+	if style != "" and not EarthStyle.available(style):
+		push_warning("Earth style %s has no textures here; using the normal look" % style)
+		style = ""
+	if style != "":
+		land_mat = EarthStyle.terrain_material(style)
+		road_mat = EarthStyle.road_material(style)
+		cells = 40
 	var t0 := Time.get_ticks_msec()
 	_load_models()
 	# build everything in view before the mission starts, so the takeoff never waits for land
@@ -87,14 +99,15 @@ func setup(mission: Node3D, flat_ground: MeshInstance3D) -> void:
 
 
 func _load_models() -> void:
-	var dir := DirAccess.open("res://assets/earth3d")
+	var folder := "res://assets/earth_hd" if style != "" else "res://assets/earth3d"
+	var dir := DirAccess.open(folder)
 	if dir == null:
 		return
 	for f in dir.get_files():
 		var file := f.trim_suffix(".import")
 		if not file.ends_with(".glb") or scenes.has(file.get_basename()):
 			continue
-		var ps: PackedScene = load("res://assets/earth3d/" + file)
+		var ps: PackedScene = load(folder + "/" + file)
 		if ps == null:
 			continue
 		var n := file.get_basename()
@@ -105,6 +118,14 @@ func _load_models() -> void:
 			if c is MeshInstance3D:
 				meshes[n] = (c as MeshInstance3D).mesh
 				break
+		if style != "":
+			# textured materials go onto the shared mesh resources, so every copy of the model gets them
+			var stack: Array = [inst]
+			while not stack.is_empty():
+				var c: Node = stack.pop_back()
+				stack.append_array(c.get_children())
+				if c is MeshInstance3D:
+					EarthStyle.texture_mesh(style, (c as MeshInstance3D).mesh)
 		inst.free()
 
 
@@ -177,6 +198,60 @@ func _land_color(x: float, z: float, h: float, slope: float) -> Color:
 	return Color(0.34, 0.52, 0.24).lerp(Color(0.5, 0.56, 0.3), clampf(rel / 60.0, 0.0, 1.0))
 
 
+## The Earth look test: how much of each ground texture a spot gets, and a soft tint.
+## Returns [weights 0-3 (grass, crop, soil, forest), weights 4-7 (rock, sand, snow, paving), tint (0.5 = none)].
+func _land_mix(x: float, z: float, h: float, slope: float) -> Array:
+	var w := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+	var tint := Color(0.5, 0.5, 0.5)
+	var rel := h - ground_y
+	var wood := n_wood.get_noise_2d(x, z)
+	var town := town_at(z)
+	if rel < -WATER_DROP + 0.5:
+		w[5] = 1.0
+		var wet := clampf((-WATER_DROP + 0.5 - rel) / 3.0, 0.0, 1.0)
+		tint = Color(0.5, 0.5, 0.5).lerp(Color(0.3, 0.34, 0.34), wet)
+	elif rel > 95.0 or (rel > 82.0 and slope < 0.6):
+		w[6] = 1.0
+	elif slope > 0.75 or rel > 70.0:
+		w[4] = 1.0
+		if rel > 82.0:
+			w[6] = clampf((rel - 82.0) / 13.0, 0.0, 1.0)
+	elif slope < 0.16 and rel < 22.0 and wood < 0.2:
+		if town > 0.5 and absf(x - path_x(z)) < 330.0:
+			var lot: Color = TOWN_COLORS[_hash(int(floor(x / 38.0)) + 7, int(floor(z / 38.0))) % TOWN_COLORS.size()]
+			if lot.g > lot.r + 0.08:
+				w[0] = 1.0                # parks and yards
+			else:
+				w[7] = 1.0                # paved lots
+				tint = Color(lot.r, lot.g, lot.b) * 1.05
+		else:
+			var f := _hash(int(floor(x / 46.0)), int(floor(z / 46.0))) % FIELD_COLORS.size()
+			var fc: Color = FIELD_COLORS[f]
+			if f == 2:
+				w[1] = 1.0                # ripe crop
+			elif f == 4:
+				w[2] = 1.0                # plowed soil
+			elif f == 1:
+				w[1] = 0.5
+				w[0] = 0.5
+			else:
+				w[0] = 1.0
+			tint = Color(0.5, 0.5, 0.5).lerp(fc * Color(1.1, 0.9, 1.6), 0.3)
+	elif wood > 0.2:
+		w[3] = clampf((wood - 0.2) * 5.0, 0.0, 1.0)
+		w[0] = 1.0 - w[3]
+	else:
+		w[0] = 1.0
+		tint = Color(0.5, 0.5, 0.5).lerp(Color(0.56, 0.54, 0.42), clampf(rel / 60.0, 0.0, 1.0))
+	# rocky patches on steeper grass
+	if slope > 0.45 and w[4] < 1.0:
+		var r := clampf((slope - 0.45) / 0.3, 0.0, 1.0)
+		for i in 8:
+			w[i] *= 1.0 - r
+		w[4] += r
+	return [Color(w[0], w[1], w[2], w[3]), Color(w[4], w[5], w[6], w[7]), tint]
+
+
 # ---------------------------------------------------------------- chunks
 
 func advance(_dist: float) -> void:
@@ -216,8 +291,8 @@ func _want_chunks(dist: float) -> void:
 func _build_chunk(key: Vector2i) -> void:
 	var ox := key.x * CHUNK
 	var oz := key.y * CHUNK
-	var step := CHUNK / CELLS
-	var n := CELLS + 1
+	var step := CHUNK / cells
+	var n := cells + 1
 	# heights with one extra ring, so normals match across chunk edges
 	var hs := PackedFloat32Array()
 	hs.resize((n + 2) * (n + 2))
@@ -227,9 +302,14 @@ func _build_chunk(key: Vector2i) -> void:
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var cols := PackedColorArray()
+	var cw0 := PackedFloat32Array()
+	var cw1 := PackedFloat32Array()
 	verts.resize(n * n)
 	norms.resize(n * n)
 	cols.resize(n * n)
+	if style != "":
+		cw0.resize(n * n * 4)
+		cw1.resize(n * n * 4)
 	for j in n:
 		for i in n:
 			var a := (j + 1) * (n + 2) + (i + 1)
@@ -241,12 +321,19 @@ func _build_chunk(key: Vector2i) -> void:
 			var z := oz + j * step
 			verts[j * n + i] = Vector3(i * step, h, j * step)
 			norms[j * n + i] = nrm
-			cols[j * n + i] = _land_color(x, z, h, 1.0 - nrm.y)
+			if style == "":
+				cols[j * n + i] = _land_color(x, z, h, 1.0 - nrm.y)
+			else:
+				var mix := _land_mix(x, z, h, 1.0 - nrm.y)
+				cols[j * n + i] = mix[2]
+				for c in 4:
+					cw0[(j * n + i) * 4 + c] = mix[0][c]
+					cw1[(j * n + i) * 4 + c] = mix[1][c]
 	var idx := PackedInt32Array()
-	idx.resize(CELLS * CELLS * 6)
+	idx.resize(cells * cells * 6)
 	var k := 0
-	for j in CELLS:
-		for i in CELLS:
+	for j in cells:
+		for i in cells:
 			var a := j * n + i
 			idx[k] = a
 			idx[k + 1] = a + 1
@@ -262,7 +349,14 @@ func _build_chunk(key: Vector2i) -> void:
 	arrays[Mesh.ARRAY_COLOR] = cols
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	if style == "":
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	else:
+		arrays[Mesh.ARRAY_CUSTOM0] = cw0
+		arrays[Mesh.ARRAY_CUSTOM1] = cw1
+		var fmt := (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | \
+			(Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, fmt)
 	var node := Node3D.new()
 	node.position = Vector3(ox, 0, oz)
 	var mi := MeshInstance3D.new()
