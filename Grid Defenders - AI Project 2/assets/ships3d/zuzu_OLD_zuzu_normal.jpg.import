@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmfjayl8q52ap"
-path="res://.godot/imported/zuzu_zuzu_normal.jpg-c10f0fa235ecac770915fc1073b105a6.ctex"
+uid="uid://cwu3yue78kxga"
+path="res://.godot/imported/zuzu_OLD_zuzu_normal.jpg-028e63c3292aaecf8880d9bdfdd2b71f.ctex"
 metadata={
 "vram_texture": false
 }
@@ -13,8 +13,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/ships3d/zuzu_zuzu_normal.jpg"
-dest_files=["res://.godot/imported/zuzu_zuzu_normal.jpg-c10f0fa235ecac770915fc1073b105a6.ctex"]
+source_file="res://assets/ships3d/zuzu_OLD_zuzu_normal.jpg"
+dest_files=["res://.godot/imported/zuzu_OLD_zuzu_normal.jpg-028e63c3292aaecf8880d9bdfdd2b71f.ctex"]
 
 [params]
 

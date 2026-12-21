@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bc1dajs6ftj01"
-path="res://.godot/imported/zuzu_zuzu_color.jpg-2dfa6d3411ce6cb7132795ac024d23ea.ctex"
+uid="uid://84lbpsjj2qg5"
+path="res://.godot/imported/zuzu_zuzu_B_color.webp-9a83d2e3ae7116b2242aad02efbf34ab.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "f2a5ea7102a39ee8937c728c8f3bac34"
+"md5": "43c94fc102f223adfa34816af1a1bbc1"
 }
 
 [deps]
 
-source_file="res://assets/ships3d/zuzu_zuzu_color.jpg"
-dest_files=["res://.godot/imported/zuzu_zuzu_color.jpg-2dfa6d3411ce6cb7132795ac024d23ea.ctex"]
+source_file="res://assets/ships3d/zuzu_zuzu_B_color.webp"
+dest_files=["res://.godot/imported/zuzu_zuzu_B_color.webp-9a83d2e3ae7116b2242aad02efbf34ab.ctex"]
 
 [params]
 

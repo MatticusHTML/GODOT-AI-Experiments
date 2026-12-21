@@ -75,8 +75,9 @@ static func engine_glow(parent: Node3D, color: Color, pos: Vector3, r := 0.22) -
 	part(parent, cyl(r, r * 0.8, 0.3), mat(color, 4.0), pos, Vector3(90, 0, 0))
 
 
-## Which test version of the remade models to use: "" for the normal ones, "A" (Blender only) or "B" (Blender +
-## AI images). Set by starting the game with `-- --ab=A` or `-- --ab=B` (see "Play (A version).bat").
+## Which version of the remade models to use: "" for the normal ones (the Hive Tyrant and Wobble's ship are now B),
+## "A" (Blender only), "B" (Blender + AI images) or "OLD" (before the remake). Set by starting the game with
+## `-- --ab=A` (see "Play (A version).bat").
 static var force_variant := ""          # set by test scripts to switch versions without restarting
 
 
@@ -92,7 +93,7 @@ static func ab_variant() -> String:
 ## The model file to load: the A or B test version if one is asked for and exists, else the normal one.
 static func pick_model(base: String, variant := "") -> String:
 	var v := variant if variant != "" else ab_variant()
-	if v != "" and v != "OLD":
+	if v != "":      # "OLD" = the model from before the remake, kept as <name>_OLD.glb where one was replaced
 		var alt := base.trim_suffix(".glb") + "_" + v + ".glb"
 		if ResourceLoader.exists(alt):
 			return alt

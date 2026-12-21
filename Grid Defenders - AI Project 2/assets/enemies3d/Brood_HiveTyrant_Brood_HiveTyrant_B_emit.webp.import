@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7d6fk7xeqvgo"
-path="res://.godot/imported/Brood_HiveTyrant_Brood_HiveTyrant_normal.jpg-fb6ee91d85cd5e63dcc904a77be58427.ctex"
+uid="uid://ds64u5raxpnos"
+path="res://.godot/imported/Brood_HiveTyrant_Brood_HiveTyrant_B_emit.webp-4bff4e97f90a7dbc5baff2c1cff72d55.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "c797a9e53dbd34aff52d5e94e54ed668"
+"md5": "5acddb48c36aadd64c6f1074a147efee"
 }
 
 [deps]
 
-source_file="res://assets/enemies3d/Brood_HiveTyrant_Brood_HiveTyrant_normal.jpg"
-dest_files=["res://.godot/imported/Brood_HiveTyrant_Brood_HiveTyrant_normal.jpg-fb6ee91d85cd5e63dcc904a77be58427.ctex"]
+source_file="res://assets/enemies3d/Brood_HiveTyrant_Brood_HiveTyrant_B_emit.webp"
+dest_files=["res://.godot/imported/Brood_HiveTyrant_Brood_HiveTyrant_B_emit.webp-4bff4e97f90a7dbc5baff2c1cff72d55.ctex"]
 
 [params]
 

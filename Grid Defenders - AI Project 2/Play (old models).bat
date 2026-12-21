@@ -1,5 +1,5 @@
 @echo off
-rem Double-click to play Grid Defenders with the remade test models, version B (the Hive Tyrant boss and Wobble's ship).
+rem Double-click to play Grid Defenders with the Hive Tyrant boss and Wobble's ship from before the remake.
 rem Find Godot 4.8. This works on both the work laptop and the home PC.
 rem To use a copy somewhere else, set GODOT_EXE to the full path of the Godot .exe.
 set "GODOT="
@@ -25,10 +25,10 @@ rem Let Godot pick up any new or changed art and sound before playing (a few sec
 rem Without this, newly added files such as voice lines stay silent until the project is opened in the editor.
 echo Getting the game ready, one moment...
 "%GODOT%" --headless --path "%~dp0." --import >nul 2>&1
-start "" /wait "%GODOT%" --path "%~dp0." -- --ab=B
+start "" /wait "%GODOT%" --path "%~dp0." -- --ab=OLD
 rem Screen-recording tools (Bandicam, OBS) can crash Godot's default graphics driver. If that happened, try again with
 rem the other driver automatically.
 if errorlevel 1 (
   echo The game closed with an error. Trying again with the Direct3D 12 graphics driver...
-  start "" "%GODOT%" --rendering-driver d3d12 --path "%~dp0." -- --ab=B
+  start "" "%GODOT%" --rendering-driver d3d12 --path "%~dp0." -- --ab=OLD
 )

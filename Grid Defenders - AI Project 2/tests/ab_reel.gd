@@ -11,7 +11,7 @@ const SHOTS := {
 		"sky": "space", "close": "Wobble", "close_d": 0.3, "slow": "", "slow_d": 0.62,
 		"close_txt": "close-up: Wobble swimming in the bowl", "slow_txt": "slow motion x0.25: tentacles and thrusters"},
 }
-const NAMES := {"OLD": "NOW IN THE GAME", "A": "A: BLENDER ONLY", "B": "B: BLENDER + AI IMAGES"}
+const NAMES := {"OLD": "BEFORE THE REMAKE", "A": "A: BLENDER ONLY", "B": "B: BLENDER + AI IMAGES"}
 
 var v: Node
 var card: ColorRect
@@ -112,7 +112,7 @@ func _run() -> void:
 		v._apply_sky()
 		await v._load_models()
 		await show_card(s.title, s.sub, 2.5)
-		await shot("all", "", 1.95, 1.6, 10.0, 7.0, 0.45, "left: now in the game     middle: A     right: B")
+		await shot("all", "", 1.95, 1.6, 10.0, 7.0, 0.45, "left: before     middle: A     right: B")
 		for ver in ["OLD", "A", "B"]:
 			await shot(ver, "", 1.25, 0.6, 16.0, 4.5, 0.5, NAMES[ver] + "   zoom in")
 			await shot(ver, s.close, s.close_d * 1.2, s.close_d, 22.0, 5.0, 0.45, NAMES[ver] + "   " + s.close_txt)

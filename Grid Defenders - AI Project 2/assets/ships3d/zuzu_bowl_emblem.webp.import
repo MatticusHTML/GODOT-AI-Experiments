@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxy7v74y75vw2"
-path="res://.godot/imported/zuzu_zuzu_metal-zuzu_rough.jpg-ba46cfcd4632c8eaab79b8fde654e696.ctex"
+uid="uid://dl1s7lmlnklv3"
+path="res://.godot/imported/zuzu_bowl_emblem.webp-eee675fb8f5f1b59bd8f7482da2fc6ea.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "2743ee228bc9339a0be4afcfaeab38b2"
+"md5": "42bce669faf686caaf99d2ef6c694c24"
 }
 
 [deps]
 
-source_file="res://assets/ships3d/zuzu_zuzu_metal-zuzu_rough.jpg"
-dest_files=["res://.godot/imported/zuzu_zuzu_metal-zuzu_rough.jpg-ba46cfcd4632c8eaab79b8fde654e696.ctex"]
+source_file="res://assets/ships3d/zuzu_bowl_emblem.webp"
+dest_files=["res://.godot/imported/zuzu_bowl_emblem.webp-eee675fb8f5f1b59bd8f7482da2fc6ea.ctex"]
 
 [params]
 

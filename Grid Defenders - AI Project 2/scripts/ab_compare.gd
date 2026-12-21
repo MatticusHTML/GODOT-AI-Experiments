@@ -1,6 +1,6 @@
 extends Node3D
-## Side-by-side viewer for the remake test: the model in the game now (OLD), version A (made in Blender only) and
-## version B (Blender + textures from the OpenAI image generator). Open it with "A-B Compare.bat".
+## Side-by-side viewer for the remake test: the model from before (OLD), version A (made in Blender only) and
+## version B (Blender + textures from the OpenAI image generator, picked 2026-12-21 and now the one in the game). Open it with "A-B Compare.bat".
 ##
 ## Keys: 1 = Hive Tyrant, 2 = Wobble's fishbowl ship, F = one at a time (OLD / A / B / all three), T = sky,
 ##       Space = stop turning, drag = turn, wheel = zoom, Esc = quit.
@@ -8,7 +8,7 @@ extends Node3D
 
 const MODELS := {"tyrant": "Hive Tyrant (Mission 1 boss)", "wobble": "Wobble's ship (Zuzu)"}
 const VERSIONS := ["OLD", "A", "B"]
-const CAPTION := {"OLD": "NOW IN THE GAME", "A": "A:  BLENDER ONLY", "B": "B:  BLENDER + AI IMAGES"}
+const CAPTION := {"OLD": "BEFORE THE REMAKE", "A": "A:  BLENDER ONLY", "B": "B:  BLENDER + AI IMAGES (IN THE GAME)"}
 
 var model_id := "tyrant"
 var view := "all"
