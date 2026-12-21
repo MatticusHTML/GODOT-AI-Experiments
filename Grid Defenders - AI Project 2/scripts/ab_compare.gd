@@ -2,11 +2,11 @@ extends Node3D
 ## Side-by-side viewer for the remake test: the model from before (OLD), version A (made in Blender only) and
 ## version B (Blender + textures from the OpenAI image generator, picked 2026-12-21 and now the one in the game). Open it with "A-B Compare.bat".
 ##
-## Keys: 1 = Hive Tyrant, 2 = Wobble's fishbowl ship, F = one at a time (OLD / A / B / all three), T = sky,
+## Keys: 1 = Hive Tyrant, 2 = Zuzu's fishbowl ship, F = one at a time (OLD / A / B / all three), T = sky,
 ##       Space = stop turning, drag = turn, wheel = zoom, Esc = quit.
 ## For recordings: -- --auto=tyrant|wobble --view=all|OLD|A|B --sky=earth|space --seconds=12 --angle=deg
 
-const MODELS := {"tyrant": "Hive Tyrant (Mission 1 boss)", "wobble": "Wobble's ship (Zuzu)"}
+const MODELS := {"tyrant": "Hive Tyrant (Mission 1 boss)", "wobble": "Zuzu's fishbowl ship"}
 const VERSIONS := ["OLD", "A", "B"]
 const CAPTION := {"OLD": "BEFORE THE REMAKE", "A": "A:  BLENDER ONLY", "B": "B:  BLENDER + AI IMAGES (IN THE GAME)"}
 
@@ -130,7 +130,7 @@ func _build_ui() -> void:
 		cl.add_child(l)
 		labels.append(l)
 	var help := Label.new()
-	help.text = "1 Hive Tyrant   2 Wobble's ship   F one at a time   T sky   Space stop turning   drag turn   wheel zoom   Esc quit"
+	help.text = "1 Hive Tyrant   2 Zuzu's ship   F one at a time   T sky   Space stop turning   drag turn   wheel zoom   Esc quit"
 	help.add_theme_font_size_override("font_size", 15)
 	help.add_theme_color_override("font_outline_color", Color.BLACK)
 	help.add_theme_constant_override("outline_size", 5)

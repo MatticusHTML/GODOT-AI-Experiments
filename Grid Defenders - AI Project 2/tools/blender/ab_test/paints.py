@@ -115,6 +115,23 @@ def paint_A_bowl(m, role):
         rough = g.math("MULTIPLY_ADD", smudge, 0.2, rough0, clamp=True)
         metal = g.val(metal0)
         out["normal"] = g.bump(rib, 0.25, 0.004)
+    elif role in ("fish", "lip"):
+        cells = g.voronoi(55.0, "F1", 0.25)
+        edge = g.ramp(g.voronoi(55.0, "DISTANCE_TO_EDGE", 0.25).outputs["Distance"], [(0.0, 1.0), (0.12, 0.0)])
+        col = g.mix(edge, base, (1.0, 0.75, 0.25))
+        col = g.mix(1.0, col, g.ramp(g.noise(6.0, 4.0, 0.6, 3.0), [(0.3, 0.85), (0.75, 1.1)]), "MULTIPLY")
+        if role == "lip":
+            col = g.mix(1.0, col, (0.8, 0.62, 0.52), "MULTIPLY")
+        rough = g.val(0.25)
+        metal = g.val(0.0)
+        out["normal"] = g.bump(g.math("SUBTRACT", 1.0, edge), 0.35, 0.003)
+    elif role == "fin":
+        rays = g.ramp(g.wave(90.0, "BANDS", "X", 0.6), [(0.0, 0.75), (0.5, 1.0)])
+        grad = g.ramp(g.noise(3.0, 3.0, 0.5, 9.0), [(0.3, (1.0, 0.42, 0.08, 1)), (0.7, (1.0, 0.75, 0.18, 1))])
+        col = g.mix(1.0, grad, rays, "MULTIPLY")
+        rough = g.val(0.32)
+        metal = g.val(0.0)
+        out["normal"] = g.bump(rays, 0.25, 0.003)
     elif role in ("jelly", "blush"):
         spots = g.ramp(g.voronoi(26.0, "F1", 1.0).outputs["Distance"], [(0.0, 1.0), (0.2, 0.0)])
         veins = g.ramp(g.voronoi(9.0, "DISTANCE_TO_EDGE", 1.0).outputs["Distance"], [(0.0, 0.6), (0.04, 0.0)])
@@ -251,6 +268,16 @@ def paint_B_bowl(m, role):
         out["rough"] = g.math("MULTIPLY_ADD", lum, -0.2 if role != "chrome" else -0.1, rough0 + 0.1, clamp=True)
         out["metal"] = g.val(metal0)
         out["normal"] = g.bump(lum, 0.45, 0.006)
+    elif role in ("fish", "lip", "fin"):
+        t = swatch(g, "zuzu_fin" if role == "fin" else "zuzu_scales", 3.0 if role == "fin" else 1.7)
+        col = t.outputs["Color"]
+        if role == "lip":
+            col = g.mix(1.0, col, (0.78, 0.6, 0.5), "MULTIPLY")
+        lum = g.bw(col)
+        out["rough"] = g.val(0.22 if role != "fin" else 0.3)
+        out["metal"] = g.val(0.0)
+        out["normal"] = g.bump(lum, 0.35, 0.003)
+        out["emit"] = g.mix(1.0, col, (0.06, 0.04, 0.02), "MULTIPLY")
     elif role in ("jelly", "blush"):
         t = swatch(g, "bowl_jelly", 3.0)
         col = t.outputs["Color"]

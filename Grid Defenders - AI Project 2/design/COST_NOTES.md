@@ -115,3 +115,13 @@ No paid calls. No ElevenLabs credits and no OpenAI images were used.
 
 - About **$1.07** at $5 per million text input and $30 per million image output tokens (estimate from the token counts).
   Every call is in `design/earth_test/spend_log.txt`.
+
+## Round 9 (2026-12-21): Zuzu redesign (the goldfish)
+
+| What | Route | Amount |
+|---|---|---|
+| New pilot portrait, ship picture, ZUZU sticker, scale and fin textures, eye (6 image edits that used Matticus's reference pictures, high quality, gpt-image-2.6-sunburst) | OpenAI images API | **6 calls**, 9,398 input (8,277 of them image) + 10,152 output tokens, no redos |
+| The animated goldfish model and its bakes | Blender | no cost |
+
+- About **38 cents** ($5 per million text input, $8 per million image input, $30 per million image output tokens;
+  estimate from the token counts). Every call is in `design/zuzu/spend_log.txt`.

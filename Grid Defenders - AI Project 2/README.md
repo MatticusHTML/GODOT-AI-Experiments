@@ -43,8 +43,8 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
   (`scripts/weapons.gd`). The weapon's name and description show on Squad Select. Wingmen fire a smaller volley.
 - **Painted ships and enemies:** every model has baked textures (`tools/blender/paint_ships.py`; the unpainted
   sources are in `tools/blender/ship_sources/` and `tools/blender/unit_sources/`).
-- **Remade Hive Tyrant and Wobble's fishbowl ship:** rebuilt with far more polygons and an idle loop (wings, legs,
-  tentacles, Wobble swimming in the bowl). Two versions were made: A painted in Blender only, B painted with OpenAI
+- **Remade Hive Tyrant and Zuzu's fishbowl ship:** rebuilt with far more polygons and an idle loop (wings, legs,
+  tentacles, Zuzu the goldfish swimming in the bowl and watching what goes on). Two versions were made: A painted in Blender only, B painted with OpenAI
   images. **B won and is the one in the game** (picked 2026-12-21). `A-B Compare.bat` shows before / A / B side by side;
   `Play (A version).bat` and `Play (old models).bat` play the game with the others (the old ones are kept as `*_OLD.glb`).
   Page: `design/ab_test/index.html` (Blender scripts in `tools/blender/ab_test/`).

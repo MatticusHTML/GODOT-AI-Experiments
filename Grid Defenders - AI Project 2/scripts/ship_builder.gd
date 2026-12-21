@@ -75,7 +75,7 @@ static func engine_glow(parent: Node3D, color: Color, pos: Vector3, r := 0.22) -
 	part(parent, cyl(r, r * 0.8, 0.3), mat(color, 4.0), pos, Vector3(90, 0, 0))
 
 
-## Which version of the remade models to use: "" for the normal ones (the Hive Tyrant and Wobble's ship are now B),
+## Which version of the remade models to use: "" for the normal ones (the Hive Tyrant and Zuzu's ship are now B),
 ## "A" (Blender only), "B" (Blender + AI images) or "OLD" (before the remake). Set by starting the game with
 ## `-- --ab=A` (see "Play (A version).bat").
 static var force_variant := ""          # set by test scripts to switch versions without restarting
@@ -133,6 +133,11 @@ class ShipFX extends Node:
 	var pilot := ""                       # whose ship this is (Byte's face screen talks when Byte talks)
 	var face_mat: ShaderMaterial
 	var talk := 0.0
+	var eyes: Array[Node3D] = []          # Zuzu's eyeballs: they look at whatever is going on
+	var eye_rest: Array[Basis] = []
+	var gaze_target := Vector3.ZERO
+	var gaze_on := false
+	var gaze_t := 0.0
 
 	func setup(model: Node3D) -> void:
 		var found: Array[MeshInstance3D] = []
@@ -149,6 +154,9 @@ class ShipFX extends Node:
 				_make_bowl_glass(mi)
 			elif mi.name.begins_with("FX_"):
 				_make_flame(mi)
+			elif mi.name.begins_with("Zuzu_Eye"):
+				eyes.append(mi)
+				eye_rest.append(mi.transform.basis)
 			elif mi.name.begins_with("Screen_Face"):
 				_make_face(mi)
 			elif mi.name.begins_with("Engine_Glow") or mi.name.begins_with("Thruster_Glow"):
@@ -198,7 +206,7 @@ class ShipFX extends Node:
 				mi.set_surface_override_material(s, dm)
 		flames.append(pivot)
 
-	## Wobble's fishbowl: clear water glass with a bright rim, so you can see in from every side.
+	## Zuzu's fishbowl: clear water glass with a bright rim, so you can see in from every side.
 	func _make_bowl_glass(mi: MeshInstance3D) -> void:
 		var sm := ShaderMaterial.new()
 		sm.shader = load("res://scripts/fishbowl_glass.gdshader")
@@ -227,8 +235,58 @@ class ShipFX extends Node:
 		face_mat.set_shader_parameter("box_size", Vector3(quad.size.x, quad.size.y, 1.0))
 		face_mat.set_shader_parameter("seed", randf() * 50.0)
 
+	## Zuzu keeps an eye on everything: the nearest enemy, a wingman, the camera (you), or just something that
+	## caught his attention. A new target every second or so; the eyes dart to it and hold.
+	func _pick_gaze() -> void:
+		gaze_t = randf_range(0.6, 1.6)
+		var me: Vector3 = eyes[0].global_position
+		var scene := get_tree().current_scene
+		var options: Array[Vector3] = []
+		var list = scene.get("enemies") if scene else null
+		if list is Array:
+			var best := 260.0
+			for e in list:
+				var n = e.get("node") if e is Dictionary else null
+				if n is Node3D and is_instance_valid(n):
+					var d: float = (n as Node3D).global_position.distance_to(me)
+					if d < best:
+						best = d
+						options = [(n as Node3D).global_position]
+		var cam := get_viewport().get_camera_3d()
+		if options.is_empty() or randf() < 0.25:
+			if cam and randf() < 0.55:
+				options = [cam.global_position]
+			else:
+				var b := (eyes[0].get_parent() as Node3D).global_basis
+				options = [me + b * Vector3(randf_range(-1.2, 1.2), randf_range(-0.5, 0.6), -1.5) * 4.0]
+		gaze_target = options[0]
+		gaze_on = true
+
+	func _update_eyes(delta: float) -> void:
+		gaze_t -= delta
+		if gaze_t <= 0.0:
+			_pick_gaze()
+		for i in eyes.size():
+			var eye := eyes[i]
+			if not is_instance_valid(eye):
+				continue
+			var parent := eye.get_parent() as Node3D
+			var to := gaze_target - eye.global_position
+			if to.length() < 0.001:
+				continue
+			# in the eye's parent space, kept within 55 degrees of where the eye rests (eyes don't turn backwards)
+			var d := (parent.global_basis.inverse() * to).normalized()
+			var rest_fwd := -(eye_rest[i].z).normalized()
+			var ang := rest_fwd.angle_to(d)
+			if ang > deg_to_rad(55.0):
+				d = rest_fwd.slerp(d, deg_to_rad(55.0) / ang).normalized()
+			var want := Basis.looking_at(d, Vector3.UP)
+			eye.basis = eye.basis.orthonormalized().slerp(want, minf(1.0, delta * 14.0))
+
 	func _process(delta: float) -> void:
 		_t += delta
+		if not eyes.is_empty():
+			_update_eyes(delta)
 		if face_mat:
 			var game := get_node_or_null("/root/Game")
 			var speaking: bool = game != null and game.speaking == pilot and pilot != ""

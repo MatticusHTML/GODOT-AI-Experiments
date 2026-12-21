@@ -125,6 +125,52 @@ def bake_wing_A(wing, mem_mat, w=2048, h=1024):
     return o
 
 
+def zuzu_iris_image(var):
+    import numpy as np
+    if var == "B":
+        # the AI eye, with everything outside the iris turned into clean white so the edges of the eyeball stay white
+        src = bpy.data.images.load(os.path.join(BASE, "ai_images", "zuzu_iris.png"))
+        w, h = src.size
+        a = np.array(src.pixels[:], dtype=np.float32).reshape(h, w, 4)
+        yy, xx = np.mgrid[0:h, 0:w]
+        r = np.sqrt(((xx / (w - 1)) * 2 - 1) ** 2 + ((yy / (h - 1)) * 2 - 1) ** 2)
+        k = np.clip((r - 0.86) / 0.06, 0.0, 1.0)[..., None]
+        k = np.maximum(k, 1.0 - a[..., 3:4])        # the AI left the corners see-through: they are white too
+        a[..., :3] = a[..., :3] * (1 - k) + np.array([0.94, 0.94, 0.95], np.float32) * k
+        a[..., 3] = 1.0
+        img = bpy.data.images.new("zuzu_iris_B", w, h, alpha=False)
+        img.pixels.foreach_set(a.ravel())
+        p = os.path.join(TEX, "zuzu_iris_B.png")
+        img.filepath_raw = p
+        img.file_format = "PNG"
+        img.save()
+        return img
+    n = 512
+    yy, xx = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1
+    r = np.sqrt(xx * xx + yy * yy)
+    ang = np.arctan2(yy, xx)
+    streak = 0.85 + 0.15 * np.sin(ang * 60) * np.sin(ang * 23 + r * 9)
+    col = np.ones((n, n, 4), np.float32)
+    iris = r < 0.86
+    g = np.clip(1.0 - (r / 0.86) ** 2 * 0.55, 0, 1) * streak
+    col[iris, 0] = 0.05 * g[iris]
+    col[iris, 1] = 0.55 * g[iris]
+    col[iris, 2] = 0.12 * g[iris]
+    ring = (r > 0.78) & (r < 0.86)
+    col[ring, :3] *= 0.45
+    col[r < 0.33, :3] = 0.01
+    glint = ((xx + 0.35) ** 2 + (yy - 0.4) ** 2) < 0.012
+    col[glint, :3] = 1.0
+    col[r >= 0.86, :3] = 0.93
+    img = bpy.data.images.new("zuzu_iris_A", n, n, alpha=False)
+    img.pixels.foreach_set(col.ravel())
+    p = os.path.join(TEX, "zuzu_iris_A.png")
+    img.filepath_raw = p
+    img.file_format = "PNG"
+    img.save()
+    return img
+
+
 # ------------------------------------------------------------------------------------------------- quick render
 def preview(root, tag, shots):
     sc = bpy.context.scene
@@ -156,6 +202,13 @@ def preview(root, tag, shots):
     sc.collection.objects.link(cam)
     sc.camera = cam
     objs = [o for o in root.children_recursive if o.type == "MESH"]
+    if "--fish" in argv:
+        # close-ups of Zuzu alone: hide the ship around him
+        fish = bpy.data.objects["Zuzu"]
+        keep = set(fish.children_recursive) | {fish}
+        for o in objs:
+            o.hide_render = o not in keep
+        objs = [o for o in objs if o in keep]
     lo = Vector((1e9,) * 3)
     hi = Vector((-1e9,) * 3)
     for o in objs:
@@ -171,7 +224,7 @@ def preview(root, tag, shots):
         loc = c + Vector((math.sin(a) * math.cos(e) * d, math.cos(a) * math.cos(e) * d, math.sin(e) * d))
         cam.location = loc
         cam.rotation_euler = (c - loc).to_track_quat("-Z", "Y").to_euler()
-        sc.render.filepath = os.path.join(REN, f"{tag}_{name}.png")
+        sc.render.filepath = os.path.join(REN, f"{tag}{'_fish' if '--fish' in argv else ''}_{name}.png")
         bpy.ops.render.render(write_still=True)
         print("RENDERED", sc.render.filepath)
 
@@ -192,7 +245,7 @@ print("STATS", NAME, "objects", len(meshes), "tris", count_tris(meshes))
 if VAR in ("A", "B"):
     if VAR == "B":
         for n in ("tyrant_chitin", "tyrant_bone", "tyrant_sac") if MODEL == "tyrant" else \
-                 ("bowl_orange", "bowl_lilac", "bowl_mech", "bowl_jelly"):
+                 ("bowl_orange", "bowl_lilac", "bowl_mech", "bowl_jelly", "zuzu_scales", "zuzu_fin"):
             make_tileable(n)
     bake_objs = [o for o in meshes if any(s.material and s.material.get("role") in roles for s in o.material_slots)]
     unwrap(bake_objs, roles)
@@ -210,10 +263,22 @@ if VAR in ("A", "B"):
         wm = textured_material(f"{tag}_Wing", {"color": wing_img}, alpha_img=True, double=True)
         principled(wm).inputs["Roughness"].default_value = 0.3
         mapping["membrane"] = wm
+    if MODEL == "bowl":
+        # Zuzu's eyes: a green iris image on the front of each eyeball (A: drawn by numpy, B: painted by the AI)
+        mapping["iris"] = textured_material(f"{tag}_ZuzuEye", {"color": zuzu_iris_image(VAR)})
+        eb = principled(mapping["iris"])
+        eb.inputs["Roughness"].default_value = 0.3
+        # a little glow of their own, so the whites stay white on the dark side of the eye
+        tex_node = [n for n in mapping["iris"].node_tree.nodes if n.type == "TEX_IMAGE"][0]
+        mapping["iris"].node_tree.links.new(tex_node.outputs["Color"], eb.inputs["Emission Color"])
+        eb.inputs["Emission Strength"].default_value = 0.35
+        for n in mapping["iris"].node_tree.nodes:
+            if n.type == "TEX_IMAGE":
+                n.extension = "EXTEND"
     swap_materials(meshes, mapping)
     if MODEL == "bowl" and VAR == "B":
         # the AI squadron emblem as a sticker on both side plates
-        emb = bpy.data.images.load(os.path.join(BASE, "ai_images", "bowl_emblem.png"))
+        emb = bpy.data.images.load(os.path.join(BASE, "ai_images", "zuzu_emblem.png"))
         dm = textured_material(f"{tag}_Emblem", {"color": emb}, alpha_img=True)
         principled(dm).inputs["Roughness"].default_value = 0.35
         band = [o for o in meshes if o.name == "Band"][0]

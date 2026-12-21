@@ -1,8 +1,8 @@
 """The two high-poly models of the A/B test. Same mesh for A and B: only the paint differs.
 
   build_tyrant()   the Hive Tyrant, Mission 1 boss (Brood_HiveTyrant): 4 glowing sacs = Core_1..4
-  build_bowl()     Wobble's new ship: a see-through fishbowl in a metal cage, 8 mechanical tentacles
-                   (4 front guns = Muzzle_1..4, 4 back thrusters), Wobble swimming inside
+  build_bowl()     Zuzu's ship: a see-through fishbowl in a metal cage, 8 mechanical tentacles
+                   (4 front guns = Muzzle_1..4, 4 back thrusters), Zuzu the goldfish swimming inside
 
 Each returns (root, anim, bake_roles, extra) and leaves an idle loop keyed on the timeline.
 """
@@ -273,6 +273,8 @@ BOWL_MATS = {
     "orange": ("#ff8a2a", 0.35, 0.35), "lilac": ("#b79cff", 0.45, 0.3), "mech": ("#3b3f4a", 0.8, 0.35),
     "chrome": ("#c9ced8", 1.0, 0.12), "jelly": ("#ff9a4a", 0.0, 0.25, 1.2, "#ff7a2a"),
     "eye": ("#ffffff", 0.0, 0.12), "pupil": ("#14101c", 0.0, 0.08), "blush": ("#ff7fa0", 0.0, 0.3),
+    "fish": ("#ff7a1a", 0.0, 0.28), "fin": ("#ffb43a", 0.0, 0.35, 0.0, None, 1.0, True), "lip": ("#e8601a", 0.0, 0.3),
+    "iris": ("#ffffff", 0.0, 0.1),
     "lamp": ("#fff3c4", 0.0, 0.2, 6.0, "#ffd46b"),
 }
 BOWL_GLOW = {
@@ -280,7 +282,7 @@ BOWL_GLOW = {
     "gunglow": ("#b8fbff", 0.0, 0.2, 7.0, "#5ff4ff"), "engine": ("#bff4ff", 0.0, 0.3, 8.0, "#5fd0ff"),
     "flame": ("#9feeff", 0.0, 0.5, 6.0, "#5fd0ff"),
 }
-BOWL_BAKE = ("orange", "lilac", "mech", "chrome", "jelly", "eye", "pupil", "blush", "lamp")
+BOWL_BAKE = ("orange", "lilac", "mech", "chrome", "jelly", "eye", "pupil", "blush", "lamp", "fish", "fin", "lip")
 BOWL_R = 0.95
 
 
@@ -357,7 +359,7 @@ def tentacle(M, GL, root, anim, name, pts, r0, r1, tip, idx, frames_per_loop, cy
 def build_bowl():
     M = mats("Bowl", BOWL_MATS)
     GL = mats("BowlGlow", BOWL_GLOW)
-    root = empty("Wobble_Fishbowl", size=1.0)
+    root = empty("Zuzu_Fishbowl", size=1.0)
     anim = Anim(frames=192)
     R = BOWL_R
 
@@ -457,51 +459,9 @@ def build_bowl():
             tentacle(M, GL, root, anim, f"Tail{k}", pts, 0.115, 0.07, "jet", k, 192, 6, 11.0, k * 0.17,
                      ["lilac", "orange"])
 
-    # ------------------------------------------------------------- Wobble, swimming inside
-    jelly = empty("Wobble", (0, 0.0, 0.1), root)
-    jelly.scale = (1.3, 1.3, 1.3)
-    b = MB(M)
-    prof = [(0.0, 0.3), (0.1, 0.29), (0.19, 0.255), (0.26, 0.19), (0.3, 0.1), (0.315, 0.02), (0.3, -0.04),
-            (0.22, -0.02), (0.1, 0.02), (0.0, 0.03)]
-    rings = []
-    for (r, z) in prof[1:-1]:
-        rings.append([Vector((math.cos(TAU * j / 32) * r * (1.0 + (0.05 * math.cos(8 * TAU * j / 32) if z < 0.05 else 0)),
-                              math.sin(TAU * j / 32) * r * (1.0 + (0.05 * math.cos(8 * TAU * j / 32) if z < 0.05 else 0)), z))
-                      for j in range(32)])
-    b.loft(rings, "jelly", cap0=True, cap1=True)
-    b.obj("Wobble_Bell", jelly, subsurf=1)
-    face = empty("Wobble_FaceMount", (0, 0, 0), jelly)
-    b = MB(M)
-    for s in (1, -1):
-        a = math.radians(90 - 22 * s)
-        p = Vector((math.cos(a) * 0.265, math.sin(a) * 0.265, 0.13))
-        b.sphere(p, (0.075, 0.045, 0.085), "eye", seg=16, rings=10, rot=(0, 0, 90 - (90 - 22 * s)))
-        b.sphere(p + Vector((0, 0.03, -0.005)), (0.05, 0.025, 0.058), "pupil", seg=14, rings=8, rot=(0, 0, 22 * s))
-        b.sphere(p + Vector((s * -0.015, 0.05, 0.025)), 0.016, "eye", seg=8, rings=5)
-        b.sphere(Vector((math.cos(math.radians(90 - 42 * s)) * 0.27, math.sin(math.radians(90 - 42 * s)) * 0.27, 0.04)),
-                 (0.04, 0.012, 0.025), "blush", seg=10, rings=6, rot=(0, 0, 42 * s))
-    b.torus((0, 0.282, 0.035), 0.05, 0.012, "pupil", seg=16, sides=6, axis="Y", arc=(200, 340))
-    b.obj("Wobble_Face", face)
-    # tentacles under the bell
-    for i in range(8):
-        a = TAU * (i + 0.5) / 8
-        r = 0.2 if i % 2 else 0.12
-        base = Vector((math.cos(a) * r, math.sin(a) * r, -0.02))
-        pts = [Vector((0, 0, 0))]
-        Lk = 0.42 if i % 2 else 0.3
-        for q in range(1, 6):
-            t = q / 5
-            pts.append(Vector((math.cos(a) * 0.05 * t + 0.035 * math.sin(t * 7 + i), math.sin(a) * 0.05 * t + 0.03 * math.cos(t * 6 + i),
-                               -Lk * t)))
-        b = MB(M)
-        b.tube(pts, [(0, 0.03 if i % 2 else 0.04), (1, 0.008)], "jelly", n=8, per=3, squash=(1.0, 0.55))
-        tob = b.obj(f"Wobble_Tentacle{i + 1}", jelly, loc=base)
-        anim.add(tob, lambda p, i=i: {"rot": (14.0 * math.sin(TAU * (4 * p) - i * 0.4), 10.0 * math.sin(TAU * (4 * p) - i * 0.4 + 1.2), 0)})
-    anim.add(jelly, lambda p: {"loc": (0.17 * math.sin(TAU * p), 0.12 * math.sin(TAU * 2 * p + 0.6), 0.09 * math.sin(TAU * 3 * p)),
-                               "rot": (8.0 * math.sin(TAU * 2 * p), 6.0 * math.sin(TAU * 3 * p), 360.0 * p)})
-    bell = [o for o in jelly.children if o.name == "Wobble_Bell"][0]
-    anim.add(bell, lambda p: {"scale": (1.0 + 0.06 * math.sin(TAU * 4 * p), 1.0 + 0.06 * math.sin(TAU * 4 * p),
-                                        1.0 - 0.08 * math.sin(TAU * 4 * p))})
+    # ------------------------------------------------------------- Zuzu the goldfish, swimming inside
+    from zuzu_fish import build_zuzu
+    build_zuzu(M, root, anim)
 
     # ------------------------------------------------------------- bubbles rising inside the bowl
     rnd = random.Random(3)

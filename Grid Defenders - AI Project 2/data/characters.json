@@ -262,27 +262,27 @@
   {
     "id": "zuzu",
     "name": "Zuzu Quell",
-    "callsign": "Wobble",
-    "species": "Gloop (19, which is 'very young' for a jelly)",
+    "callsign": "Zuzu",
+    "species": "Gloop goldfish (19, which is 'very young' for a Gloop)",
     "role": "Rookie",
     "type": "The Curious Newcomer",
-    "personality": "Pure wonder. Talks about herself in the third person, takes Earth idioms literally, and is far braver than anyone expects from a jelly in a helmet.",
-    "background": "An exchange student from the ocean world Plooma. She volunteered because she thought a 'dogfight' was a party with dogs. She stayed because she liked the squad.",
+    "personality": "Pure wonder behind a permanently grumpy face. Talks about himself in the third person, takes Earth idioms literally, and is far braver than anyone expects from a goldfish in a bowl.",
+    "background": "An exchange student from the ocean world Plooma. He volunteered because he thought a 'dogfight' was a party with dogs. He stayed because he liked the squad.",
     "lines": [
       "Zuzu has shot the bad ship! Zuzu would like a sticker now, please.",
       "Wait. [pause] Nobody told Zuzu the dogfight has no dogs."
     ],
     "voice": {"id": "Vnqlgu3fdiFwisAye1qH", "note": "cute, quirky, small creature, Scandinavian lilt"},
     "color": "#ff9f43",
-    "portrait": "a small cute translucent tangerine-orange jelly alien with two big sparkly eyes floating inside a round glass helmet filled with water, tiny bubbles, wearing a little lilac pressure suit, curious delighted expression",
+    "portrait": "a small chubby cartoon goldfish with orange scales, huge bright green eyes under heavy grumpy brows and thick pouty lips, floating inside a round water-filled glass fishbowl helmet with tiny bubbles, on a lilac pilot collar with a headset microphone, grumpy-looking but secretly cute",
     "ship": {
       "name": "Bubblewing",
       "class": "Light fighter",
       "stats": {"armor": 2, "speed": 4, "handling": 5, "firepower": 2},
       "weapon": {"name": "Bubble Stream", "description": "A wobbly stream of bubbles. They look silly. They pop hard."},
-      "description": "A round bubble cockpit with stubby fins, in tangerine and lilac. The cockpit is full of water, so Zuzu can breathe.",
+      "description": "A see-through fishbowl full of water in a tangerine and lilac cage, with eight mechanical tentacles: four in front are bubble guns, four behind are thrusters. Zuzu swims around inside and keeps an eye on everything.",
       "colors": ["#ff9f43", "#c8a2ff"],
-      "prompt": "a small round spacecraft that is mostly a big water-filled glass bubble cockpit with stubby fins and a little engine, tangerine orange and lilac paint, playful and cute"
+      "prompt": "a fully see-through water-filled glass fishbowl in a tangerine-orange and lilac metal cage with eight segmented mechanical tentacles, four in front ending in glowing bubble guns and four behind ending in thrusters, a grumpy cartoon goldfish swimming inside"
     }
   },
   {
