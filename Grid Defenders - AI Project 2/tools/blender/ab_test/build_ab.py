@@ -126,45 +126,44 @@ def bake_wing_A(wing, mem_mat, w=2048, h=1024):
 
 
 def zuzu_iris_image(var):
+    """Zuzu's eye, drawn clean and cute (the same for A and B): a white eyeball, a big bright green iris that is lighter
+    toward the bottom, a soft dark rim, a big round pupil and two white sparkles. The image spans the eyeball's width,
+    with the iris a bit over half of it, like the reference pictures."""
     import numpy as np
-    if var == "B":
-        # the AI eye, with everything outside the iris turned into clean white so the edges of the eyeball stay white
-        src = bpy.data.images.load(os.path.join(BASE, "ai_images", "zuzu_iris.png"))
-        w, h = src.size
-        a = np.array(src.pixels[:], dtype=np.float32).reshape(h, w, 4)
-        yy, xx = np.mgrid[0:h, 0:w]
-        r = np.sqrt(((xx / (w - 1)) * 2 - 1) ** 2 + ((yy / (h - 1)) * 2 - 1) ** 2)
-        k = np.clip((r - 0.86) / 0.06, 0.0, 1.0)[..., None]
-        k = np.maximum(k, 1.0 - a[..., 3:4])        # the AI left the corners see-through: they are white too
-        a[..., :3] = a[..., :3] * (1 - k) + np.array([0.94, 0.94, 0.95], np.float32) * k
-        a[..., 3] = 1.0
-        img = bpy.data.images.new("zuzu_iris_B", w, h, alpha=False)
-        img.pixels.foreach_set(a.ravel())
-        p = os.path.join(TEX, "zuzu_iris_B.png")
-        img.filepath_raw = p
-        img.file_format = "PNG"
-        img.save()
-        return img
-    n = 512
-    yy, xx = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1
+    n = 1024
+    yy, xx = np.mgrid[0:n, 0:n] / (n - 1) * 2 - 1          # -1..1, y up
     r = np.sqrt(xx * xx + yy * yy)
     ang = np.arctan2(yy, xx)
-    streak = 0.85 + 0.15 * np.sin(ang * 60) * np.sin(ang * 23 + r * 9)
-    col = np.ones((n, n, 4), np.float32)
-    iris = r < 0.86
-    g = np.clip(1.0 - (r / 0.86) ** 2 * 0.55, 0, 1) * streak
-    col[iris, 0] = 0.05 * g[iris]
-    col[iris, 1] = 0.55 * g[iris]
-    col[iris, 2] = 0.12 * g[iris]
-    ring = (r > 0.78) & (r < 0.86)
-    col[ring, :3] *= 0.45
-    col[r < 0.33, :3] = 0.01
-    glint = ((xx + 0.35) ** 2 + (yy - 0.4) ** 2) < 0.012
-    col[glint, :3] = 1.0
-    col[r >= 0.86, :3] = 0.93
-    img = bpy.data.images.new("zuzu_iris_A", n, n, alpha=False)
+    col = np.empty((n, n, 4), np.float32)
+    col[..., :3] = np.array([0.985, 0.985, 0.975], np.float32)          # the white
+    col[..., 3] = 1.0
+
+    def blend(mask, rgb):
+        m = np.clip(mask, 0.0, 1.0)[..., None]
+        col[..., :3] = col[..., :3] * (1 - m) + np.asarray(rgb, np.float32) * m
+
+    R_IRIS, R_PUPIL = 0.6, 0.29
+    edge = lambda rad, soft=0.012: (rad - r) / soft                   # >0 inside a circle of that radius
+    # iris: bright green, lighter and yellower in the lower half (the classic cartoon light catch)
+    low = np.clip(0.5 - yy / (2 * R_IRIS), 0.0, 1.0)                  # 0 at the top of the iris, 1 at the bottom
+    g1 = np.array([0.02, 0.42, 0.10], np.float32)                     # deep green (top)
+    g2 = np.array([0.30, 0.90, 0.22], np.float32)                     # bright yellow-green (bottom)
+    iris = g1 * (1 - low[..., None] ** 1.3) + g2 * (low[..., None] ** 1.3)
+    streak = 1.0 + 0.07 * np.sin(ang * 34.0) + 0.05 * np.sin(ang * 13.0 + 1.0)
+    iris = iris * streak[..., None]
+    m = np.clip(edge(R_IRIS), 0.0, 1.0)[..., None]
+    col[..., :3] = col[..., :3] * (1 - m) + iris * m
+    # a soft dark rim just inside the iris edge
+    rim = np.clip(1.0 - np.abs(r - (R_IRIS - 0.035)) / 0.04, 0.0, 1.0) * np.clip(edge(R_IRIS), 0.0, 1.0)
+    blend(rim * 0.75, (0.01, 0.2, 0.06))
+    # pupil
+    blend(edge(R_PUPIL, 0.015), (0.01, 0.012, 0.015))
+    # two sparkles: a big one up and to the left, a small one down and to the right
+    blend(((0.13 - np.sqrt((xx + 0.2) ** 2 + (yy - 0.24) ** 2)) / 0.012), (1.0, 1.0, 1.0))
+    blend(((0.055 - np.sqrt((xx - 0.2) ** 2 + (yy + 0.21) ** 2)) / 0.012) * 0.9, (1.0, 1.0, 1.0))
+    img = bpy.data.images.new("zuzu_eye", n, n, alpha=False)
     img.pixels.foreach_set(col.ravel())
-    p = os.path.join(TEX, "zuzu_iris_A.png")
+    p = os.path.join(TEX, "zuzu_eye.png")
     img.filepath_raw = p
     img.file_format = "PNG"
     img.save()
@@ -365,7 +364,7 @@ if VAR in ("A", "B"):
         # Zuzu's eyes: a green iris image on the front of each eyeball (A: drawn by numpy, B: painted by the AI)
         mapping["iris"] = textured_material(f"{tag}_ZuzuEye", {"color": zuzu_iris_image(VAR)})
         eb = principled(mapping["iris"])
-        eb.inputs["Roughness"].default_value = 0.3
+        eb.inputs["Roughness"].default_value = 0.22
         # a little glow of their own, so the whites stay white on the dark side of the eye
         tex_node = [n for n in mapping["iris"].node_tree.nodes if n.type == "TEX_IMAGE"][0]
         mapping["iris"].node_tree.links.new(tex_node.outputs["Color"], eb.inputs["Emission Color"])

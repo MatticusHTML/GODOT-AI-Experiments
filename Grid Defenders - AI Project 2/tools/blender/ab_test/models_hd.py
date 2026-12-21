@@ -278,7 +278,7 @@ BOWL_MATS = {
     "lamp": ("#fff3c4", 0.0, 0.2, 6.0, "#ffd46b"),
 }
 BOWL_GLOW = {
-    "glass": ("#c9f4ff", 0.0, 0.03, 0.0, None, 0.14), "bubble": ("#ffffff", 0.0, 0.05, 0.6, "#bff4ff", 0.55),
+    "glass": ("#c9f4ff", 0.0, 0.03, 0.0, None, 0.14), "bubble": ("#ffffff", 0.0, 0.05, 0.4, "#bff4ff", 0.38),
     "gunglow": ("#b8fbff", 0.0, 0.2, 7.0, "#5ff4ff"), "engine": ("#bff4ff", 0.0, 0.3, 8.0, "#5fd0ff"),
     "flame": ("#9feeff", 0.0, 0.5, 6.0, "#5fd0ff"),
 }
@@ -470,7 +470,7 @@ def build_bowl():
         rad = 0.15 + rnd.random() * 0.5
         x, y = math.cos(ang) * rad, math.sin(ang) * rad
         top = math.sqrt(max(0.05, (R - 0.08) ** 2 - rad * rad))
-        size = 0.018 + rnd.random() * 0.03
+        size = 0.01 + rnd.random() * 0.016
         b = MB(GL)
         b.sphere((0, 0, 0), size, "bubble", seg=10, rings=6)
         bob = b.obj(f"Bubble_{i + 1}", root, loc=(x, y, -top))

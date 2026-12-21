@@ -136,10 +136,11 @@ class ShipFX extends Node:
 	var eyes: Array[Node3D] = []          # Zuzu's eyeballs: they look at whatever is going on
 	var eye_rest: Array[Basis] = []
 	var gaze_target := Vector3.ZERO
-	var gaze_on := false
+	var gaze_dir := Vector3.FORWARD     # where both eyes point, in Zuzu's own space
 	var gaze_t := 0.0
 
 	func setup(model: Node3D) -> void:
+		process_priority = 10          # after the AnimationPlayer, so the eyes are set on top of the idle animation
 		var found: Array[MeshInstance3D] = []
 		_collect(model, found)
 		# remade models carry an idle loop (wings, legs, tentacles, the pilot swimming): play it, each copy out of step
@@ -279,15 +280,19 @@ class ShipFX extends Node:
 		face_mat.set_shader_parameter("box_size", Vector3(quad.size.x, quad.size.y, 1.0))
 		face_mat.set_shader_parameter("seed", randf() * 50.0)
 
-	## Zuzu keeps an eye on everything: the nearest enemy, a wingman, the camera (you), or just something that
-	## caught his attention. A new target every second or so; the eyes dart to it and hold.
+	## Zuzu keeps an eye on everything: the nearest enemy, you (the camera), or something off to one side.
+	## He picks a new thing to look at every second or two. Both eyes always point the same way and never stray far
+	## from straight ahead: eyes that wander apart, or roll back into his head, look cursed instead of cute.
 	func _pick_gaze() -> void:
-		gaze_t = randf_range(0.6, 1.6)
-		var me: Vector3 = eyes[0].global_position
+		gaze_t = randf_range(1.0, 2.6)
+		var fish := eyes[0].get_parent().get_parent() as Node3D
+		var me: Vector3 = fish.global_position
+		var roll := randf()
+		var target := Vector3.ZERO
+		var found := false
 		var scene := get_tree().current_scene
-		var options: Array[Vector3] = []
 		var list = scene.get("enemies") if scene else null
-		if list is Array:
+		if list is Array and roll < 0.55:
 			var best := 260.0
 			for e in list:
 				var n = e.get("node") if e is Dictionary else null
@@ -295,37 +300,36 @@ class ShipFX extends Node:
 					var d: float = (n as Node3D).global_position.distance_to(me)
 					if d < best:
 						best = d
-						options = [(n as Node3D).global_position]
+						target = (n as Node3D).global_position
+						found = true
 		var cam := get_viewport().get_camera_3d()
-		if options.is_empty() or randf() < 0.25:
-			if cam and randf() < 0.55:
-				options = [cam.global_position]
-			else:
-				var b := (eyes[0].get_parent() as Node3D).global_basis
-				options = [me + b * Vector3(randf_range(-1.2, 1.2), randf_range(-0.5, 0.6), -1.5) * 4.0]
-		gaze_target = options[0]
-		gaze_on = true
+		if not found and cam and roll < 0.85:
+			target = cam.global_position
+			found = true
+		if not found:
+			target = me + fish.global_basis * Vector3(randf_range(-0.6, 0.6), randf_range(-0.25, 0.3), -1.0) * 5.0
+		gaze_target = target
 
 	func _update_eyes(delta: float) -> void:
 		gaze_t -= delta
 		if gaze_t <= 0.0:
 			_pick_gaze()
-		for i in eyes.size():
-			var eye := eyes[i]
-			if not is_instance_valid(eye):
-				continue
-			var parent := eye.get_parent() as Node3D
-			var to := gaze_target - eye.global_position
-			if to.length() < 0.001:
-				continue
-			# in the eye's parent space, kept within 55 degrees of where the eye rests (eyes don't turn backwards)
-			var d := (parent.global_basis.inverse() * to).normalized()
-			var rest_fwd := -(eye_rest[i].z).normalized()
-			var ang := rest_fwd.angle_to(d)
-			if ang > deg_to_rad(55.0):
-				d = rest_fwd.slerp(d, deg_to_rad(55.0) / ang).normalized()
-			var want := Basis.looking_at(d, Vector3.UP)
-			eye.basis = eye.basis.orthonormalized().slerp(want, minf(1.0, delta * 14.0))
+		var fish := eyes[0].get_parent().get_parent() as Node3D
+		if fish == null:
+			return
+		# the direction to look, in Zuzu's own space, held within 38 degrees of straight ahead
+		var to := gaze_target - fish.global_position
+		var want := Vector3.FORWARD
+		if to.length() > 0.001:
+			want = (fish.global_basis.orthonormalized().inverse() * to).normalized()
+			var ang := Vector3.FORWARD.angle_to(want)
+			if ang > deg_to_rad(38.0):
+				want = Vector3.FORWARD.slerp(want, deg_to_rad(38.0) / ang).normalized()
+		gaze_dir = gaze_dir.slerp(want, minf(1.0, delta * 9.0)).normalized()
+		var look := Basis.looking_at(gaze_dir, Vector3.UP)
+		for eye in eyes:
+			if is_instance_valid(eye):
+				eye.global_basis = fish.global_basis * look
 
 	func _process(delta: float) -> void:
 		_t += delta

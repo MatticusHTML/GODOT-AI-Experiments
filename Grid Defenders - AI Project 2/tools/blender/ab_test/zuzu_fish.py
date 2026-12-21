@@ -13,9 +13,10 @@ from mathutils import Vector, Matrix, Quaternion
 import ab_kit
 from ab_kit import MB, empty, ring_pts, TAU
 
-R_EYE = 0.104
-EYE = Vector((0.106, 0.258, 0.055))        # right eye (mirror x for the left)
-EYE_YAW = 14.0                               # eyes point a little outward
+R_EYE = 0.11
+EYE = Vector((0.109, 0.258, 0.05))         # right eye (mirror x for the left)
+EYE_YAW = 14.0                               # the sockets face a little outward
+GAZE_YAW = 0.0                               # both eyes look straight ahead together (eyes that drift apart look cursed)
 
 
 def fish_path(p):
@@ -297,7 +298,7 @@ def build_zuzu(M, root, anim):
     # eyes: big eyeballs with the green iris image on their front, and upper lids that blink
     for s, side in ((1, "R"), (-1, "L")):
         pos = Vector((s * EYE.x, EYE.y, EYE.z))
-        aim = empty(f"Zuzu_EyeAim_{side}", pos, fish, rot=(0, 0, -s * EYE_YAW))
+        aim = empty(f"Zuzu_EyeAim_{side}", pos, fish, rot=(0, 0, -s * GAZE_YAW))
         b = MB(M)
         b.sphere((0, 0, 0), R_EYE, "iris", seg=32, rings=18, rot=(90, 0, 0))
         lay = b.bm.loops.layers.uv.get("UVMap") or b.bm.loops.layers.uv.new("UVMap")
@@ -305,20 +306,19 @@ def build_zuzu(M, root, anim):
             for l in f.loops:
                 co = l.vert.co
                 if co.y > -0.25 * R_EYE:
-                    l[lay].uv = (0.5 + co.x * 1.28 / (2.05 * R_EYE), 0.5 + co.z * 1.28 / (2.05 * R_EYE))
+                    l[lay].uv = (0.5 + co.x / (2.0 * R_EYE), 0.5 + co.z / (2.0 * R_EYE))      # the image spans the eye's full width
                 else:
                     l[lay].uv = (0.03, 0.5)
         b.obj(f"Zuzu_Eye_{side}", aim)
-        anim.add(aim, lambda p: {"rot": (9.0 * math.sin(TAU * 3 * p + 0.4), 0, 24.0 * math.sin(TAU * 2 * p))})
+        anim.add(aim, lambda p: {"rot": (5.0 * math.sin(TAU * 3 * p + 0.4), 0, 12.0 * math.sin(TAU * 2 * p))})
         b = MB(M)
         b.sphere((0, 0, 0), R_EYE * 1.07, "lid", seg=28, rings=16)
-        bmesh.ops.delete(b.bm, geom=[v for v in b.bm.verts if v.co.z < R_EYE * 0.48], context="VERTS")
+        bmesh.ops.delete(b.bm, geom=[v for v in b.bm.verts if v.co.z < R_EYE * 0.62], context="VERTS")
         # the lid's edge and the eye opening are lined in dark red, like the references
-        b.torus((0, 0, R_EYE * 0.48), math.sqrt(1.07 ** 2 - 0.48 ** 2) * R_EYE, 0.0045, "liner", seg=32, sides=6, axis="Z")
-        lid = b.obj(f"Zuzu_Lid_{side}", fish, loc=pos, rot=(-6, s * 18, -s * EYE_YAW))
-        b = MB(M)
-        b.torus((0, 0.012, 0), R_EYE * 1.0, 0.0045, "liner", seg=36, sides=6, axis="Y")
-        b.obj(f"Zuzu_EyeLine_{side}", fish, loc=pos, rot=(0, 0, -s * EYE_YAW))
+        zmin = min(v.co.z for v in b.bm.verts)
+        rim = max(math.hypot(v.co.x, v.co.y) for v in b.bm.verts if v.co.z < zmin + 1e-5)
+        b.torus((0, 0, zmin), rim, 0.004, "liner", seg=32, sides=6, axis="Z")     # the lash line, right on the lid's edge
+        lid = b.obj(f"Zuzu_Lid_{side}", fish, loc=pos, rot=(-4, s * 13, -s * EYE_YAW))
 
         def blink(p):
             k = 0.0
@@ -326,7 +326,7 @@ def build_zuzu(M, root, anim):
                 d = abs(p - c) * 192.0
                 if d < 5.0:
                     k = max(k, 1.0 - d / 5.0)
-            return {"rot": (-62.0 * k, 0, 0)}
+            return {"rot": (-72.0 * k, 0, 0)}
         anim.add(lid, blink)
 
     # ---- the swim: a wave runs down his body into the tail; the side fins paddle
