@@ -1,0 +1,67 @@
+{
+  "title": "Remake test: Blender only (A) vs Blender + AI images (B)",
+  "lead": "The Hive Tyrant (Mission 1 boss) and Wobble's ship were rebuilt with far more polygons and an idle animation. Both versions use the exact same mesh and the same bake; only where the paint came from is different. A: all detail made with Blender shader nodes. B: detail from 13 OpenAI images (tileable swatches, a wing, an emblem). The game's current models are untouched.",
+  "sections": [
+    {
+      "title": "My verdict",
+      "verdict": "B wins the queen clearly: the AI wing (real vein network, iridescent sheen) and the veined glowing egg sacs read as a living creature, and A's procedural wing still looks like a tinted paddle from a distance. The fishbowl ship is closer: the shape, glass, tentacles and swimming Wobble are the same in both, but B's paint looks like real painted metal and its WOBBLE squad emblem gives it character, while A's panel seams look a little like bricks. So my pick is B for both, with A as the fallback that costs nothing. B cost about 66 cents in images.",
+      "table": [
+        ["", "Hive Tyrant", "Wobble's ship"],
+        ["Triangles: now -> remake", "about 3k -> 58k", "about 1.5k -> 59k"],
+        ["Idle animation", "wings buzz, legs twitch, mandibles chew, tail sways, sacs pulse", "4 gun tentacles sway, 4 thruster tentacles wave, Wobble swims a loop and turns around, bubbles rise"],
+        ["A: Blender only", "procedural chitin plates with leaking acid cracks, pitted bone, veined sacs, procedural wing", "procedural panels, chips, grime, ribbed joints, spotted jelly"],
+        ["B: Blender + AI", "AI chitin, bone and sac swatches, AI-painted wing", "AI orange, lilac and gunmetal swatches, AI jelly skin, AI WOBBLE emblem"]
+      ]
+    },
+    {
+      "title": "Hive Tyrant",
+      "groups": [
+        {"title": "Side by side (A-B Compare viewer)", "items": [
+          {"src": "pictures/view_tyrA.jpg", "cap": "A: Blender only", "tag": "A"},
+          {"src": "pictures/view_tyrB.jpg", "cap": "B: Blender + AI images", "tag": "B"}]},
+        {"title": "In the game, at the boss", "items": [
+          {"src": "pictures/game_OLD_boss.jpg", "cap": "now", "tag": "OLD"},
+          {"src": "pictures/game_A_boss.jpg", "cap": "A", "tag": "A"},
+          {"src": "pictures/game_B_boss.jpg", "cap": "B", "tag": "B"}]},
+        {"items": [
+          {"src": "pictures/game_OLD_boss_close.jpg", "cap": "now, closer", "tag": "OLD"},
+          {"src": "pictures/game_A_boss_close.jpg", "cap": "A, closer", "tag": "A"},
+          {"src": "pictures/game_B_boss_close.jpg", "cap": "B, closer", "tag": "B"}]}
+      ]
+    },
+    {
+      "title": "Wobble's fishbowl ship",
+      "text": "A fully see-through water bowl with Wobble swimming inside, in a metal cage: an orange armored band with headlamps, front and rear collars, two engine pods, fins, and 8 mechanical tentacles (4 in front end in bubble-blaster guns, 4 behind end in thrusters).",
+      "groups": [
+        {"title": "Side by side (A-B Compare viewer)", "items": [
+          {"src": "pictures/view_bowlA.jpg", "cap": "A: Blender only", "tag": "A"},
+          {"src": "pictures/view_bowlB.jpg", "cap": "B: Blender + AI images", "tag": "B"}]},
+        {"title": "In the game, flying it", "items": [
+          {"src": "pictures/game_OLD_ship_chase.jpg", "cap": "now", "tag": "OLD"},
+          {"src": "pictures/game_A_ship_chase.jpg", "cap": "A", "tag": "A"},
+          {"src": "pictures/game_B_ship_chase.jpg", "cap": "B", "tag": "B"}]},
+        {"items": [
+          {"src": "pictures/game_OLD_flight.jpg", "cap": "now, the whole screen", "tag": "OLD"},
+          {"src": "pictures/game_A_flight.jpg", "cap": "A", "tag": "A"},
+          {"src": "pictures/game_B_flight.jpg", "cap": "B", "tag": "B"}]}
+      ]
+    },
+    {
+      "title": "The AI images behind version B",
+      "groups": [
+        {"items": [
+          {"src": "ai_images/tyrant_concept.jpg", "cap": "queen concept (palette reference)"},
+          {"src": "ai_images/tyrant_wing.png", "cap": "the wing, used as is"},
+          {"src": "ai_images/tyrant_chitin.jpg", "cap": "chitin swatch"}]},
+        {"items": [
+          {"src": "ai_images/bowl_concept.jpg", "cap": "ship concept (palette reference)"},
+          {"src": "ai_images/bowl_emblem.png", "cap": "the WOBBLE emblem sticker"},
+          {"src": "ai_images/bowl_orange.jpg", "cap": "orange hull swatch"}]}
+      ]
+    },
+    {
+      "title": "Try it yourself",
+      "text": "A-B Compare.bat: all three side by side (1 = queen, 2 = ship, F = one at a time, T = sky, drag to turn, wheel to zoom). Play (A version).bat and Play (B version).bat: the normal game with that version of the queen and Wobble's ship (pick Wobble on Squad Select). Play.bat is unchanged."
+    }
+  ]
+}

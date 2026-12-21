@@ -91,3 +91,16 @@ No paid calls. No ElevenLabs credits and no OpenAI images were used.
 | 57 Earth models (buildings, vehicles, trees, roads, war damage) | Blender, `tools/blender/earth_props.py` | no cost |
 | Earth terrain, towns, highway and traffic; 16 weapons with made-in-code sounds | Godot scripts | no cost |
 | Lore ideas (3 per pilot) and the report page | written, `tools/make_report_page.py` | no cost |
+
+## Round 7 (2026-12-21): remake test, Hive Tyrant and Wobble's fishbowl ship (A vs B)
+
+| What | Route | Amount |
+|---|---|---|
+| Version B images: 2 concept paintings (1536x1024), 7 tileable swatches + 2 redos, 1 wing and 1 emblem with see-through backgrounds (1024 or 1536, all high, gpt-image-2.6-sunburst) | OpenAI images API, `tools/blender/ab_test/gen_images.sh` | **13 calls**, 1,844 input + 21,676 output tokens |
+| Version A paint, both models' meshes, the idle animations and all the bakes | Blender (Cycles bakes on the GPU), `tools/blender/ab_test/` | no cost |
+
+- At about $5 per million text input and $30 per million image output tokens, the 13 calls come to about **66 cents**
+  (estimate from the token counts, not from the bill). Every call is in `design/ab_test/ai_images/spend_log.txt`.
+- 2 of the 13 calls were redos: the first lilac and gunmetal swatches came back with a dark vignette and a fade to black,
+  so they could not tile. The prompts were tightened and the redos worked. Rejected images: `ai_images/rejected/` on D:.
+- No ElevenLabs credits were used.

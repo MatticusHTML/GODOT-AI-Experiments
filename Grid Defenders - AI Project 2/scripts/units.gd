@@ -63,18 +63,20 @@ static func info(id: String) -> Dictionary:
 	return UNITS.get(id, {})
 
 
-static func path(id: String) -> String:
-	return "res://assets/enemies3d/%s.glb" % UNITS[id].model
+## The model file. variant "A" or "B" picks a remade test version if there is one (see ShipBuilder.ab_variant).
+static func path(id: String, variant := "") -> String:
+	return ShipBuilder.pick_model("res://assets/enemies3d/%s.glb" % UNITS[id].model, variant)
 
 
 ## The unit's model, scaled. face_player turns its nose toward +Z (toward the camera), which is how enemies fly at you.
-static func build(id: String, face_player := true) -> Node3D:
+static func build(id: String, face_player := true, variant := "") -> Node3D:
 	var u: Dictionary = UNITS[id]
-	if not _cache.has(id):
-		_cache[id] = load(path(id))
+	var p := path(id, variant)
+	if not _cache.has(p):
+		_cache[p] = load(p)
 	var root := Node3D.new()
 	root.name = "Unit_" + id
-	var model: Node3D = (_cache[id] as PackedScene).instantiate()
+	var model: Node3D = (_cache[p] as PackedScene).instantiate()
 	model.scale = Vector3.ONE * float(u.scale)
 	if face_player:
 		# turn to face the camera, and flyers dip their nose a little so you see their backs, not a thin edge

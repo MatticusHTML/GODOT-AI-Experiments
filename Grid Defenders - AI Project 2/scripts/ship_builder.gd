@@ -75,10 +75,34 @@ static func engine_glow(parent: Node3D, color: Color, pos: Vector3, r := 0.22) -
 	part(parent, cyl(r, r * 0.8, 0.3), mat(color, 4.0), pos, Vector3(90, 0, 0))
 
 
+## Which test version of the remade models to use: "" for the normal ones, "A" (Blender only) or "B" (Blender +
+## AI images). Set by starting the game with `-- --ab=A` or `-- --ab=B` (see "Play (A version).bat").
+static var force_variant := ""          # set by test scripts to switch versions without restarting
+
+
+static func ab_variant() -> String:
+	if force_variant != "":
+		return force_variant
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--ab="):
+			return a.substr(5).to_upper()
+	return ""
+
+
+## The model file to load: the A or B test version if one is asked for and exists, else the normal one.
+static func pick_model(base: String, variant := "") -> String:
+	var v := variant if variant != "" else ab_variant()
+	if v != "" and v != "OLD":
+		var alt := base.trim_suffix(".glb") + "_" + v + ".glb"
+		if ResourceLoader.exists(alt):
+			return alt
+	return base
+
+
 ## The Blender-made ship for a character (assets/ships3d/<id>.glb), with its engine flames animated.
 ## Falls back to the old code-built shape if the file is missing.
-static func build(id: String) -> Node3D:
-	var path := "res://assets/ships3d/%s.glb" % id
+static func build(id: String, variant := "") -> Node3D:
+	var path := pick_model("res://assets/ships3d/%s.glb" % id, variant)
 	if ResourceLoader.exists(path):
 		var ps: PackedScene = load(path)
 		if ps:
@@ -112,8 +136,17 @@ class ShipFX extends Node:
 	func setup(model: Node3D) -> void:
 		var found: Array[MeshInstance3D] = []
 		_collect(model, found)
+		# remade models carry an idle loop (wings, legs, tentacles, the pilot swimming): play it, each copy out of step
+		var ap := model.get_node_or_null("AnimationPlayer") as AnimationPlayer
+		if ap and not ap.get_animation_list().is_empty():
+			var anim_name: StringName = ap.get_animation_list()[0]
+			ap.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
+			ap.play(anim_name)
+			ap.seek(randf() * ap.get_animation(anim_name).length, true)
 		for mi in found:
-			if mi.name.begins_with("FX_"):
+			if mi.name.begins_with("Bowl_Glass"):
+				_make_bowl_glass(mi)
+			elif mi.name.begins_with("FX_"):
 				_make_flame(mi)
 			elif mi.name.begins_with("Screen_Face"):
 				_make_face(mi)
@@ -163,6 +196,13 @@ class ShipFX extends Node:
 				dm.albedo_color = Color(fc.r * 0.75, fc.g * 0.75, fc.b * 0.75)
 				mi.set_surface_override_material(s, dm)
 		flames.append(pivot)
+
+	## Wobble's fishbowl: clear water glass with a bright rim, so you can see in from every side.
+	func _make_bowl_glass(mi: MeshInstance3D) -> void:
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://scripts/fishbowl_glass.gdshader")
+		mi.material_override = sm
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	## A screen face: an animated pixel face drawn by a shader (scripts/pixel_face.gdshader).
 	func _make_face(mi: MeshInstance3D) -> void:

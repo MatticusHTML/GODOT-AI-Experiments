@@ -1,0 +1,235 @@
+"""Builds one model of the A/B test, paints it, bakes it and exports a .glb (+ a quick preview render).
+
+  blender -b --factory-startup -t 6 --python build_ab.py -- --model tyrant|bowl --variant A|B|none [--size 4096]
+
+  --variant none   geometry only, flat colors, quick preview (for shaping)
+  --variant A      Blender only: procedural paint (paints.paint_A_*)
+  --variant B      OpenAI images: the AI swatches, wing and emblem (paints.paint_B_*)
+"""
+import bpy, os, sys, math, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import importlib
+import ab_kit, models_hd, paints
+for m in (ab_kit, models_hd, paints):
+    importlib.reload(m)
+from ab_kit import *
+from mathutils import Vector
+
+BASE = os.path.dirname(HERE)
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+
+
+def arg(flag, default=None):
+    return argv[argv.index(flag) + 1] if flag in argv else default
+
+
+MODEL = arg("--model", "tyrant")
+VAR = arg("--variant", "none")
+NAME = {"tyrant": "Brood_HiveTyrant", "bowl": "zuzu"}[MODEL]
+SIZE = int(arg("--size", "4096" if MODEL == "tyrant" else "2048"))
+GLB = os.path.join(BASE, "glb")
+TEX = os.path.join(BASE, "tex")
+REN = os.path.join(BASE, "renders")
+for d in (GLB, TEX, REN):
+    os.makedirs(d, exist_ok=True)
+t0 = time.time()
+
+
+def make_tileable(name):
+    """AI swatches are 'seamless' by request only; blend in a half-shifted copy so the edges really wrap."""
+    import numpy as np
+    dst = os.path.join(TEX, f"{name}_tile.png")
+    if os.path.exists(dst):
+        return dst
+    img = bpy.data.images.load(os.path.join(BASE, "ai_images", f"{name}.png"))
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    sh = np.roll(np.roll(px, h // 2, 0), w // 2, 1)
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = np.maximum(np.abs(xx / (w - 1) - 0.5), np.abs(yy / (h - 1) - 0.5)) * 2.0
+    m = np.clip((1.0 - d) / 0.3, 0.0, 1.0)
+    m = m * m * (3 - 2 * m)
+    out = px * m[..., None] + sh * (1.0 - m[..., None])
+    out[..., 3] = 1.0
+    o = bpy.data.images.new(f"{name}_tile", w, h, alpha=False)
+    o.pixels.foreach_set(out.astype(np.float32).ravel())
+    o.filepath_raw = dst
+    o.file_format = "PNG"
+    o.save()
+    print("TILEABLE", dst)
+    return dst
+
+
+def ai_wing_image(w=2048, h=1024):
+    """The AI wing, cropped to its alpha and stretched over the wing's UV rectangle."""
+    import numpy as np
+    img = bpy.data.images.load(os.path.join(BASE, "ai_images", "tyrant_wing.png"))
+    W, H = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(H, W, 4)
+    ys, xs = np.where(px[..., 3] > 0.04)
+    crop = px[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+    ch, cw = crop.shape[:2]
+    o = bpy.data.images.new("wing_B", cw, ch, alpha=True)
+    o.pixels.foreach_set(crop.ravel())
+    o.scale(w, h)
+    p = os.path.join(TEX, f"{NAME}_B_wing.png")
+    o.filepath_raw = p
+    o.file_format = "PNG"
+    o.save()
+    o.source = "FILE"
+    o.reload()
+    return o
+
+
+def bake_wing_A(wing, mem_mat, w=2048, h=1024):
+    """Bakes the procedural wing (color + alpha, in UV space) into one RGBA image."""
+    import numpy as np
+    setup_cycles(4)
+    col_sock, alpha_sock = paints.paint_A_membrane(mem_mat)
+    nt = mem_mat.node_tree
+    b = principled(mem_mat)
+    imgs = {"c": bpy.data.images.new("wingA_c", w, h, alpha=False), "a": bpy.data.images.new("wingA_a", w, h, alpha=False)}
+    dummy = bpy.data.images.new("wing_dummy", 16, 16)
+    for s in wing.material_slots:
+        m = s.material
+        node = m.node_tree.nodes.get("BAKE_TARGET") or m.node_tree.nodes.new("ShaderNodeTexImage")
+        node.name = "BAKE_TARGET"
+        node.image = dummy
+        m.node_tree.nodes.active = node
+    tgt = nt.nodes.get("BAKE_TARGET")
+    bpy.ops.object.select_all(action="DESELECT")
+    wing.select_set(True)
+    bpy.context.view_layer.objects.active = wing
+    sc = bpy.context.scene
+    sc.render.bake.margin = 4
+    for key, sock in (("c", col_sock), ("a", alpha_sock)):
+        tgt.image = imgs[key]
+        nt.nodes.active = tgt
+        for l in list(b.inputs["Emission Color"].links):
+            nt.links.remove(l)
+        nt.links.new(sock, b.inputs["Emission Color"])
+        b.inputs["Emission Strength"].default_value = 1.0
+        bpy.ops.object.bake(type="EMIT")
+    c = np.array(imgs["c"].pixels[:], dtype=np.float32).reshape(h, w, 4)
+    a = np.array(imgs["a"].pixels[:], dtype=np.float32).reshape(h, w, 4)
+    c[..., 3] = a[..., 0]
+    o = bpy.data.images.new("wing_A", w, h, alpha=True)
+    o.pixels.foreach_set(c.ravel())
+    p = os.path.join(TEX, f"{NAME}_A_wing.png")
+    o.filepath_raw = p
+    o.file_format = "PNG"
+    o.save()
+    o.source = "FILE"
+    o.reload()
+    return o
+
+
+# ------------------------------------------------------------------------------------------------- quick render
+def preview(root, tag, shots):
+    sc = bpy.context.scene
+    sc.render.engine = "BLENDER_EEVEE"
+    sc.eevee.taa_render_samples = 32
+    sc.view_settings.view_transform = "Standard"
+    sc.render.resolution_x, sc.render.resolution_y = 960, 640
+    w = bpy.data.worlds.new("W")
+    sc.world = w
+    try:
+        w.use_nodes = True
+    except Exception:
+        pass
+    bg = w.node_tree.nodes.get("Background")
+    bg.inputs["Color"].default_value = hexcol("#1a2440")
+    bg.inputs["Strength"].default_value = 0.7
+    for nm, rot, e, col in (("Key", (50, 10, 140), 3.5, "#fff1e0"), ("Rim", (-60, 0, -30), 2.5, "#8fb4ff"),
+                            ("Fill", (70, 0, 40), 0.8, "#c9d6ff")):
+        ld = bpy.data.lights.new(nm, "SUN")
+        ld.energy = e
+        ld.color = hexcol(col)[:3]
+        ob = bpy.data.objects.new(nm, ld)
+        sc.collection.objects.link(ob)
+        ob.rotation_euler = [math.radians(a) for a in rot]
+    cd = bpy.data.cameras.new("Cam")
+    cd.lens = 50
+    cd.clip_end = 1000
+    cam = bpy.data.objects.new("Cam", cd)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    objs = [o for o in root.children_recursive if o.type == "MESH"]
+    lo = Vector((1e9,) * 3)
+    hi = Vector((-1e9,) * 3)
+    for o in objs:
+        for v in o.bound_box:
+            p = o.matrix_world @ Vector(v)
+            lo = Vector(map(min, lo, p))
+            hi = Vector(map(max, hi, p))
+    c = (lo + hi) / 2
+    rad = (hi - lo).length / 2
+    for name, az, el, k in shots:
+        d = rad * k
+        a, e = math.radians(az), math.radians(el)
+        loc = c + Vector((math.sin(a) * math.cos(e) * d, math.cos(a) * math.cos(e) * d, math.sin(e) * d))
+        cam.location = loc
+        cam.rotation_euler = (c - loc).to_track_quat("-Z", "Y").to_euler()
+        sc.render.filepath = os.path.join(REN, f"{tag}_{name}.png")
+        bpy.ops.render.render(write_still=True)
+        print("RENDERED", sc.render.filepath)
+
+
+# ------------------------------------------------------------------------------------------------- main
+reset()
+if MODEL == "tyrant":
+    root, anim, roles, extra = models_hd.build_tyrant()
+    shots = [("front", 25, 28, 2.4), ("side", 90, 12, 2.4), ("top", 0, 80, 2.4), ("rear", 200, 25, 2.4)]
+else:
+    root, anim, roles, extra = models_hd.build_bowl()
+    shots = [("front", 30, 22, 2.6), ("rear", 160, 25, 2.6), ("side", 90, 5, 2.6), ("top", 180, 75, 2.6)]
+anim.bake()
+bpy.context.view_layer.update()
+meshes = [o for o in root.children_recursive if o.type == "MESH"]
+print("STATS", NAME, "objects", len(meshes), "tris", count_tris(meshes))
+
+if VAR in ("A", "B"):
+    if VAR == "B":
+        for n in ("tyrant_chitin", "tyrant_bone", "tyrant_sac") if MODEL == "tyrant" else \
+                 ("bowl_orange", "bowl_lilac", "bowl_mech", "bowl_jelly"):
+            make_tileable(n)
+    bake_objs = [o for o in meshes if any(s.material and s.material.get("role") in roles for s in o.material_slots)]
+    unwrap(bake_objs, roles)
+    style = {("tyrant", "A"): paints.paint_A_tyrant, ("tyrant", "B"): paints.paint_B_tyrant,
+             ("bowl", "A"): paints.paint_A_bowl, ("bowl", "B"): paints.paint_B_bowl}[(MODEL, VAR)]
+    tag = f"{NAME}_{VAR}"
+    imgs, paths = bake_maps(bake_objs, roles, tag, SIZE, style, TEX)
+    mapping = {}
+    main = textured_material(f"{tag}_Paint", imgs, emit_strength=2.2 if MODEL == "tyrant" else 2.5)
+    for r in roles:
+        mapping[r] = main
+    if MODEL == "tyrant":
+        mem = extra["mats"]["membrane"]
+        wing_img = bake_wing_A(extra["wings"][0], mem) if VAR == "A" else ai_wing_image()
+        wm = textured_material(f"{tag}_Wing", {"color": wing_img}, alpha_img=True, double=True)
+        principled(wm).inputs["Roughness"].default_value = 0.3
+        mapping["membrane"] = wm
+    swap_materials(meshes, mapping)
+    if MODEL == "bowl" and VAR == "B":
+        # the AI squadron emblem as a sticker on both side plates
+        emb = bpy.data.images.load(os.path.join(BASE, "ai_images", "bowl_emblem.png"))
+        dm = textured_material(f"{tag}_Emblem", {"color": emb}, alpha_img=True)
+        principled(dm).inputs["Roughness"].default_value = 0.35
+        band = [o for o in meshes if o.name == "Band"][0]
+        for s in (1, -1):
+            b = MB({"decal": dm})
+            # a square sticker facing out, u running front-to-back so the text reads right on both sides
+            b.grid(1, 1, lambda u, v, s=s: Vector((s * 1.158, (0.17 - 0.34 * u) * (-s), -0.15 + 0.3 * v)), "decal", uv=True)
+            ob = b.obj(f"Emblem_{'R' if s > 0 else 'L'}", root, keep_normals=True)
+            ob.data.polygons[0].use_smooth = False
+            n = ob.data.polygons[0].normal
+            if n.x * s < 0:
+                ob.data.flip_normals()
+    out = os.path.join(GLB, f"{NAME}_{VAR}.glb")
+    export_glb(out, root)
+    preview(root, f"{MODEL}_{VAR}", shots)
+else:
+    preview(root, f"{MODEL}_shape", shots)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BASE, "blend", f"{MODEL}_{VAR}.blend"))
+print("DONE in %.0f s" % (time.time() - t0))

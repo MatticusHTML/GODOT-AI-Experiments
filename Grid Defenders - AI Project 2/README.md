@@ -43,6 +43,10 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
   (`scripts/weapons.gd`). The weapon's name and description show on Squad Select. Wingmen fire a smaller volley.
 - **Painted ships and enemies:** every model has baked textures (`tools/blender/paint_ships.py`; the unpainted
   sources are in `tools/blender/ship_sources/` and `tools/blender/unit_sources/`).
+- **Remake test (A vs B):** the Hive Tyrant and Wobble's ship rebuilt with far more polygons and an idle loop, in two
+  versions: A painted in Blender only, B painted with OpenAI images. `A-B Compare.bat` shows now / A / B side by side;
+  `Play (A version).bat` and `Play (B version).bat` play the game with them. Page: `design/ab_test/index.html`
+  (Blender scripts in `tools/blender/ab_test/`). The live models are unchanged until a winner is picked.
 - **Lore ideas** (not in the game yet): `design/lore/LORE_IDEAS.md`.
 - **Enemy Roster.bat:** a page with every enemy unit (32 in all) and a play button for every enemy radio line.
 - **Alien faction propositions.bat:** the four factions that were proposed (the Brood and the Null won).
