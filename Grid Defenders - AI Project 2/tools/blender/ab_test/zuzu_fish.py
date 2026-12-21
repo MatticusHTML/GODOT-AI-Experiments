@@ -13,8 +13,8 @@ from mathutils import Vector, Matrix, Quaternion
 import ab_kit
 from ab_kit import MB, empty, ring_pts, TAU
 
-R_EYE = 0.092
-EYE = Vector((0.096, 0.262, 0.045))        # right eye (mirror x for the left)
+R_EYE = 0.104
+EYE = Vector((0.106, 0.258, 0.055))        # right eye (mirror x for the left)
 EYE_YAW = 14.0                               # eyes point a little outward
 
 
@@ -38,14 +38,15 @@ def _apply(ob):
 # ----------------------------------------------------------------------------------------------- the sculpt
 def sculpt_body(M, parent):
     b = MB({"fish": M["fish"]})
-    prof = [(-0.37, 0.02, 0.04, 0.0), (-0.32, 0.034, 0.06, 0.0), (-0.26, 0.06, 0.1, 0.002), (-0.17, 0.125, 0.172, 0.012),
-            (-0.06, 0.178, 0.226, 0.02), (0.04, 0.2, 0.238, 0.02), (0.12, 0.197, 0.22, 0.012), (0.19, 0.18, 0.19, 0.002),
-            (0.24, 0.152, 0.158, -0.012), (0.28, 0.108, 0.11, -0.028), (0.305, 0.045, 0.045, -0.04)]
+    # tall and round like the references: nearly as deep as he is long, with a short tail stalk
+    prof = [(-0.31, 0.022, 0.045, 0.0), (-0.28, 0.038, 0.07, 0.0), (-0.23, 0.085, 0.14, 0.005), (-0.15, 0.15, 0.225, 0.012),
+            (-0.05, 0.195, 0.272, 0.018), (0.05, 0.21, 0.283, 0.02), (0.13, 0.206, 0.262, 0.012), (0.195, 0.188, 0.225, 0.0),
+            (0.245, 0.158, 0.182, -0.015), (0.283, 0.112, 0.126, -0.03), (0.305, 0.045, 0.05, -0.04)]
 
     def bmod(a):     # a fuller belly, a slightly sharper back
         return 1.0 + 0.045 * max(0.0, -math.sin(a)) - 0.03 * max(0.0, math.sin(a)) ** 6
     b.loft([ring_pts((0, y, cz), rx, rz, 40, bmod) for (y, rx, rz, cz) in prof], "fish")
-    b.sphere((0, 0.185, 0.125), (0.125, 0.1, 0.085), "fish", seg=24, rings=14)            # forehead bump
+    b.sphere((0, 0.185, 0.15), (0.135, 0.105, 0.09), "fish", seg=24, rings=14)            # forehead bump
     b.sphere((0, 0.272, -0.088), (0.08, 0.05, 0.052), "fish", seg=20, rings=12)            # mouth mound
     for s in (1, -1):
         e = Vector((s * EYE.x, EYE.y, EYE.z))
@@ -118,7 +119,7 @@ def thick_fin(M, name, parent, fn, nu, nv, t_root=0.022, t_edge=0.004, rays=9, r
         f.smooth = True
         f.material_index = 0
         for loop, uv in zip(f.loops, uvs):
-            loop[finuv].uv = uv
+            loop[finuv].uv = (uv[0] * rays, uv[1])      # u counts rays: the paint's grooves sit between the ridges
     for i in range(nu):
         for j in range(nv):
             uv = [(i / nu, j / nv), ((i + 1) / nu, j / nv), ((i + 1) / nu, (j + 1) / nv), (i / nu, (j + 1) / nv)]
@@ -142,42 +143,43 @@ def thick_fin(M, name, parent, fn, nu, nv, t_root=0.022, t_edge=0.004, rays=9, r
 def build_fins(M, parent):
     fins = []
 
-    # dorsal: a tall sail on the back, rays fanning from the base and sweeping back to a trailing point
+    # dorsal: a tall sail that rises steeply to a point and leans back, with a hollow trailing edge (like the references)
     def dorsal(u, v):
-        base = Vector((0.0, 0.13 - u * 0.33, 0.205 + 0.03 * math.sin(math.pi * u) - 0.03 * u))
-        h = 0.07 + 0.2 * math.sin(math.pi * (u ** 0.75)) ** 0.9
-        lean = -0.04 - 0.2 * u
-        wave = 0.012 * math.sin(u * 9.0 + 0.5) * v
-        return base + Vector((wave, lean * v * (0.6 + 0.4 * v), h * v))
-    fins.append(thick_fin(M, "fin_dorsal", parent, dorsal, 16, 8, t_root=0.03, rays=11))
+        base = Vector((0.0, 0.11 - u * 0.33, 0.262 + 0.02 * math.sin(math.pi * u) - 0.06 * u * u))
+        length = 0.07 + 0.3 * math.exp(-((u - 0.3) / 0.2) ** 2) + 0.05 * (1.0 - u)
+        lean = math.radians(12.0 + 52.0 * u ** 0.8)
+        wave = 0.016 * math.sin(u * 7.0 + 0.5) * v
+        return base + Vector((wave, -math.sin(lean) * length * v, math.cos(lean) * length * v))
+    fins.append(thick_fin(M, "fin_dorsal", parent, dorsal, 18, 8, t_root=0.036, rays=6, ridge=0.008))
 
-    # tail: two big flowing lobes fanning from the tail root, deeply forked, tips curling
+    # tail: two long leaf-shaped lobes spreading up-back and down-back from a short stalk, deeply forked
     def caudal(u, v):
-        a = math.radians(-68.0 + 136.0 * u)                 # ray angle, bottom lobe to top lobe
-        notch = 1.0 - 0.52 * math.exp(-((u - 0.5) / 0.13) ** 2)
-        lobe = 0.3 + 0.12 * math.sin(math.pi * u) + 0.05 * math.cos(u * TAU * 2.0)
-        r = lobe * notch * v + 0.02
-        curl = 0.035 * math.sin(u * TAU + 0.6) * v * v
-        return Vector((curl, -0.335 - math.cos(a) * r, math.sin(a) * r * 1.05))
-    fins.append(thick_fin(M, "fin_tail", parent, caudal, 22, 9, t_root=0.03, rays=13))
+        t = abs(u - 0.5) * 2.0                              # 0 in the fork, 1 at the outer edge of a lobe
+        sgn = 1.0 if u >= 0.5 else -1.0
+        ang = math.radians(14.0 + 60.0 * t)
+        length = 0.06 + 0.42 * math.sin(math.pi * (0.05 + 0.87 * t)) ** 0.8
+        r = length * v + 0.015
+        curl = 0.045 * math.sin(t * 3.0 + 0.4) * v * v * sgn
+        return Vector((curl, -0.3 - math.cos(ang) * r - 0.03 * v * v * t, sgn * math.sin(ang) * r))
+    fins.append(thick_fin(M, "fin_tail", parent, caudal, 28, 9, t_root=0.036, rays=8, ridge=0.008))
 
     for s, side in ((1, "R"), (-1, "L")):
         # pectoral: a paddle on each side, angled back and down
         def pect(u, v, s=s):
-            base = Vector((s * 0.172, 0.1 - 0.05 * (u - 0.5), -0.075 + 0.045 * (u - 0.5)))
-            out = Vector((s * 0.085, -0.12, -0.06 + 0.07 * (u - 0.5)))
+            base = Vector((s * 0.185, 0.09 - 0.05 * (u - 0.5), -0.11 + 0.045 * (u - 0.5)))
+            out = Vector((s * 0.07, -0.12, -0.09 + 0.07 * (u - 0.5)))
             return base + out * v * (0.75 + 0.25 * math.sin(math.pi * u))
         fins.append(thick_fin(M, f"fin_pec_{side}", parent, pect, 8, 5, t_root=0.016, rays=5, ridge=0.002, group=f"part_Pec{side}"))
 
         # pelvic: a smaller pair under the belly
         def pelv(u, v, s=s):
-            base = Vector((s * 0.06, 0.0 - 0.05 * (u - 0.5), -0.205))
+            base = Vector((s * 0.06, 0.0 - 0.05 * (u - 0.5), -0.25))
             out = Vector((s * 0.03, -0.09, -0.09 + 0.05 * (u - 0.5)))
             return base + out * v * (0.7 + 0.3 * math.sin(math.pi * u))
         fins.append(thick_fin(M, f"fin_pelv_{side}", parent, pelv, 6, 4, t_root=0.014, rays=4, ridge=0.002))
 
     def anal(u, v):
-        base = Vector((0.0, -0.16 - 0.08 * u, -0.155 + 0.05 * u))
+        base = Vector((0.0, -0.15 - 0.07 * u, -0.2 + 0.06 * u))
         return base + Vector((0.0, -0.07 - 0.03 * u, -0.1 + 0.03 * u)) * v * (0.7 + 0.3 * math.sin(math.pi * u))
     fins.append(thick_fin(M, "fin_anal", parent, anal, 6, 4, t_root=0.014, rays=4, ridge=0.002))
     return fins
@@ -185,16 +187,16 @@ def build_fins(M, parent):
 
 # ----------------------------------------------------------------------------------------------- the rig
 BONES = [  # name, head, tail, parent
-    ("Head", (0, 0.3, 0.0), (0, 0.06, 0.0), None),
-    ("Spine", (0, 0.06, 0.0), (0, -0.14, 0.0), "Head"),
-    ("Tail1", (0, -0.14, 0.0), (0, -0.3, 0.0), "Spine"),
-    ("Tail2", (0, -0.3, 0.0), (0, -0.46, 0.0), "Tail1"),
-    ("Tail3", (0, -0.46, 0.0), (0, -0.66, 0.0), "Tail2"),
-    ("PecR", (0.172, 0.1, -0.075), (0.26, -0.02, -0.135), "Head"),
-    ("PecL", (-0.172, 0.1, -0.075), (-0.26, -0.02, -0.135), "Head"),
+    ("Head", (0, 0.3, 0.0), (0, 0.05, 0.0), None),
+    ("Spine", (0, 0.05, 0.0), (0, -0.13, 0.0), "Head"),
+    ("Tail1", (0, -0.13, 0.0), (0, -0.28, 0.0), "Spine"),
+    ("Tail2", (0, -0.28, 0.0), (0, -0.45, 0.0), "Tail1"),
+    ("Tail3", (0, -0.45, 0.0), (0, -0.7, 0.0), "Tail2"),
+    ("PecR", (0.185, 0.09, -0.11), (0.255, -0.03, -0.2), "Head"),
+    ("PecL", (-0.185, 0.09, -0.11), (-0.255, -0.03, -0.2), "Head"),
 ]
 SPINE = ["Head", "Spine", "Tail1", "Tail2", "Tail3"]
-JOINTS = [0.06, -0.14, -0.3, -0.46]           # y of the joints between the spine bones
+JOINTS = [0.05, -0.13, -0.28, -0.45]           # y of the joints between the spine bones
 BLEND = 0.09                                  # how far either side of a joint the bend is shared
 
 
@@ -289,7 +291,7 @@ def build_zuzu(M, root, anim):
     b.tube(up, [(0, 0.008), (0.2, 0.02), (0.5, 0.025), (0.8, 0.02), (1, 0.008)], "lip", n=12, per=4)
     lo = [Vector((x, 0.008 - 0.01 * (x / 0.045) ** 2, -0.02 + 0.008 * (1.0 - (x / 0.045) ** 2))) for x in (-0.046, -0.022, 0.0, 0.022, 0.046)]
     b.tube(lo, [(0, 0.008), (0.5, 0.022), (1, 0.008)], "lip", n=12, per=4)
-    lips = b.obj("Zuzu_Lips", fish, loc=(0, 0.31, -0.085), rot=(6, 0, 0), subsurf=1)
+    lips = b.obj("Zuzu_Lips", fish, loc=(0, 0.312, -0.1), rot=(6, 0, 0), subsurf=1)
     anim.add(lips, lambda p: {"scale": (1.0 + 0.06 * math.sin(TAU * 16 * p), 1.0, 1.0 + 0.12 * math.sin(TAU * 16 * p))})
 
     # eyes: big eyeballs with the green iris image on their front, and upper lids that blink
@@ -303,15 +305,20 @@ def build_zuzu(M, root, anim):
             for l in f.loops:
                 co = l.vert.co
                 if co.y > -0.25 * R_EYE:
-                    l[lay].uv = (0.5 + co.x * 1.5 / (2.05 * R_EYE), 0.5 + co.z * 1.5 / (2.05 * R_EYE))
+                    l[lay].uv = (0.5 + co.x * 1.28 / (2.05 * R_EYE), 0.5 + co.z * 1.28 / (2.05 * R_EYE))
                 else:
                     l[lay].uv = (0.03, 0.5)
         b.obj(f"Zuzu_Eye_{side}", aim)
         anim.add(aim, lambda p: {"rot": (9.0 * math.sin(TAU * 3 * p + 0.4), 0, 24.0 * math.sin(TAU * 2 * p))})
         b = MB(M)
         b.sphere((0, 0, 0), R_EYE * 1.07, "lid", seg=28, rings=16)
-        bmesh.ops.delete(b.bm, geom=[v for v in b.bm.verts if v.co.z < R_EYE * 0.3], context="VERTS")
-        lid = b.obj(f"Zuzu_Lid_{side}", fish, loc=pos, rot=(-10, s * 20, -s * EYE_YAW))
+        bmesh.ops.delete(b.bm, geom=[v for v in b.bm.verts if v.co.z < R_EYE * 0.48], context="VERTS")
+        # the lid's edge and the eye opening are lined in dark red, like the references
+        b.torus((0, 0, R_EYE * 0.48), math.sqrt(1.07 ** 2 - 0.48 ** 2) * R_EYE, 0.0045, "liner", seg=32, sides=6, axis="Z")
+        lid = b.obj(f"Zuzu_Lid_{side}", fish, loc=pos, rot=(-6, s * 18, -s * EYE_YAW))
+        b = MB(M)
+        b.torus((0, 0.012, 0), R_EYE * 1.0, 0.0045, "liner", seg=36, sides=6, axis="Y")
+        b.obj(f"Zuzu_EyeLine_{side}", fish, loc=pos, rot=(0, 0, -s * EYE_YAW))
 
         def blink(p):
             k = 0.0

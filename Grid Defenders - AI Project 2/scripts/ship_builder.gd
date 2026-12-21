@@ -145,8 +145,7 @@ class ShipFX extends Node:
 		# remade models carry an idle loop (wings, legs, tentacles, the pilot swimming): play it, each copy out of step
 		var ap := model.get_node_or_null("AnimationPlayer") as AnimationPlayer
 		if ap and not ap.get_animation_list().is_empty():
-			var anim_name: StringName = ap.get_animation_list()[0]
-			ap.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
+			var anim_name := _idle_loop(ap)
 			ap.play(anim_name)
 			ap.seek(randf() * ap.get_animation(anim_name).length, true)
 		for mi in found:
@@ -154,9 +153,12 @@ class ShipFX extends Node:
 				_make_bowl_glass(mi)
 			elif mi.name.begins_with("FX_"):
 				_make_flame(mi)
-			elif mi.name.begins_with("Zuzu_Eye"):
+			elif mi.name.begins_with("Zuzu_Eye_"):
 				eyes.append(mi)
 				eye_rest.append(mi.transform.basis)
+				_zuzu_look(mi, true)
+			elif mi.name.begins_with("Zuzu_"):
+				_zuzu_look(mi, false)
 			elif mi.name.begins_with("Screen_Face"):
 				_make_face(mi)
 			elif mi.name.begins_with("Engine_Glow") or mi.name.begins_with("Thruster_Glow"):
@@ -168,6 +170,28 @@ class ShipFX extends Node:
 						glow_mats.append(dm)
 						glow_base.append(dm.emission_energy_multiplier)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	## The models come with one animation per moving part (one for each wing, leg, tentacle joint, the fish...).
+	## An AnimationPlayer plays one at a time, so all of them are folded into a single looping "idle_all" (made once
+	## per model, then shared by every copy).
+	func _idle_loop(ap: AnimationPlayer) -> StringName:
+		var names := ap.get_animation_list()
+		if names.size() == 1:
+			ap.get_animation(names[0]).loop_mode = Animation.LOOP_LINEAR
+			return names[0]
+		if ap.has_animation("idle_all"):
+			return &"idle_all"
+		var all := Animation.new()
+		all.loop_mode = Animation.LOOP_LINEAR
+		for n in names:
+			var an := ap.get_animation(n)
+			all.length = maxf(all.length, an.length)
+			for t in an.get_track_count():
+				if an.track_get_key_count(t) > 1:        # a part's own motion (the rest are one-key rest poses)
+					an.copy_track(t, all)
+		var lib := ap.get_animation_library(ap.get_animation_library_list()[0])
+		lib.add_animation("idle_all", all)
+		return &"idle_all"
 
 	func _collect(n: Node, out_meshes: Array[MeshInstance3D]) -> void:
 		for c in n.get_children():
@@ -205,6 +229,26 @@ class ShipFX extends Node:
 				dm.albedo_color = Color(fc.r * 0.75, fc.g * 0.75, fc.b * 0.75)
 				mi.set_surface_override_material(s, dm)
 		flames.append(pivot)
+
+	## Zuzu's skin and eyes get what a .glb can't carry: a warm rim of light and a little light bleeding through the
+	## skin (the soft look of the reference pictures), and a wet clear coat on the eyes.
+	func _zuzu_look(mi: MeshInstance3D, eye: bool) -> void:
+		for s in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(s) as StandardMaterial3D
+			if m == null:
+				continue
+			var d: StandardMaterial3D = m.duplicate()
+			if eye:
+				d.clearcoat_enabled = true
+				d.clearcoat = 1.0
+				d.clearcoat_roughness = 0.03
+			else:
+				d.rim_enabled = true
+				d.rim = 0.4
+				d.rim_tint = 0.8
+				d.subsurf_scatter_enabled = true
+				d.subsurf_scatter_strength = 0.3
+			mi.set_surface_override_material(s, d)
 
 	## Zuzu's fishbowl: clear water glass with a bright rim, so you can see in from every side.
 	func _make_bowl_glass(mi: MeshInstance3D) -> void:

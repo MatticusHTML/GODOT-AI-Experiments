@@ -115,7 +115,7 @@ def paint_A_bowl(m, role):
         rough = g.math("MULTIPLY_ADD", smudge, 0.2, rough0, clamp=True)
         metal = g.val(metal0)
         out["normal"] = g.bump(rib, 0.25, 0.004)
-    elif role in ("fish", "lip", "lid"):
+    elif role in ("fish", "lip", "lid", "liner"):
         cells = g.voronoi(55.0, "F1", 0.25)
         edge = g.ramp(g.voronoi(55.0, "DISTANCE_TO_EDGE", 0.25).outputs["Distance"], [(0.0, 1.0), (0.12, 0.0)])
         col = g.mix(edge, base, (1.0, 0.75, 0.25))
@@ -268,12 +268,13 @@ def paint_B_bowl(m, role):
         out["rough"] = g.math("MULTIPLY_ADD", lum, -0.2 if role != "chrome" else -0.1, rough0 + 0.1, clamp=True)
         out["metal"] = g.val(metal0)
         out["normal"] = g.bump(lum, 0.45, 0.006)
-    elif role in ("fish", "lip", "lid", "fin"):
-        col, lum, bump_k = zuzu_paint(g, role, ai("zuzu_scales"), ai("zuzu_fin"))
-        out["rough"] = g.val(0.2 if role != "fin" else 0.28)
+    elif role in ("fish", "lip", "lid", "liner", "fin"):
+        from zuzu_paint import zuzu_paint
+        col, lum, bump_k = zuzu_paint(g, role, os.path.join(TILE, "zuzu_scales2_tile.png"))
+        out["rough"] = g.val(0.42 if role in ("fish", "lid") else (0.38 if role == "fin" else 0.3))
         out["metal"] = g.val(0.0)
-        out["normal"] = g.bump(lum, bump_k, 0.004)
-        out["emit"] = g.mix(1.0, col, (0.07, 0.05, 0.03), "MULTIPLY")
+        out["normal"] = g.bump(lum, bump_k, 0.012 if role == "fish" else 0.006)
+        out["emit"] = g.mix(1.0, col, (0.1, 0.07, 0.05), "MULTIPLY")
     elif role in ("jelly", "blush"):
         t = swatch(g, "bowl_jelly", 3.0)
         col = t.outputs["Color"]
@@ -293,59 +294,3 @@ def paint_B_bowl(m, role):
             out["emit"] = g.rgb(ecol)
     out["color"] = g.mix(1.0, col, g.ao(0.12, 0.45), "MULTIPLY")
     return out
-
-
-# =============================================================================================== Zuzu the goldfish
-def zuzu_paint(g, role, scales_png, fin_png):
-    """Zuzu's skin, painted where it belongs instead of projected from six sides.
-    Body: orange-red on the back fading to golden on the belly and a lighter face; the scale image wraps around the
-    body (rows run toward the tail) and fades out on the face and belly. Fins: the ray image follows each fin's own
-    rays (FinUV), orange at the root and golden yellow at the edge. Returns (color, height, bump strength)."""
-    C = lambda h: hexcol(h)[:3]
-    if role == "fin":
-        uvn = g.N.new("ShaderNodeUVMap")
-        uvn.uv_map = "FinUV"
-        sp = g.N.new("ShaderNodeSeparateXYZ")
-        g.link(uvn.outputs["UV"], sp.inputs[0])
-        fu, fv = sp.outputs[0], sp.outputs[1]
-        vec = g.N.new("ShaderNodeCombineXYZ")
-        g.link(g.math("MULTIPLY", fu, 4.0), vec.inputs[0])
-        g.link(g.math("MULTIPLY", fv, 1.0), vec.inputs[1])
-        img = bpy.data.images.load(fin_png, check_existing=True)
-        t = g.N.new("ShaderNodeTexImage")
-        t.image = img
-        g.link(vec.outputs[0], t.inputs["Vector"])
-        lum = g.bw(t.outputs["Color"])
-        grad = g.ramp(fv, [(0.0, (*C("#ee4f14"), 1)), (0.45, (*C("#ff8a1e"), 1)), (0.85, (*C("#ffc832"), 1)), (1.0, (*C("#ffe060"), 1))])
-        col = g.mix(1.0, grad, g.ramp(lum, [(0.25, 0.72), (0.75, 1.12)]), "MULTIPLY", clamp=False)
-        return col, lum, 0.5
-    sep = g.N.new("ShaderNodeSeparateXYZ")
-    g.link(g.pos, sep.inputs[0])
-    x, y, z = sep.outputs
-    if role == "lid":
-        base = g.rgb((*C("#ff8a22"), 1))
-        return base, g.val(0.5), 0.0
-    if role == "lip":
-        base = g.rgb((*C("#e2501c"), 1))
-        return base, g.val(0.5), 0.0
-    # around-the-body mapping for the scales
-    ang = g.math("DIVIDE", g.math("ARCTAN2", z, x), 6.283185)
-    vec = g.N.new("ShaderNodeCombineXYZ")
-    g.link(g.math("MULTIPLY", ang, 2.0), vec.inputs[0])
-    g.link(g.math("MULTIPLY", y, 1.7), vec.inputs[1])
-    img = bpy.data.images.load(scales_png, check_existing=True)
-    t = g.N.new("ShaderNodeTexImage")
-    t.image = img
-    g.link(vec.outputs[0], t.inputs["Vector"])
-    lum = g.bw(t.outputs["Color"])
-    # the base coat
-    base = g.ramp(g.math("MULTIPLY_ADD", z, 2.0, 0.5), [(0.05, (*C("#ffb43c"), 1)), (0.45, (*C("#ff7c1c"), 1)), (0.9, (*C("#ee4a14"), 1))])
-    face = g.bw(g.ramp(g.math("MULTIPLY_ADD", y, 2.5, 0.25), [(0.5, 0.0), (0.95, 1.0)]))        # 0 behind y=0.1, 1 by y=0.28
-    base = g.mix(g.math("MULTIPLY", face, 0.6), base, (*C("#ff9426"), 1))
-    # where the scales show: the body behind the face, fading out under the belly
-    m_face = g.bw(g.ramp(g.math("MULTIPLY_ADD", y, 2.5, 0.5), [(0.62, 1.0), (0.95, 0.0)]))      # 1 behind y=0.05, 0 by y=0.18
-    m_belly = g.bw(g.ramp(g.math("MULTIPLY_ADD", z, 2.0, 0.5), [(0.1, 0.25), (0.35, 1.0)]))
-    mask = g.math("MULTIPLY", m_face, m_belly)
-    scaled = g.mix(1.0, base, g.ramp(lum, [(0.28, 0.5), (0.4, 0.92), (0.58, 1.3)]), "MULTIPLY", clamp=False)
-    col = g.mix(mask, base, scaled)
-    return col, g.math("MULTIPLY", g.bw(g.ramp(lum, [(0.28, 0.0), (0.58, 1.0)])), mask), 0.9

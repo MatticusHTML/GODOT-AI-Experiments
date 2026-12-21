@@ -26,7 +26,7 @@ def arg(flag, default=None):
 
 MODEL = arg("--model", "tyrant")
 VAR = arg("--variant", "none")
-NAME = {"tyrant": "Brood_HiveTyrant", "bowl": "zuzu"}[MODEL]
+NAME = {"tyrant": "Brood_HiveTyrant", "bowl": "zuzu", "zuzu": "zuzu_only"}[MODEL]
 SIZE = int(arg("--size", "4096" if MODEL == "tyrant" else "2048"))
 GLB = os.path.join(BASE, "glb")
 TEX = os.path.join(BASE, "tex")
@@ -229,11 +229,94 @@ def preview(root, tag, shots):
         print("RENDERED", sc.render.filepath)
 
 
+def soft_skin(m):
+    """Zuzu's skin in Blender renders: a little light bleeding through, like the soft look of the references.
+    (The game adds its own rim light and glow; glTF carries neither.)"""
+    b = principled(m)
+    for key, val in (("Subsurface Weight", 0.35), ("Subsurface Scale", 0.04)):
+        if key in b.inputs:
+            b.inputs[key].default_value = val
+    if "Subsurface Radius" in b.inputs:
+        b.inputs["Subsurface Radius"].default_value = (1.0, 0.35, 0.12)
+
+
+def preview_zuzu(root, tag):
+    """Studio renders of Zuzu from the same angles as Matticus's reference pictures (dark navy backdrop, soft light)."""
+    sc = bpy.context.scene
+    fish = bpy.data.objects["Zuzu"]
+    fish.animation_data_clear()
+    fish.location = (0, 0, 0)
+    fish.rotation_euler = (0, 0, 0)
+    sc.frame_set(40)
+    sc.render.engine = "BLENDER_EEVEE"
+    sc.eevee.taa_render_samples = 64
+    sc.view_settings.view_transform = "Standard"
+    sc.render.resolution_x, sc.render.resolution_y = 640, 600
+    w = bpy.data.worlds.new("Studio")
+    sc.world = w
+    try:
+        w.use_nodes = True
+    except Exception:
+        pass
+    nt = w.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputWorld")
+    cam_bg = nt.nodes.new("ShaderNodeBackground")
+    cam_bg.inputs["Color"].default_value = hexcol("#0d1b2a")
+    amb = nt.nodes.new("ShaderNodeBackground")
+    amb.inputs["Color"].default_value = hexcol("#d8dde8")
+    amb.inputs["Strength"].default_value = 0.55
+    lp = nt.nodes.new("ShaderNodeLightPath")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
+    nt.links.new(amb.outputs[0], mix.inputs[1])
+    nt.links.new(cam_bg.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    cd = bpy.data.cameras.new("Cam")
+    cd.lens = 70
+    cam = bpy.data.objects.new("Cam", cd)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    lights = []
+    for nm, e, col, ang in (("Key", 2.6, "#fff6ec", 35), ("Fill", 0.9, "#dfe8ff", 60), ("Rim", 1.6, "#ffe9d0", 20)):
+        ld = bpy.data.lights.new(nm, "SUN")
+        ld.energy = e
+        ld.color = hexcol(col)[:3]
+        ld.angle = math.radians(ang)
+        ob = bpy.data.objects.new(nm, ld)
+        sc.collection.objects.link(ob)
+        lights.append(ob)
+    c = Vector((0, -0.08, 0.03))
+    for name, az, el in (("a_front", -38, 6), ("b_side", -105, 8), ("c_rear", 150, 14), ("d_rear2", -150, 10)):
+        a, e = math.radians(az), math.radians(el)
+        d = Vector((math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)))
+        cam.location = c + d * 3.0
+        cam.rotation_euler = (c - cam.location).to_track_quat("-Z", "Y").to_euler()
+        # light rig follows the camera: key from the upper right of the view, fill from the left, rim from behind
+        right = d.cross(Vector((0, 0, 1))).normalized()
+        for ob, dirv in zip(lights, (d * 0.7 - right * 0.5 + Vector((0, 0, 0.75)), d * 0.6 + right * 0.8 + Vector((0, 0, 0.1)),
+                                     -d * 0.8 + right * 0.2 + Vector((0, 0, 0.6)))):
+            ob.rotation_euler = (-dirv).to_track_quat("-Z", "Y").to_euler()
+        sc.render.filepath = os.path.join(REN, f"{tag}_{name}.png")
+        bpy.ops.render.render(write_still=True)
+        print("RENDERED", sc.render.filepath)
+
+
 # ------------------------------------------------------------------------------------------------- main
 reset()
 if MODEL == "tyrant":
     root, anim, roles, extra = models_hd.build_tyrant()
     shots = [("front", 25, 28, 2.4), ("side", 90, 12, 2.4), ("top", 0, 80, 2.4), ("rear", 200, 25, 2.4)]
+elif MODEL == "zuzu":
+    # the fish alone (no ship): a quick loop for getting his look right
+    import zuzu_fish
+    importlib.reload(zuzu_fish)
+    M_ = mats("Bowl", models_hd.BOWL_MATS)
+    root = empty("ZuzuOnly")
+    anim = Anim(frames=192)
+    zuzu_fish.build_zuzu(M_, root, anim)
+    roles, extra = ("fish", "fin", "lip", "lid", "liner"), {"mats": M_}
+    shots = []
 else:
     root, anim, roles, extra = models_hd.build_bowl()
     shots = [("front", 30, 22, 2.6), ("rear", 160, 25, 2.6), ("side", 90, 5, 2.6), ("top", 180, 75, 2.6)]
@@ -244,21 +327,24 @@ print("STATS", NAME, "objects", len(meshes), "tris", count_tris(meshes))
 
 if VAR in ("A", "B"):
     if VAR == "B":
-        for n in ("tyrant_chitin", "tyrant_bone", "tyrant_sac") if MODEL == "tyrant" else \
-                 ("bowl_orange", "bowl_lilac", "bowl_mech", "bowl_jelly", "zuzu_scales", "zuzu_fin"):
+        for n in {"tyrant": ("tyrant_chitin", "tyrant_bone", "tyrant_sac"), "zuzu": ("zuzu_scales", "zuzu_fin"),
+                  "bowl": ("bowl_orange", "bowl_lilac", "bowl_mech", "bowl_jelly", "zuzu_scales", "zuzu_fin")}[MODEL]:
             make_tileable(n)
     # Zuzu gets a texture of his own (he is small next to the ship, and would get very few pixels of a shared one)
-    FISH_ROLES = ("fish", "fin", "lip", "lid") if MODEL == "bowl" else ()
+    FISH_ROLES = ("fish", "fin", "lip", "lid", "liner") if MODEL == "bowl" else ()
     fish_roles_all = FISH_ROLES
     roles = tuple(r for r in roles if r not in FISH_ROLES)
     bake_objs = [o for o in meshes if any(s.material and s.material.get("role") in roles for s in o.material_slots)]
     unwrap(bake_objs, roles)
     style = {("tyrant", "A"): paints.paint_A_tyrant, ("tyrant", "B"): paints.paint_B_tyrant,
-             ("bowl", "A"): paints.paint_A_bowl, ("bowl", "B"): paints.paint_B_bowl}[(MODEL, VAR)]
+             ("bowl", "A"): paints.paint_A_bowl, ("bowl", "B"): paints.paint_B_bowl,
+             ("zuzu", "A"): paints.paint_A_bowl, ("zuzu", "B"): paints.paint_B_bowl}[(MODEL, VAR)]
     tag = f"{NAME}_{VAR}"
     imgs, paths = bake_maps(bake_objs, roles, tag, SIZE, style, TEX)
     mapping = {}
-    main = textured_material(f"{tag}_Paint", imgs, emit_strength=2.2 if MODEL == "tyrant" else 2.5)
+    main = textured_material(f"{tag}_Paint", imgs, emit_strength=2.2 if MODEL == "tyrant" else (1.0 if MODEL == "zuzu" else 2.5))
+    if MODEL == "zuzu":
+        soft_skin(main)
     for r in roles:
         mapping[r] = main
     if FISH_ROLES:
@@ -266,6 +352,7 @@ if VAR in ("A", "B"):
         unwrap(fish_objs, FISH_ROLES)
         fimgs, _ = bake_maps(fish_objs, FISH_ROLES, f"{tag}_Zuzu", 2048, style, TEX)
         fmat = textured_material(f"{tag}_ZuzuPaint", fimgs, emit_strength=1.0)
+        soft_skin(fmat)
         for r in FISH_ROLES:
             mapping[r] = fmat
     if MODEL == "tyrant":
@@ -274,7 +361,7 @@ if VAR in ("A", "B"):
         wm = textured_material(f"{tag}_Wing", {"color": wing_img}, alpha_img=True, double=True)
         principled(wm).inputs["Roughness"].default_value = 0.3
         mapping["membrane"] = wm
-    if MODEL == "bowl":
+    if MODEL in ("bowl", "zuzu"):
         # Zuzu's eyes: a green iris image on the front of each eyeball (A: drawn by numpy, B: painted by the AI)
         mapping["iris"] = textured_material(f"{tag}_ZuzuEye", {"color": zuzu_iris_image(VAR)})
         eb = principled(mapping["iris"])
@@ -304,7 +391,10 @@ if VAR in ("A", "B"):
                 ob.data.flip_normals()
     out = os.path.join(GLB, f"{NAME}_{VAR}.glb")
     export_glb(out, root)
-    preview(root, f"{MODEL}_{VAR}", shots)
+    if MODEL == "zuzu":
+        preview_zuzu(root, f"zuzu_{VAR}")
+    else:
+        preview(root, f"{MODEL}_{VAR}", shots)
 else:
     preview(root, f"{MODEL}_shape", shots)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BASE, "blend", f"{MODEL}_{VAR}.blend"))

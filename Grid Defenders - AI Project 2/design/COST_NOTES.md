@@ -125,3 +125,6 @@ No paid calls. No ElevenLabs credits and no OpenAI images were used.
 
 - About **38 cents** ($5 per million text input, $8 per million image input, $30 per million image output tokens;
   estimate from the token counts). Every call is in `design/zuzu/spend_log.txt`.
+
+- Later the same day (Zuzu texture pass): **1 more image edit**, a scale texture copied from the reference fish (about 7
+  cents). The rest of that pass (sculpted body, thick fins, skeleton, repaint) was Blender work at no cost.

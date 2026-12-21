@@ -625,7 +625,7 @@ def export_glb(path, root, image_format="WEBP", animations=True):
               export_animations=animations)
     if animations:
         kw.update(export_animation_mode="SCENE", export_force_sampling=True, export_frame_range=True,
-                  export_anim_single_armature=False)
+                  export_anim_single_armature=False, export_anim_scene_split_object=False)
     try:
         kw["export_image_quality"] = 88
         bpy.ops.export_scene.gltf(**kw)

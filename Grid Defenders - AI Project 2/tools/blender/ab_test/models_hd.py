@@ -274,7 +274,7 @@ BOWL_MATS = {
     "chrome": ("#c9ced8", 1.0, 0.12), "jelly": ("#ff9a4a", 0.0, 0.25, 1.2, "#ff7a2a"),
     "eye": ("#ffffff", 0.0, 0.12), "pupil": ("#14101c", 0.0, 0.08), "blush": ("#ff7fa0", 0.0, 0.3),
     "fish": ("#ff7a1a", 0.0, 0.28), "fin": ("#ffb43a", 0.0, 0.35, 0.0, None, 1.0, True), "lip": ("#e8601a", 0.0, 0.3),
-    "iris": ("#ffffff", 0.0, 0.1), "lid": ("#ff8a22", 0.0, 0.28),
+    "iris": ("#ffffff", 0.0, 0.1), "lid": ("#ff8a22", 0.0, 0.28), "liner": ("#a8301a", 0.0, 0.4),
     "lamp": ("#fff3c4", 0.0, 0.2, 6.0, "#ffd46b"),
 }
 BOWL_GLOW = {
@@ -282,7 +282,7 @@ BOWL_GLOW = {
     "gunglow": ("#b8fbff", 0.0, 0.2, 7.0, "#5ff4ff"), "engine": ("#bff4ff", 0.0, 0.3, 8.0, "#5fd0ff"),
     "flame": ("#9feeff", 0.0, 0.5, 6.0, "#5fd0ff"),
 }
-BOWL_BAKE = ("orange", "lilac", "mech", "chrome", "jelly", "eye", "pupil", "blush", "lamp", "fish", "fin", "lip", "lid")
+BOWL_BAKE = ("orange", "lilac", "mech", "chrome", "jelly", "eye", "pupil", "blush", "lamp", "fish", "fin", "lip", "lid", "liner")
 BOWL_R = 0.95
 
 
