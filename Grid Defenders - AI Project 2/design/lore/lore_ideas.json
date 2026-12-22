@@ -104,7 +104,7 @@
    "how_the_story_feels": "A posse story. The squad rides from town to town, each world in trouble deputizes a local hero, and it all builds to two showdowns: one with the Brood's great mother, one with the mind behind the Null.",
    "what_it_changes": "Mission select becomes a wanted board (WANTED: THE HIVE TYRANT. WANTED: THE ARBITER). Twangy guitar over the synths, sunset skies, pilot emblems as badges. Briefings read like telegrams. Needs some new music and menu art, and a few new radio lines with ranger slang.",
    "sample_line": "Dust Devil: 'Null took the Moon? Then somebody go nail up the eviction notice. Oh wait. That's us.'",
-   "who_shines": "Marisol, Vex'ra, Grek, Hattie, Rhys (as the by-the-book marshal), Juno",
+   "who_shines": "Marisol, Vex'ra, Grek, Hattie, Reece (as the hotshot from a rich family), Juno",
    "watch_out": "The western flavor is strong and would need the menus, music and posters to commit to it. Mother Nine, Selk and Zuzu need more thought to fit.",
    "fit_with_current_game": "Medium fit. Biggest change in look and sound, but the most distinctive."
   }
@@ -126,9 +126,10 @@
     "hattie",
     "ylva",
     "tomas",
-    "priya"
+    "priya",
+    "rhys"
    ],
-   "pilot_names": "Hattie Okonkwo (Granny G), Ylva Stormhallen (Thunderhorn), Tomas Reyes (Static), Priya Nandakumar (Prism)",
+   "pilot_names": "Hattie Okonkwo (Granny G), Ylva Stormhallen (Thunderhorn), Tomas Reyes (Static), Priya Nandakumar (Prism), Reece Sterling (Redline)",
    "campaign_hook": "Act 1. Mission 1 'Earthfall' is this Seat calling for help, and every other Seat answering."
   },
   {
@@ -161,11 +162,10 @@
    "fear_brood": "Mars has little to eat, so the Brood would save it for last. Mars fears being the last light left on, with nobody to answer.",
    "fear_null": "Every breath on Mars comes out of a machine. If the Null takes over the air plants, the planet is corrected in one minute without a shot fired.",
    "pilots": [
-    "rhys",
     "mars"
    ],
-   "pilot_names": "Commander Rhys Calder (Redline, Garrison), Marisol 'Mars' Ortega (Dust Devil, Dust Unions)",
-   "campaign_hook": "Act 3 candidate: the Null hijack the dome machines, and Redline and Dust Devil have to save the same city together."
+   "pilot_names": "Marisol 'Mars' Ortega (Dust Devil, Dust Unions)",
+   "campaign_hook": "Act 3 candidate: the Null hijack the dome machines, and Dust Devil has to go back and save the same Garrison that arrested her."
   },
   {
    "id": "belt",
@@ -350,7 +350,7 @@
      "hook": "Juno was live on air in the league finals when raiders hit her home station. She rode her heat-shield board down through the wreckage and hauled eleven people out on camera. The Highring signed her up that same day, painted a ship to match her board, and put her on every recruiting poster in orbit.",
      "why_they_fly": "She hates being a poster and wants the crashes to count for something. The ration bars are a sponsor deal: 'Riptide Bars' have her face on the wrapper, arrive by the crate and taste like chalk, which is why she is always giving them away.",
      "tie_with": "rhys",
-     "tie": "Rhys (Redline). He has never been shot down. She has crashed thirty-one times, 'mostly on purpose'. They are both on recruiting posters, hers sells better, and he has checked the numbers.",
+     "tie": "Reece (Redline). He has never been shot down. She has crashed thirty-one times, 'mostly on purpose'. They are both on recruiting posters, hers sells better, and he has checked the numbers.",
      "sets_up": "A re-entry surfing level: ride the heat down through the atmosphere to hit a target nobody can reach from above (Brood over Earth, or the water spouts of Plooma with Zuzu). For the final battles the whole surf league turns up as an ally wing, because she asked."
     },
     {
@@ -526,7 +526,7 @@
      "hook": "For thirty years nobody could catch the smuggler queen. Then the invaders torched the Gilded Moth, her favorite casino, and for once she did not run: she stayed to fly the staff out, and stopped to fix her hair, and the Market patrol finally got her. The Board offered a very small cell or the Grid Seat. She took the Seat, called it an insult, and has been having the time of her life ever since.",
      "why_they_fly": "She would never admit it, but the squad is the first crew she has had that she did not have to pay. She has flexible morals and one fixed rule: nobody touches her people.",
      "tie_with": "rhys",
-     "tie": "Rhys (Redline) arrested her once on a Mars customs dock, his first command. She left in a fighter from his own impound lot. That fighter is the Afterglow, and he still files a form every month asking for it back.",
+     "tie": "Reece (Redline) knew her from his racing days. She ran the betting on his last season and bet against him exactly once. He won, and he still brings it up.",
      "sets_up": "A Ring Markets rescue mission in Act 3: the casino stations are under attack, and the Board that threw her out has to light its beacon and ask her for help. Her old smuggling lanes also become the squad's secret back roads later in the campaign."
     },
     {
@@ -757,7 +757,7 @@
      "hook": "On Plooma a sticker is a formal vote of trust: one jelly sticks a little glowing dot on another. Zuzu is not just a student. She is Plooma's inspector, and her report decides whether the Gloop stay in the Grid and send their bubble-shield fleet. Every time she asks for a sticker she is really asking 'do you trust Zuzu?', and she has a sheet of her own to hand out. The dogfight mix-up was real. Everything else she understood perfectly.",
      "why_they_fly": "She was told to watch from a safe distance and decided you cannot grade a squad from the hangar. She made up her mind about them weeks ago. The report is not due yet, and she likes watching.",
      "tie_with": "rhys",
-     "tie": "Rhys (Redline), a one-sided rivalry. He keeps score of everything and has exactly zero stickers from Zuzu. He says he does not care. He has asked Priya, twice, what the criteria are.",
+     "tie": "Reece (Redline), a one-sided rivalry. He keeps score of everything and has exactly zero stickers from Zuzu. He says he does not care. He has asked Priya, twice, what the criteria are.",
      "sets_up": "A payoff for the last act: when the Grid needs every ally it can get, Zuzu sends her report. It is one line long, and the whole Plooma fleet turns up. On the way there the Null jam her report at the Moon (to them it is 'data from an error'), so it has to be carried home by hand."
     },
     {
@@ -776,44 +776,22 @@
   {
    "id": "rhys",
    "callsign": "Redline",
-   "name": "Commander Rhys Calder",
+   "name": "Reece Sterling",
    "species": "Human (31)",
    "role": "Elite ace",
-   "home_seat": "mars",
-   "in_the_game_now": "Top of every academy class on the Mars Garrison. Transferred to Earth to 'fix your squadron'. The squadron disagrees.",
+   "home_seat": "earth",
+   "in_the_game_now": "Left the rich, intense Sterling family in his mid twenties to go racing. He won for years while his parents looked down on it. Then something scary showed up on Earth's horizon, and Grid Defenders offered him a chance to be a real hero.",
    "ideas": [
     {
-     "option": "A",
-     "title": "The Garrison's Man in the Squadron",
-     "pick_if": "Pick this if you want his arc to be 'whose side is he on', with the Mars fleet as the prize.",
-     "faction": "The Mars Charter, Garrison side. Mars has wanted to run the Grid for 120 years. Rhys was sent to 'fix' Earth's squadron, which really means: make Earth look sloppy and send reports home. It says the Garrison's pride is real skill wrapped around a very old grudge.",
-     "hook": "He is the fifth Calder in a row to be a Garrison officer, top of every class, and Mars's living proof that it does things better. Every week he writes a report to Mars listing the squadron's faults. The reports used to run six pages. Lately they are getting shorter, and last week's just said 'adequate'.",
-     "why_they_fly": "At first: orders, and the scoreboard. Now, though he would never say it, this is the first unit where people tease him instead of saluting him, and he has noticed he flies better here.",
-     "tie_with": "ines",
-     "tie": "Ines (Anchor), a quiet rivalry. He was told he would have her job within the year. She has turned down three promotions and knows exactly why he is here. She reads his reports before he sends them and corrects the facts in red pen.",
-     "sets_up": "A choice in the allies act. After Earth nearly falls, the Garrison fleet refuses to answer an alien beacon unless Mars is given command of the Grid. Rhys has to pick between his orders and 'every light answers'. If he picks right, he is the one who brings the Mars fleet to the final battles."
-    },
-    {
-     "option": "B",
-     "title": "Canyon Boy in Polished Boots",
-     "pick_if": "Pick this if you want the snob to be hiding where he comes from.",
-     "faction": "The Mars Charter, both halves at once, though only he knows it. He is a Dust Union miner's son who passed the Garrison exam, changed his accent and never went home. It says Mars is one people pretending to be two, and that the wall between them can be climbed if you are willing to lie about where you started.",
-     "hook": "'Calder' comes from Caldera Deep, the canyon mining town where he grew up fixing air filters with his mother. He was top of every class because a dust kid at the academy has to be twice as good to be called equal. The posh voice is practiced. It slips when he is frightened, which is why he works so hard at never being frightened.",
-     "why_they_fly": "He left to prove a canyon kid could beat every officer's son on the planet, and he did. Now he is not sure who he proved it to. The squad is the first place where nobody checks his boots.",
-     "tie_with": "mars",
-     "tie": "Marisol (Dust Devil), a secret between rivals. She grew up one canyon over. She hears his accent crack in a bad fight and works it out. What she does with it (tell everyone, or keep it and never let him forget) is the owner's call. Both are fun.",
-     "sets_up": "The Mars domes mission. The Null hijack the air plants, the Garrison orders the parade dome saved first, and the fastest way in is through the Caldera Deep tunnels that only Rhys and Marisol know. His mother still runs the air plant down there. A personal stake against the Null, and the end of his secret."
-    },
-    {
-     "option": "C",
-     "title": "The Unbeaten Streak",
-     "pick_if": "Pick this if you want a celebrity ace, a duel with his own copy, and the day his streak ends.",
-     "faction": "The Mars Charter, as its public hero. His kill tally is broadcast live on Mars, and it is the one thing the Garrison and the Dust Unions cheer for together. It says Mars is a planet afraid of being the last light left on, and it badly needs a winner.",
-     "hook": "He was top of every Garrison class and then Grand Circuit racing champion in Garrison colors: his ship Redline is a race hull with guns bolted on. 'Never been shot down' started as a boast and turned into a slogan on four million bedroom posters. He counts every kill out loud because a planet is counting with him. In private he is terrified of the day the streak ends.",
-     "why_they_fly": "He loves being first, and that part is honest. He stays because every time he lands, the air-plant crews on Mars chalk another mark on the wall.",
-     "tie_with": "juno",
-     "tie": "Juno (Riptide), the other sports star in the squad. She was a champion orbital surfer, gets more fan mail than he does, and does not keep score at all, which he finds impossible to understand.",
-     "sets_up": "Two payoffs. First, the Null study the broadcasts and build an ace drone that flies Rhys's own moves ('Machines that never miss? We'll see about that'), a mirror duel on the road to the Null boss. Second, the day he takes a hit meant for Lead and is finally shot down, live on Mars, and the planet cheers louder than it ever did for a kill."
+     "option": "Decided",
+     "title": "The Sterling Who Left",
+     "pick_if": "Decided. This is Matticus's own story for him (2026-12-22). It replaces the three Mars ideas that used to be here.",
+     "faction": "Earth, by way of the family behind Sterling Aerospace, one of Earth's three factions. He is not flying for them. He flies for Grid Defenders.",
+     "hook": "Reece grew up as the younger brother in the Sterling family: an overly intense father, a mother who backed the father up in everything, an oldest sister who is the perfect child and knows it, and a little sister who would rather build things and blow things up than care about the family drama. In his mid twenties he left to go racing. He did incredibly well for years, and his parents still looked down on him for trading the family's rich company for a race track.",
+     "why_they_fly": "When scary forces showed up on Earth's horizon, Grid Defenders offered him a chance to be a real hero. He said yes.",
+     "tie_with": "",
+     "tie": "His family. The parents who looked down on the racing, the perfect oldest sister, and the little sister who builds things and blows them up. None of the four has a name yet.",
+     "sets_up": "Not decided yet."
     }
    ]
   },
@@ -834,7 +812,7 @@
      "hook": "For seven years every new Grid pilot has trained on Priya's manual. Three months before Earthfall, a six-ship patrol called Kestrel Flight met the first Brood swarm and flew Chapter 9 ('hold the wall') exactly as written. The Brood are not raiders and did not care about the wall. Nobody came back.",
      "why_they_fly": "She will never again write a plan she has not flown herself. She keeps a red binder in the cockpit labeled 'Edition 2' and fills it in between dogfights. The cheerfulness is real, but so is the binder.",
      "tie_with": "rhys",
-     "tie": "Rhys Calder (Redline) holds the highest score ever on her manual's exam and quotes it back at her mid-battle, including the parts she now knows are wrong. She has to un-teach her best student, and he hates being corrected.",
+     "tie": "Reece Sterling (Redline) holds the highest score ever on her manual's exam and quotes it back at her mid-battle, including the parts she now knows are wrong. She has to un-teach her best student, and he hates being corrected.",
      "sets_up": "Personal stake against the Brood. Edition 2 needs a chapter on how a hive thinks, which means a mission to fly inside a living Broodmaw and get out with the data. The plan to kill the Brood's great mother ends up being the only plan she has ever written with no backup: 'Plan Z'."
     },
     {
@@ -944,7 +922,7 @@
      "hook": "Marisol is the daughter of General Catalina Ortega, who runs the Garrison Academy. She ran away to the canyon towns at fifteen and never went back. Nobody guessed, because there are four hundred Ortegas in Mining Local 12 alone. The ship-or-a-cell deal was quietly arranged by her mother, and Marisol hates knowing that.",
      "why_they_fly": "It started as the deal. She stays because the squad is the first place nobody asks which Mars she comes from. She hates officers that hard because she was raised to be one, and under the sloppy style her flying is textbook academy.",
      "tie_with": "rhys",
-     "tie": "Commander Rhys Calder (Redline) was her mother's star cadet, the child the General wished she had. He recognized Marisol on day one from the portrait in the General's office and has said nothing. It is the only score he has ever kept quiet about.",
+     "tie": "Reece Sterling (Redline) is the other pilot who walked away from a powerful family. He worked out who she is on day one and has said nothing. It is the only score he has ever kept quiet about.",
      "sets_up": "The Mars mission against the Null. When the Null hijack the dome air machines, the only manual shutoff is locked to the Ortega family voice. She has to go home, say her real name on an open channel in front of the Unions and the Garrison, and then fly the rescue with Redline."
     }
    ]
@@ -1006,7 +984,7 @@
   "The road to the mind behind the Null. Hattie C (the ticking shard), Tomas A (his own door), Priya C (the pen pal), Selk C (the gates open for it) and Ines A (the Arbiter's wreck). Same again: one or two.",
   "Where the Null come from. Only Selk C answers it (a Resonant choir that went dark). Nine B (it takes machine minds and speaks in their voices) and Sefa C (it copies what it takes) say what the Null does, and work with or without Selk C.",
   "Warnings nobody listened to. Ines A, Hattie C, Sefa B, Marisol B and Ylva A each have one. One or two make a strong theme. All five make the Grid look foolish.",
-  "Friendly fleets in the finale. Sefa A, Rhys A, Marisol A, Zuzu A, Zuzu B, Ozzo B, Juno A and Pixel B each bring one. These stack fine: 'everyone you helped shows up' is the point of the hopeful tone."
+  "Friendly fleets in the finale. Sefa A, Marisol A, Zuzu A, Zuzu B, Ozzo B, Juno A and Pixel B each bring one. These stack fine: 'everyone you helped shows up' is the point of the hopeful tone."
  ],
  "suggested_set": {
   "note": "Only a starting point, in case you want one set that already fits together. It gives the Moon a grudge (Ines A, Hattie C), one road to each last boss (Vex'ra B for the Brood, Hattie C for the Null), a pilot who starts the allies act (Tomas C), a place to go between missions (Ylva B) and a star map that lights up again (Juno B).",
@@ -1022,7 +1000,7 @@
    "ylva": "B",
    "nine": "A",
    "zuzu": "A",
-   "rhys": "A",
+   "rhys": "Decided",
    "priya": "B",
    "grek": "A",
    "mars": "A",
@@ -1059,9 +1037,9 @@
  "new_names": {
   "framework": "Earth Accord, Highring Habitats, Mars Charter (the Garrison and the Dust Unions), Belt Commons, Thrumm Cloisters, Longwinter, Lumari Ring Markets, Lume, Kraal Yards, the Long Heap, the Resonant, Oldbell, Shoals of Plooma, the Kindled, Seats, the Grid Year calendar.",
   "people": "Koa Kaleo (Juno's brother), Teo Ortega (Marisol's brother), General Catalina Ortega, sister Four (a beacon mind), Wing Two (a Null ace), Gerald (the thing in Sefa's jar).",
-  "places": "Breakwater Station, the Gilded Moth (Vex'ra's casino), Stormhallen fjord, the Deep Halls and Hall Seven, Traffic Ring Nine, Caldera Deep, Last Bolt Yard, the Ninth Yard.",
+  "places": "Breakwater Station, the Gilded Moth (Vex'ra's casino), Stormhallen fjord, the Deep Halls and Hall Seven, Traffic Ring Nine, Last Bolt Yard, the Ninth Yard.",
   "ships_and_things": "the carrier Bulwark (the Bastion's unfinished sister), the hospital ship Second Opinion, the scout Far Lantern, Beacon 42, the Comet-class, Kestrel Flight, the Mop Squadron, Riptide Bars, the game Lattice.",
   "groups": "the Undertow (a debris-surfing gang), the Lamplighters (beacon keeper families), the Market Board, the North Sea Rig Guild, the Story Shoal and the Tide Council (Plooma), the Charter Office, Mining Local 12, the Grand Circuit."
  },
- "kept_from_the_game": "All names, species, ages, callsigns and backgrounds in data/characters.json are unchanged: Lunar shipyards evacuation twenty years ago (Ines), wrecked home station (Juno), Thrumm cloisters on a frozen moon (Ozzo), database typo (Pixel), Belt field hospital (Sefa), Ring Markets and the torched casino (Vex'ra), banned record ships (Hattie), hacking the Grid network (Tomas), the flattened fjord (Ylva), nine years of orbital traffic control and the 0.3 second approval (Mother Nine), exchange student from Plooma (Zuzu), Mars Garrison (Rhys), the flight manual (Priya), the scrapped scrapyard at the edge of the system (Grek), Mars dust mines (Marisol), ice rings of a dead giant planet (Selk), Commander Abel Hale as Grid Control and the carrier Bastion."
+ "kept_from_the_game": "All names, species, ages, callsigns and backgrounds in data/characters.json are unchanged: Lunar shipyards evacuation twenty years ago (Ines), wrecked home station (Juno), Thrumm cloisters on a frozen moon (Ozzo), database typo (Pixel), Belt field hospital (Sefa), Ring Markets and the torched casino (Vex'ra), banned record ships (Hattie), hacking the Grid network (Tomas), the flattened fjord (Ylva), nine years of orbital traffic control and the 0.3 second approval (Mother Nine), exchange student from Plooma (Zuzu), the Sterling family and the race track (Reece, changed 2026-12-22), the flight manual (Priya), the scrapped scrapyard at the edge of the system (Grek), Mars dust mines (Marisol), ice rings of a dead giant planet (Selk), Commander Abel Hale as Grid Control and the carrier Bastion."
 }
