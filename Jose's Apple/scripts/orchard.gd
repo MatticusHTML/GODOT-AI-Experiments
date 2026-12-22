@@ -64,12 +64,28 @@ func _ready() -> void:
 
 func ground_height(x: float, z: float) -> float:
 	if land:
-		var h := land.data.get_height(Vector3(x, 0, z))
-		return 0.0 if is_nan(h) else h   # outside the land, or a hole
+		# get_height only knows the grid points, so blend the four around this spot. The last part keeps
+		# the answer from ever being below the real surface, whichever way that square is folded.
+		var s := land.vertex_spacing
+		var x0 := floorf(x / s) * s
+		var z0 := floorf(z / s) * s
+		var fx := (x - x0) / s
+		var fz := (z - z0) / s
+		var a := _land_point(x0, z0)
+		var b := _land_point(x0 + s, z0)
+		var c := _land_point(x0, z0 + s)
+		var d := _land_point(x0 + s, z0 + s)
+		var edge := minf(minf(fx, 1.0 - fx), minf(fz, 1.0 - fz))
+		return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fz) + absf(a + d - b - c) * minf(edge, 0.25)
 	var r2 := x * x + z * z
 	var r := sqrt(r2)
 	var roll := 0.16 * sin(x * 0.33 + 1.0) * cos(z * 0.27) + 0.07 * sin(x * 0.9 + z * 0.6)
 	return 0.13 * exp(-r2 / 2.2) + roll * smoothstep(1.0, 6.0, r) + 0.0004 * pow(maxf(r - 20.0, 0.0), 2.0)
+
+
+func _land_point(x: float, z: float) -> float:
+	var h := land.data.get_height(Vector3(x + 0.001, 0, z + 0.001))
+	return 0.0 if is_nan(h) else h   # outside the land, or a hole
 
 
 func _own(n: Node) -> void:
