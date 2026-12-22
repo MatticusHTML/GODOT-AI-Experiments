@@ -3,11 +3,17 @@ render_mode cull_disabled, world_vertex_coords;
 #include "wind.gdshaderinc"
 
 uniform bool flower = false;
+uniform bool painted = false; // true for plants placed with the Terrain3D tool
 varying vec4 info;
 varying vec4 vc;
 
 void vertex() {
 	info = INSTANCE_CUSTOM;
+	if (painted) {
+		vec2 g = MODEL_MATRIX[3].xz;
+		info.x = fract(sin(dot(g, vec2(12.9898, 78.233))) * 43758.5453);
+		info.y = clamp(0.5 + 0.3 * sin(g.x * 1.1 + 2.0 * sin(g.y * 0.7)) + 0.25 * sin(g.y * 1.7 + g.x * 0.5), 0.0, 1.0);
+	}
 	vc = COLOR;
 	float h = flower ? 0.6 : UV.y;
 	if (flower) h = clamp(VERTEX.y - MODEL_MATRIX[3].y, 0.0, 0.2) * 5.0;

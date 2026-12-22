@@ -12,6 +12,10 @@ const BODY_DROP := 0.105 * APPLE_SCALE  ## how far the middle of an apple hangs 
 @export var apples_on_the_grass := 26
 @export_range(0.0, 3.0) var wind := 1.0
 
+## Set in the sculptable scene. The tree, sign and apples then stand on this land, whatever shape it gets.
+@export var land: Terrain3D
+
+var lift := 0.0   ## how far the land has raised or lowered the whole tree
 var apples: Array[Dictionary] = []   # every apple on the tree: node, home, phase, state
 var time := 0.0
 var shake := 0.0
@@ -41,11 +45,17 @@ func _ready() -> void:
 	_noise.noise = fast
 	if not Engine.is_editor_hint():
 		await _noise.changed
-	_build_ground()
+	if land:
+		_paint_sky()
+		land.data.maps_edited.connect(_land_edited)
+	else:
+		_build_ground()
 	_build_tree(Vector3.ZERO, 0.0, 1.0, false)
-	for spot: Array in [[-7.5, -6.5, 1.0, 1.05], [-1.8, -10.5, 2.4, 1.0], [5.2, -8.2, 4.1, 1.1], [10.5, -5.0, 0.4, 1.0], [-12.5, -13.0, 3.3, 1.1], [2.0, -17.0, 5.0, 1.15], [9.5, -15.5, 1.9, 1.1], [-5.0, -18.0, 0.2, 1.1], [16.5, -11.5, 2.9, 1.1],
-			[-10.5, 1.5, 2.2, 1.0], [11.5, 3.5, 3.7, 1.05], [-7.0, 9.5, 1.2, 1.0], [6.5, 10.0, 5.4, 1.05], [0.0, 13.5, 0.9, 1.0]]:
+	var others: Array = [] if land else [[-7.5, -6.5, 1.0, 1.05], [-1.8, -10.5, 2.4, 1.0], [5.2, -8.2, 4.1, 1.1], [10.5, -5.0, 0.4, 1.0], [-12.5, -13.0, 3.3, 1.1], [2.0, -17.0, 5.0, 1.15], [9.5, -15.5, 1.9, 1.1], [-5.0, -18.0, 0.2, 1.1], [16.5, -11.5, 2.9, 1.1],
+			[-10.5, 1.5, 2.2, 1.0], [11.5, 3.5, 3.7, 1.05], [-7.0, 9.5, 1.2, 1.0], [6.5, 10.0, 5.4, 1.05], [0.0, 13.5, 0.9, 1.0]]
+	for spot: Array in others:
 		_build_tree(Vector3(spot[0], ground_height(spot[0], spot[1]), spot[1]), spot[2], spot[3], true)
+	_seat()
 	_build_apples()
 	_paint_sign()
 
@@ -53,6 +63,9 @@ func _ready() -> void:
 # ---------------------------------------------------------------- building
 
 func ground_height(x: float, z: float) -> float:
+	if land:
+		var h := land.data.get_height(Vector3(x, 0, z))
+		return 0.0 if is_nan(h) else h   # outside the land, or a hole
 	var r2 := x * x + z * z
 	var r := sqrt(r2)
 	var roll := 0.16 * sin(x * 0.33 + 1.0) * cos(z * 0.27) + 0.07 * sin(x * 0.9 + z * 0.6)
@@ -118,6 +131,10 @@ func _build_ground() -> void:
 	var daisies := _many(_mesh("daisy"), fm, "daisies.bin")
 	daisies.name = "Daisies"
 	_own(daisies)
+	_paint_sky()
+
+
+func _paint_sky() -> void:
 	var env := get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if env and env.environment.sky:
 		(env.environment.sky.sky_material as ShaderMaterial).set_shader_parameter("noise_tex", _noise)
@@ -231,7 +248,7 @@ func _place_apples() -> void:
 		if not a.on:
 			continue
 		var swing := Vector3(sin(time * 2.3 + a.phase) * 0.09 * wind + sin(time * 24.0 + a.phase) * 0.22 * shake, a.turn, cos(time * 1.9 + a.phase * 1.7) * 0.08 * wind)
-		a.node.transform = Transform3D(Basis.from_euler(swing).scaled(Vector3.ONE * a.size * APPLE_SCALE * a.grow), a.home + sway(a.home))
+		a.node.transform = Transform3D(Basis.from_euler(swing).scaled(Vector3.ONE * a.size * APPLE_SCALE * a.grow), a.home + sway(a.home) + Vector3(0, lift, 0))
 
 
 func _process(delta: float) -> void:
@@ -283,7 +300,7 @@ func drop(i: int) -> RigidBody3D:
 	var b := _loose_apple(Transform3D(basis_now, middle), a.size, n)
 	b.linear_velocity = Vector3(_rng.randf_range(-0.25, 0.25), 0, _rng.randf_range(-0.25, 0.25))
 	b.angular_velocity = Vector3(_rng.randf_range(-3, 3), _rng.randf_range(-1, 1), _rng.randf_range(-3, 3))
-	_leaf_puff(a.home, 3)
+	_leaf_puff(a.home + Vector3(0, lift, 0), 3)
 	return b
 
 
@@ -315,7 +332,7 @@ func _loose_apple(where: Transform3D, size: float, mesh: MeshInstance3D) -> Rigi
 
 
 func _bump(_other: Node, b: RigidBody3D) -> void:
-	if b.linear_velocity.length() > 1.4 and b.position.y > 0.9:
+	if b.linear_velocity.length() > 1.4 and b.position.y > lift + 0.9:
 		_leaf_puff(b.position, 2)
 
 
@@ -373,3 +390,20 @@ func _paint_sign() -> void:
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i)
 			m.set_surface_override_material(i, paint if mat and mat.resource_name.begins_with("paint") else wood)
+
+
+# ---------------------------------------------------------------- standing on the sculpted land
+
+## Moves the tree and the sign to the height of the land under them.
+func _seat() -> void:
+	if land == null:
+		return
+	lift = ground_height(0, 0) - 0.13
+	get_node("AppleTree").position.y = lift
+	var post := get_node_or_null("Sign") as Node3D
+	if post:
+		post.position.y = ground_height(post.position.x, post.position.z) - 0.02
+
+
+func _land_edited(_area: AABB) -> void:
+	_seat()

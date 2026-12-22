@@ -1,7 +1,7 @@
 extends SceneTree
 ## Quick check that apples fall, land on the grass and grow back:  godot --headless -s tests/check.gd
 func _initialize() -> void:
-	var main: Node3D = load("res://scenes/main.tscn").instantiate()
+	var main: Node3D = load("res://scenes/%s.tscn" % (OS.get_environment("SCENE") if OS.has_environment("SCENE") else "land")).instantiate()
 	root.add_child(main)
 	Engine.time_scale = 4.0
 	Engine.physics_ticks_per_second = 240

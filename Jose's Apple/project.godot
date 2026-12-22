@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Jose's Apple"
 config/description="A detailed apple tree with its apples falling. Space or click shakes the tree."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/land.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://assets/icon.png"
 
@@ -42,3 +42,7 @@ tree_shake={
 "type": "float",
 "value": 0.0
 }
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/terrain_3d/plugin.cfg")

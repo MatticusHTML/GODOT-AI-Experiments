@@ -5,12 +5,13 @@ const VIEWS := {
 	"low": [Vector3(-1.9, 0.35, 3.1), Vector3(0.25, 0.75, 0), 50.0],
 	"crown": [Vector3(1.6, 1.9, 3.4), Vector3(0.5, 2.3, 0), 34.0],
 	"trunk": [Vector3(0.7, 0.9, 1.9), Vector3(0.0, 0.7, 0), 45.0],
+	"far": [Vector3(14, 7, 30), Vector3(0, 1.0, 0), 50.0],
 	"sign": [Vector3(1.6, 0.6, 2.9), Vector3(1.1, 0.35, 1.3), 40.0],
 }
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	var main: Node3D = load("res://scenes/main.tscn").instantiate()
+	var main: Node3D = load("res://scenes/%s.tscn" % OS.get_environment("SCENE") if OS.has_environment("SCENE") else "res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	var cam: Camera3D = main.get_node("Camera")
 	cam.film = true

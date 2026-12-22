@@ -1,0 +1,82 @@
+[gd_resource type="Terrain3DAssets" format=3]
+
+[ext_resource type="Shader" path="res://shaders/grass.gdshader" id="1_5jhwk"]
+[ext_resource type="PackedScene" path="res://land/plant_grass.tscn" id="2_76phb"]
+[ext_resource type="PackedScene" path="res://land/plant_daisy.tscn" id="3_uu1ru"]
+[ext_resource type="Texture2D" path="res://land/textures/grass_color.png" id="4_iggk7"]
+[ext_resource type="Texture2D" path="res://land/textures/grass_normal.png" id="5_uw0tb"]
+[ext_resource type="Texture2D" path="res://land/textures/dirt_color.png" id="6_w8pb6"]
+[ext_resource type="Texture2D" path="res://land/textures/dirt_normal.png" id="7_i6aqr"]
+[ext_resource type="Texture2D" path="res://land/textures/rock_color.png" id="8_spnc2"]
+[ext_resource type="Texture2D" path="res://land/textures/rock_normal.png" id="9_wjbq7"]
+[ext_resource type="Texture2D" path="res://land/textures/sand_color.png" id="10_s2opr"]
+[ext_resource type="Texture2D" path="res://land/textures/sand_normal.png" id="11_gwld8"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_f2tdf"]
+render_priority = 0
+shader = ExtResource("1_5jhwk")
+shader_parameter/flower = false
+shader_parameter/painted = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_45puv"]
+name = "Tall grass"
+scene_file = ExtResource("2_76phb")
+density = 10.0
+cast_shadows = 0
+material_override = SubResource("ShaderMaterial_f2tdf")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 70.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_iqp80"]
+render_priority = 0
+shader = ExtResource("1_5jhwk")
+shader_parameter/flower = true
+shader_parameter/painted = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_3anuo"]
+name = "Daisies"
+id = 1
+scene_file = ExtResource("3_uu1ru")
+density = 2.0
+cast_shadows = 0
+material_override = SubResource("ShaderMaterial_iqp80")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 70.0
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_s7ctt"]
+name = "Grass"
+albedo_color = Color(0.98, 0.9, 0.88, 1)
+albedo_texture = ExtResource("4_iggk7")
+normal_texture = ExtResource("5_uw0tb")
+uv_scale = 0.32
+detiling_rotation = 0.15
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_ehf3i"]
+name = "Dirt"
+id = 1
+albedo_texture = ExtResource("6_w8pb6")
+normal_texture = ExtResource("7_i6aqr")
+uv_scale = 0.3
+detiling_rotation = 0.15
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_fwuo1"]
+name = "Rock"
+id = 2
+albedo_texture = ExtResource("8_spnc2")
+normal_texture = ExtResource("9_wjbq7")
+uv_scale = 0.16
+detiling_rotation = 0.15
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_ehf62"]
+name = "Sand"
+id = 3
+albedo_texture = ExtResource("10_s2opr")
+normal_texture = ExtResource("11_gwld8")
+uv_scale = 0.26
+detiling_rotation = 0.15
+
+[resource]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_45puv"), SubResource("Terrain3DMeshAsset_3anuo")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_s7ctt"), SubResource("Terrain3DTextureAsset_ehf3i"), SubResource("Terrain3DTextureAsset_fwuo1"), SubResource("Terrain3DTextureAsset_ehf62")])

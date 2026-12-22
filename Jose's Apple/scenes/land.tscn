@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/orchard.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/camera.gd" id="2"]
+[ext_resource type="Shader" path="res://shaders/sky.gdshader" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/sign.glb" id="4"]
+
+[ext_resource type="Terrain3DMaterial" path="res://land/land_material.tres" id="5"]
+[ext_resource type="Terrain3DAssets" path="res://land/land_assets.tres" id="6"]
+
+[sub_resource type="PhysicsMaterial" id="turf"]
+friction = 0.9
+bounce = 0.1
+
+[sub_resource type="ShaderMaterial" id="skymat"]
+shader = ExtResource("3")
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("skymat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_exposure = 1.0
+ssao_enabled = true
+ssao_radius = 0.5
+ssao_intensity = 2.2
+glow_enabled = true
+glow_intensity = 0.35
+glow_bloom = 0.04
+fog_enabled = true
+fog_light_color = Color(0.62, 0.78, 0.9, 1)
+fog_density = 0.0022
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.12
+adjustment_saturation = 1.18
+
+[node name="Land" type="Node3D" node_paths=PackedStringArray("land")]
+script = ExtResource("1")
+land = NodePath("Terrain3D")
+
+[node name="Terrain3D" type="Terrain3D" parent="."]
+data_directory = "res://land/data"
+material = ExtResource("5")
+assets = ExtResource("6")
+collision_mode = 3
+physics_material = SubResource("turf")
+vertex_spacing = 0.5
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.78, 0.85, 0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 1.45
+light_angular_distance = 0.6
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.0
+shadow_blur = 1.2
+directional_shadow_max_distance = 28.0
+
+[node name="Sign" parent="." instance=ExtResource("4")]
+position = Vector3(1.15, 0.04, 1.35)
+rotation = Vector3(0, 0.25, -0.04)
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(2.2, 2.2, 6.2)
+fov = 42.0
+script = ExtResource("2")
+farthest = 120.0
