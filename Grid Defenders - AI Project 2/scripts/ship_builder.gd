@@ -124,6 +124,7 @@ static func build(id: String, variant := "") -> Node3D:
 ## (1 = cruising, about 1.8 = boosting, 0.5 = braking). Muzzle and engine markers are kept for guns and effects.
 class ShipFX extends Node:
 	var thrust := 1.0
+	var sputter := 0.0                    # 0 = healthy engines, 1 = the flames keep cutting out (see ship_damage.gd)
 	var _t := randf() * 10.0
 	var flames: Array[Node3D] = []        # pivots at the back of each FX_ mesh, scaled along Z
 	var glow_mats: Array[StandardMaterial3D] = []
@@ -132,6 +133,7 @@ class ShipFX extends Node:
 	var engines: Array[Node3D] = []
 	var pilot := ""                       # whose ship this is (Byte's face screen talks when Byte talks)
 	var face_mat: ShaderMaterial
+	var bowl_mat: ShaderMaterial          # Zuzu's fishbowl glass (it cracks when he is hit)
 	var talk := 0.0
 	var eyes: Array[Node3D] = []          # Zuzu's eyeballs: they look at whatever is going on
 	var eye_rest: Array[Basis] = []
@@ -262,6 +264,7 @@ class ShipFX extends Node:
 		var sm := ShaderMaterial.new()
 		sm.shader = load("res://scripts/fishbowl_glass.gdshader")
 		mi.material_override = sm
+		bowl_mat = sm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	## A screen face: an animated pixel face drawn by a shader (scripts/pixel_face.gdshader).
@@ -350,6 +353,9 @@ class ShipFX extends Node:
 		for i in flames.size():
 			var f := flames[i]
 			var ln := thrust * flick * (1.0 + 0.04 * sin(_t * 23.0 + i))
+			if sputter > 0.0:       # a hurt engine coughs: every flame drops out now and then, each at its own time
+				var cough := sin(_t * 9.0 + i * 2.1) + sin(_t * 15.7 + i * 4.3) + sin(_t * 4.1 + i)
+				ln *= lerpf(1.0, 0.3, sputter * smoothstep(0.2, 1.2, cough))
 			f.scale = Vector3(0.92 + 0.08 * flick, 0.92 + 0.08 * flick, ln)
 		for i in glow_mats.size():
 			glow_mats[i].emission_energy_multiplier = glow_base[i] * (0.8 + 0.25 * thrust * flick)
@@ -360,6 +366,19 @@ static func set_thrust(ship: Node3D, value: float) -> void:
 	var fx := ship.get_node_or_null("ShipFX")
 	if fx:
 		fx.thrust = value
+
+
+## Shows battle damage for how much health is left (0 to 1). Only the hero ships have damaged looks; others ignore it.
+static func set_damage(ship: Node3D, id: String, health: float, loud := true) -> void:
+	var dmg := ship.get_node_or_null("ShipDamage") as ShipDamage
+	if dmg == null:
+		if ship.has_meta("no_damage"):
+			return
+		dmg = ShipDamage.attach(ship, id)
+		if dmg == null:
+			ship.set_meta("no_damage", true)
+			return
+	dmg.set_health(health, loud)
 
 
 ## Builds the old simple ship for a character id from basic shapes. Returns a Node3D holding the meshes.

@@ -138,3 +138,15 @@ No paid calls. No ElevenLabs credits and no OpenAI images were used.
 
 - About **24 cents** ($5 per million text input and $30 per million image output tokens; estimate from the token counts). Every call is in
   `design/level_overhaul/spend_log.txt`.
+
+## Round 11 (2026-12-21): battle damage and 8 idea pilots
+
+| What | Route | Amount |
+|---|---|---|
+| Damage textures: machinery and burnt metal (gpt-image-2.6-sunburst) | OpenAI images API | **2 calls**, 208 input + 3,512 output tokens |
+| 8 idea pilots: portraits and ship pictures (medium quality) | OpenAI images API | **16 calls**, about 2,200 input + 20,648 output tokens, no redos |
+| 8 idea pilots: 2 voice lines each (eleven_v4) | ElevenLabs API | **16 lines**, about 1,350 characters (about 700 credits) |
+| Damaged versions of Zuzu, Byte and Redline | Blender | no cost |
+
+- About **11 cents** for the damage textures and **63 cents** for the pilots (estimates from the token counts), plus about a cent
+  to have the 16 voice lines transcribed as a check. The pilot calls are in `design/new_pilots/spend_log.txt`.

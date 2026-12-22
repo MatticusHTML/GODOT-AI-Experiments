@@ -531,6 +531,7 @@ func _update_squad(delta: float) -> void:
 		var vel: Vector3 = (w.pos - prev) / maxf(delta, 0.001)
 		w.node.rotation = Vector3(clampf(vel.y * 0.03, -0.5, 0.5), 0, clampf(-vel.x * 0.05, -0.9, 0.9))
 		ShipBuilder.set_thrust(w.node, (1.6 if not w.chased_by.is_empty() else 1.0) * speed_mul)
+		ShipBuilder.set_damage(w.node, w.id, w.hp / w.max_hp)
 		# wingmen take shots at enemies ahead of them, each with their own weapon (a smaller volley than yours)
 		if not w.has("gun"):
 			w.gun = Weapons.Gun.new(w.id, w.node, true)
@@ -1026,6 +1027,7 @@ func _update_player(delta: float) -> void:
 	else:
 		boost = minf(1.0, boost + delta * 0.2)
 	ShipBuilder.set_thrust(player_ship, lerpf(0.45, 1.0, clampf((speed_mul - 0.5) * 2.0, 0.0, 1.0)) if speed_mul < 1.0 else speed_mul * 1.1)
+	ShipBuilder.set_damage(player_ship, Game.pilot, shield / max_shield)
 	if Input.is_action_just_pressed("boost") and boost > 0.2:
 		Audio.play("boost", -6.0)
 	# barrel roll

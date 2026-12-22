@@ -1,0 +1,33 @@
+2026-12-21T23:49:59 voice biscuit_2 eleven_v4 chars=106 billed=?
+2026-12-21T23:49:59 voice biscuit_1 eleven_v4 chars=97 billed=?
+2026-12-21T23:50:00 voice gus_1 eleven_v4 chars=90 billed=?
+2026-12-21T23:50:02 voice gus_2 eleven_v4 chars=112 billed=?
+2026-12-21T23:50:06 FAIL voice wren_2 HTTP 409 b'{"detail":{"type":"conflict","code":"already_running","message":"Multiple voice additions/deletions for the same voice were called at the same time. Please retry shortly.","status":"already_running","'
+2026-12-21T23:50:08 voice wren_1 eleven_v4 chars=60 billed=?
+2026-12-21T23:50:08 voice valdemar_2 eleven_v4 chars=70 billed=?
+2026-12-21T23:50:10 voice valdemar_1 eleven_v4 chars=60 billed=?
+2026-12-21T23:50:15 voice quorum_1 eleven_v4 chars=96 billed=?
+2026-12-21T23:50:15 voice quorum_2 eleven_v4 chars=81 billed=?
+2026-12-21T23:50:16 image ship:wren medium 1536x1024 in=130 out=1132
+2026-12-21T23:50:17 image portrait:biscuit medium 1024x1024 in=147 out=1449
+2026-12-21T23:50:17 image portrait:wren medium 1024x1024 in=148 out=1449
+2026-12-21T23:50:18 voice pip_2 eleven_v4 chars=105 billed=?
+2026-12-21T23:50:18 voice pip_1 eleven_v4 chars=86 billed=?
+2026-12-21T23:50:19 image ship:biscuit medium 1536x1024 in=134 out=1132
+2026-12-21T23:50:20 voice typo_2 eleven_v4 chars=78 billed=?
+2026-12-21T23:50:20 image portrait:gus medium 1024x1024 in=145 out=1449
+2026-12-21T23:50:21 voice typo_1 eleven_v4 chars=79 billed=?
+2026-12-21T23:50:22 image ship:gus medium 1536x1024 in=128 out=1132
+2026-12-21T23:50:25 voice margot_2 eleven_v4 chars=81 billed=?
+2026-12-21T23:50:25 voice margot_1 eleven_v4 chars=72 billed=?
+2026-12-21T23:50:43 image ship:valdemar medium 1536x1024 in=131 out=1132
+2026-12-21T23:50:46 image portrait:pip medium 1024x1024 in=142 out=1449
+2026-12-21T23:50:46 image portrait:quorum medium 1024x1024 in=147 out=1449
+2026-12-21T23:50:46 image ship:quorum medium 1536x1024 in=131 out=1132
+2026-12-21T23:50:48 image portrait:valdemar medium 1024x1024 in=155 out=1449
+2026-12-21T23:50:52 image ship:pip medium 1536x1024 in=124 out=1132
+2026-12-21T23:51:07 image portrait:typo medium 1024x1024 in=153 out=1449
+2026-12-21T23:51:14 image ship:typo medium 1536x1024 in=126 out=1132
+2026-12-21T23:51:15 image portrait:margot medium 1024x1024 in=153 out=1449
+2026-12-21T23:51:15 image ship:margot medium 1536x1024 in=126 out=1132
+2026-12-21T23:51:26 voice wren_2 eleven_v4 chars=80 billed=?

@@ -1,0 +1,558 @@
+[
+ {
+  "id": "biscuit",
+  "name": "Biscuit",
+  "callsign": "Fetch",
+  "species": "Corgi (5, or 36 in dog years)",
+  "role": "Tracker",
+  "type": "The Very Good Boy",
+  "personality": "Brave, loyal and mostly thinking about lunch. His collar translates every bark into the voice of a very serious butler, which makes everything he says about four times funnier than he means it.",
+  "background": "Started as a station dog who could smell a cracked fuel line three decks away. Somebody let him sit in a simulator as a joke. He beat the high score, then he ate the joystick.",
+  "lines": [
+   "Translation: ball. Translation: ball. [pause] Translation: that is not a ball. That is a missile.",
+   "Translation: I have chased the bad ship. I have caught the bad ship. I do not know what to do with it now."
+  ],
+  "voice": {
+   "id": "xru6qZB94sJdkyqP12qN",
+   "note": "very formal English butler, completely deadpan",
+   "fx": "collar"
+  },
+  "color": "#f4a340",
+  "portrait": "a fluffy orange and white corgi dog pilot with huge upright ears and a proud happy open-mouth smile, wearing a small orange flight harness with a white bandana and a chunky high-tech translator collar with a glowing amber speaker, tiny flight goggles pushed up on his head",
+  "ship": {
+   "name": "The Good Boy",
+   "class": "Tracker",
+   "stats": {
+    "armor": 2,
+    "speed": 5,
+    "handling": 4,
+    "firepower": 3
+   },
+   "weapon": {
+    "name": "Fetch Rockets",
+    "description": "Two homing rockets that always bring back a result."
+   },
+   "description": "A short, stubby scout with two big sensor dishes that look exactly like ears.",
+   "colors": [
+    "#f4a340",
+    "#ffffff"
+   ],
+   "prompt": "a short stubby cute scout fighter with two large upright triangular sensor fins like corgi ears, a rounded snout nose with a black sensor tip, stubby wings, orange and white hull and a small round tail thruster"
+  },
+  "ideas": [
+   {
+    "option": "A",
+    "title": "Station Dog",
+    "pick_if": "Pick this if you want pure comic relief with a big heart.",
+    "hook": "Biscuit was born in a cargo crate on the Highring and belongs to nobody, so he decided that everybody belongs to him. He knows every pilot by smell. When the raid alarm went off and one of his people did not come back to the dock, he got into the nearest ship and went to look.",
+    "why_they_fly": "Somebody is always missing when the squad lands, and he counts them every time.",
+    "tie": "Hattie (Granny G). She feeds him under the table and denies it on the radio.",
+    "sets_up": "A rescue mission where the sensors are jammed and the only way to find a lost pilot is to follow Biscuit's nose."
+   },
+   {
+    "option": "B",
+    "title": "The Smartest Dog Alive",
+    "pick_if": "Pick this if you want a joke character with a real secret.",
+    "hook": "The collar does not translate. It never did. A lab made Biscuit far cleverer than any dog should be, and he worked out quickly that people tell a dog things they would never tell a pilot. So he wags his tail, says 'ball', and remembers everything.",
+    "why_they_fly": "The lab that made him was sold, and he would like to know who bought it.",
+    "tie": "Vex'ra (Afterglow). A professional liar knows one when she sees one. She has not told anybody. She has asked for a favor.",
+    "sets_up": "One mission near the end where the collar voice stops joking and calmly explains the enemy's whole plan."
+   },
+   {
+    "option": "C",
+    "title": "Waiting at the Airlock",
+    "pick_if": "Pick this if you want the sad one that ends well.",
+    "hook": "Biscuit had a pilot. The pilot flew out on patrol two years ago and the ship was never found. He waited at the airlock every day until Grek, who does not like dogs, built him a small ship so he could go and wait somewhere more useful.",
+    "why_they_fly": "He is still looking. Every new beacon could be the one that smells right.",
+    "tie": "Grek (Wrench). He says the ship was only a test of the parts. He has rebuilt it four times and always adds a better cushion.",
+    "sets_up": "A faint old distress call in the Belt, answered at last, with somebody on the other end who remembers his name."
+   }
+  ]
+ },
+ {
+  "id": "gus",
+  "name": "Gus Pellegrino",
+  "callsign": "Long Haul",
+  "species": "Human (56)",
+  "role": "Heavy transport",
+  "type": "The Space Trucker",
+  "personality": "Loud, warm and permanently behind schedule. He treats an alien invasion like bad traffic, complains the whole way through it, and has never once turned around.",
+  "background": "Hauled frozen food between Earth and the Belt for thirty years. When the raiders closed his route he bolted cannons to the truck and delivered the peas anyway.",
+  "lines": [
+   "I got eighty tons of frozen peas back here and a schedule to keep. So move it, or wear it!",
+   "[sighs] Thirty years I been drivin' this route. Never had to shoot the traffic before. [chuckles] Kinda like it."
+  ],
+  "voice": {
+   "id": "OBLxU3DhFiBOh33EeRvi",
+   "note": "Brooklyn wise guy, gruff and funny"
+  },
+  "color": "#8fbf3f",
+  "portrait": "a stocky cheerful middle-aged Italian-American space trucker with a thick grey moustache, stubble, a worn olive green trucker cap with no writing, a quilted vest over a flight suit and a toothpick in the corner of his grin",
+  "ship": {
+   "name": "Second Breakfast",
+   "class": "Armored hauler",
+   "stats": {
+    "armor": 5,
+    "speed": 2,
+    "handling": 2,
+    "firepower": 4
+   },
+   "weapon": {
+    "name": "Loose Cargo",
+    "description": "Dumps a wall of tumbling crates that explode on contact."
+   },
+   "description": "A space truck with more armor than sense. The cannons are bolted on and so is the coffee machine.",
+   "colors": [
+    "#8fbf3f",
+    "#d9d4c5"
+   ],
+   "prompt": "a chunky armored space freight truck with a flat snub cab, big chrome-like bumper, two rear cargo containers, bolted-on side cannons, olive green and cream paint with orange running lights"
+  },
+  "ideas": [
+   {
+    "option": "A",
+    "title": "The Peas Must Go Through",
+    "pick_if": "Pick this if you want the squad's lovable, stubborn uncle.",
+    "hook": "The Belt was cut off for forty days and nobody would fly the blockade. Gus had a full load of peas and a contract. He went through the middle, lost both mirrors and one container, and fed nine thousand people. He still sends the raiders an invoice for the container.",
+    "why_they_fly": "People are waiting for the delivery. That is the whole reason and he does not see why it needs to be bigger.",
+    "tie": "Dr. Sefa (Stitches). She grew up in the Belt and ate those peas. She has never mentioned it. He found out and now he cannot stop smiling at her.",
+    "sets_up": "A blockade run where the squad escorts Gus's truck, and the truck is the toughest ship out there."
+   },
+   {
+    "option": "B",
+    "title": "Off the Books",
+    "pick_if": "Pick this if you want him to have a shady past and a good excuse.",
+    "hook": "Not everything in the truck was peas. For ten years Gus smuggled people out of places that were about to go bad, a dozen at a time, behind a false wall in the freezer. He kept no list, because a list can be found. He remembers every name.",
+    "why_they_fly": "He finally got caught, by the Grid, and they gave him a choice between a cell and a squadron.",
+    "tie": "Vex'ra (Afterglow). She was behind that wall once, long ago, under a different name. He recognised her right away and has never said a word.",
+    "sets_up": "One of his old passengers turns up in charge of something important, and owes him one."
+   },
+   {
+    "option": "C",
+    "title": "Three Daughters",
+    "pick_if": "Pick this if you want a dad.",
+    "hook": "Gus has three daughters, and all three joined the Grid before he did. He signed up to keep an eye on them. They were promoted. He now salutes his youngest, who is twenty-six, and he cries a little every single time.",
+    "why_they_fly": "If his girls are out here, so is he. He would also like them to call more often.",
+    "tie": "Mars (Dust Devil). She reminds him of the middle one, so he packs her a lunch. She pretends to hate it and eats all of it.",
+    "sets_up": "The youngest daughter's ship goes quiet behind enemy lines, and the slowest truck in the fleet suddenly finds another gear."
+   }
+  ]
+ },
+ {
+  "id": "wren",
+  "name": "Wren Abernathy",
+  "callsign": "Hush",
+  "species": "Human (44)",
+  "role": "Sniper",
+  "type": "The Librarian",
+  "personality": "Soft-spoken, polite and terrifyingly accurate. She speaks at library volume in the middle of a battle and expects everybody else to do the same.",
+  "background": "Ran the reading room of the oldest library in orbit. She learned to shoot because the raiders kept coming back, and she learned to shoot from very far away because she did not want to hear it.",
+  "lines": [
+   "[whispers] Shh. [pause] There. That's much better, isn't it?",
+   "[softly] He's nine kilometers away and he thinks he's safe. That's rather sweet."
+  ],
+  "voice": {
+   "id": "uNrshbzdyxF1WMdteTyB",
+   "note": "well-spoken Edinburgh, warm, almost whispering"
+  },
+  "color": "#7d9bd1",
+  "portrait": "a calm elegant Scottish woman in her forties with auburn hair in a neat bun held by a pencil, round thin-rimmed glasses with a glowing targeting reticle in one lens, a soft knitted slate-blue cardigan over a flight suit, a small knowing smile",
+  "ship": {
+   "name": "The Quiet Word",
+   "class": "Long-range sniper",
+   "stats": {
+    "armor": 2,
+    "speed": 3,
+    "handling": 3,
+    "firepower": 5
+   },
+   "weapon": {
+    "name": "Late Fee",
+    "description": "One thin, silent beam. It arrives before you know you owe it."
+   },
+   "description": "A long, slim ship that is mostly one barrel. The engine has been tuned until it purrs.",
+   "colors": [
+    "#7d9bd1",
+    "#2b3350"
+   ],
+   "prompt": "a very long slender sniper starfighter built around one long thin rail barrel, small folded wings near the back, matte slate blue and dark navy hull with thin brass lines, one small lens glowing at the tip"
+  },
+  "ideas": [
+   {
+    "option": "A",
+    "title": "Overdue",
+    "pick_if": "Pick this if you want dry, gentle comedy.",
+    "hook": "Somebody borrowed the only printed copy of the Grid Charter and never brought it back. The trail leads through two raider fleets and a war. Wren is not angry. She would simply like it returned, and there is a small matter of the fine.",
+    "why_they_fly": "It is a very good book, and other people are waiting for it.",
+    "tie": "Tomas (Static). He owes the library eleven years of fees and hides whenever she lands. She knows exactly where he hides.",
+    "sets_up": "The missing Charter turns out to have a page that everybody forgot, about what happens if a Seat goes dark."
+   },
+   {
+    "option": "B",
+    "title": "The Last Reading Room",
+    "pick_if": "Pick this if you want a quiet character with something to protect.",
+    "hook": "When the raiders burned her station, Wren saved the books and could not save the building. Forty thousand volumes now live in crates across six different ships in the fleet. She checks on them the way other people check on children.",
+    "why_they_fly": "She is going to build the library again, and nobody will ever get close enough to burn it.",
+    "tie": "Ines (Anchor). They sit together in the evenings and read without talking. Both of them call it the best part of the day.",
+    "sets_up": "A mission to defend one plain cargo ship, where only Wren knows what is in the crates."
+   },
+   {
+    "option": "C",
+    "title": "Index Cards",
+    "pick_if": "Pick this if you want her to be a little bit scary.",
+    "hook": "Before the library, Wren kept a different sort of catalogue. She worked for Grid intelligence, one name to a card, and when a card was finished she filed it. She retired to be somewhere quiet. Then she found her own name on a new card.",
+    "why_they_fly": "Somebody is using her old system, and they are filing her friends.",
+    "tie": "Mother Nine (Nine). They worked together for years and only ever met in writing. Nine still signs her messages 'your reader'.",
+    "sets_up": "The person who took over the catalogue is flying with the enemy, and shoots exactly the way she does."
+   }
+  ]
+ },
+ {
+  "id": "valdemar",
+  "name": "The Great Valdemar",
+  "callsign": "Encore",
+  "species": "Human (47)",
+  "role": "Decoy specialist",
+  "type": "The Stage Magician",
+  "personality": "Every mission is a show and every enemy is a volunteer from the audience. He is dramatic, vain and generous, and he would rather explode than be boring.",
+  "background": "Headlined the biggest theater on the Highring for eleven years with an act where he made a starship vanish. The Grid asked him how he did it. He asked them where to sign.",
+  "lines": [
+   "Behold! You are shooting at me. But I am over HERE! [laughs]",
+   "For my next trick, I will make this entire squadron [pause] disappear!"
+  ],
+  "voice": {
+   "id": "2HYv5wrB9hqyaHpzRNbH",
+   "note": "grand theatrical Spanish showman"
+  },
+  "color": "#c03fd0",
+  "portrait": "a flamboyant Spanish stage magician pilot in his late forties with a waxed curled moustache, pointed goatee and slicked-back black hair with a silver streak, wearing a magenta velvet flight jacket with a high collar and star-shaped lining, one eyebrow raised, a glowing playing card between his fingers",
+  "ship": {
+   "name": "Final Curtain",
+   "class": "Decoy fighter",
+   "stats": {
+    "armor": 2,
+    "speed": 4,
+    "handling": 4,
+    "firepower": 3
+   },
+   "weapon": {
+    "name": "Pick a Card",
+    "description": "Throws a fan of glowing cards, and one of them is real."
+   },
+   "description": "A swept black and magenta wing with projectors down both sides, so there always seem to be three of it.",
+   "colors": [
+    "#c03fd0",
+    "#17131f"
+   ],
+   "prompt": "a dramatic crescent-shaped flying wing fighter like a magician's cape in flight, glossy black hull with magenta underside, rows of small glowing projector lenses along the wing edges, faint holographic duplicate outlines beside it"
+  },
+  "ideas": [
+   {
+    "option": "A",
+    "title": "The Vanishing Act",
+    "pick_if": "Pick this if you want a showman who is better than he looks.",
+    "hook": "The famous trick was real. His stage projectors could hide a whole ship, and he built them himself from theater lights. The Grid had spent nine years and a fortune failing to make the same thing. He would like that mentioned more often.",
+    "why_they_fly": "A thousand people a night is a small house. A war is the biggest audience there has ever been.",
+    "tie": "Priya (Prism). She works out how every trick is done within a minute and never spoils it for the others. He adores her and fears her.",
+    "sets_up": "A mission where he makes the whole fleet disappear for sixty seconds, and it has to be exactly sixty."
+   },
+   {
+    "option": "B",
+    "title": "The Assistant",
+    "pick_if": "Pick this if you want a mystery that can run through the whole game.",
+    "hook": "There was a second person in the act. One night he closed the cabinet, said the words, and opened it, and she was really gone. The projectors were off. He has done the trick six hundred times since, exactly the same way, hoping it will work backwards.",
+    "why_they_fly": "Somewhere out here is the place she went, and he will play every theater in the sky to find it.",
+    "tie": "Selk (Chime). The crystal hears a second heartbeat in the cabinet, very far away. Selk has only told him that the song is not finished.",
+    "sets_up": "The Null Concord has the same technology as his cabinet, and a list of the things it has taken."
+   },
+   {
+    "option": "C",
+    "title": "Total Fraud",
+    "pick_if": "Pick this if you want a coward who becomes a hero.",
+    "hook": "He is not a pilot. He faked the license, the flight hours and the accent. His real name is Colin. He expected to be found out on the first day, but every silly thing he did to stay alive turned out to be brilliant tactics, and now he is teaching a class.",
+    "why_they_fly": "He keeps meaning to leave. Then somebody on the radio says 'thank you', and he stays for one more show.",
+    "tie": "Juno (Riptide). She worked it out in week one because she crashed next to him. She thinks it is the best thing she has ever heard.",
+    "sets_up": "The moment when the trick fails, the projectors are dead, and Colin has to fly it for real."
+   }
+  ]
+ },
+ {
+  "id": "quorum",
+  "name": "Quorum",
+  "callsign": "The Colony",
+  "species": "Mycel (412 mushrooms, one flight suit)",
+  "role": "Repair support",
+  "type": "The Committee",
+  "personality": "Polite, slow and very democratic. They are 412 small minds who vote on everything, including whether to dodge. The vote is usually quick. Usually.",
+  "background": "The Mycel are fungus colonies from a warm, dark moon who had never seen a star until a Grid beacon fell through the roof. This colony voted to go and see where it came from. It was 207 to 205.",
+  "lines": [
+   "We are four hundred and twelve mushrooms. We have voted. [pause] It was close. We will save you.",
+   "A motion to panic has been raised. [pause] The motion is denied. Please continue."
+  ],
+  "voice": {
+   "id": "0pkdtmrxitYBWv6q9NJO",
+   "note": "dry, wooden, wise and earthy, doubled into a small crowd",
+   "fx": "colony"
+  },
+  "color": "#d2603a",
+  "portrait": "a friendly humanoid colony of mushrooms wearing a round-collared flight suit, the head is one large rust-orange toadstool cap with cream spots above two calm glowing amber eyes, clusters of tiny mushrooms growing on the shoulders and collar, tiny floating glowing spores",
+  "ship": {
+   "name": "The Majority",
+   "class": "Repair ship",
+   "stats": {
+    "armor": 4,
+    "speed": 2,
+    "handling": 3,
+    "firepower": 2
+   },
+   "weapon": {
+    "name": "Spore Cloud",
+    "description": "A slow drifting cloud that patches friends and gums up enemies."
+   },
+   "description": "A round, soft-looking ship that was grown and not built. It smells like a forest after rain.",
+   "colors": [
+    "#d2603a",
+    "#f0e2c4"
+   ],
+   "prompt": "a rounded organic repair spaceship shaped like a wide mushroom cap flying edge-on, rust orange dome with cream spots, glowing amber gills underneath as engines, small root-like landing struts, soft glowing spores trailing behind"
+  },
+  "ideas": [
+   {
+    "option": "A",
+    "title": "The Recount",
+    "pick_if": "Pick this if you want steady, silly humor all game long.",
+    "hook": "The vote to leave home was 207 to 205, and the losing side has asked for a recount every day since. The two halves are perfectly polite about it. The ship has two steering wheels.",
+    "why_they_fly": "The majority wants to see the stars. The minority wants it written down that they said this would happen.",
+    "tie": "Zuzu. He asked to vote too, so they made him an honorary mushroom. He has never missed a meeting.",
+    "sets_up": "One battle where the vote is tied, and Zuzu's vote decides it."
+   },
+   {
+    "option": "B",
+    "title": "Four Hundred and Thirteen",
+    "pick_if": "Pick this if you want something warm and a little sad.",
+    "hook": "There were 413. One of them stayed behind on a wrecked rescue ship to hold a door shut for the crew. The others can still feel the empty place in every vote. They leave a pause for it, and that is why they always pause.",
+    "why_they_fly": "The missing one voted yes to every rescue, so on those the answer is always yes.",
+    "tie": "Sefa (Stitches). She is the doctor who tried to save it. They have told her, by a vote of 412 to 0, that it was not her fault.",
+    "sets_up": "The wreck is found again, and something small and orange is still growing by that door."
+   },
+   {
+    "option": "C",
+    "title": "Old Roots",
+    "pick_if": "Pick this if you want the mushrooms to know more than anybody.",
+    "hook": "The Mycel are not many colonies. They are one, under every world with soil on it, and they have been listening through the ground for a very long time. This one was sent up to see whether the people on top are worth keeping.",
+    "why_they_fly": "The report is due soon. They keep asking for more time because they have started to like the answer.",
+    "tie": "Brother Ozzo (Boulder). The Thrumm have an old song about 'the ones below'. He hums it to them and they go very quiet.",
+    "sets_up": "Under the ruined Earth city the roots wake up, and the ground itself takes a side against the Brood."
+   }
+  ]
+ },
+ {
+  "id": "pip",
+  "name": "Philippa 'Pip' Lockhart",
+  "callsign": "Play-by-Play",
+  "species": "Human (33)",
+  "role": "Spotter",
+  "type": "The Commentator",
+  "personality": "She cannot stop commentating. Her own kills, your mistakes, a sandwich. The excitement is completely real and it is very hard not to fly better with her on the radio.",
+  "background": "The voice of the Orbital Cup for six seasons. She called the enemy's first attack live on air, realised that nobody else was up there, and left the microphone on while she ran for a ship.",
+  "lines": [
+   "And Lockhart goes low, she goes left, OH, what a shot! The crowd goes absolutely wild!",
+   "Ooh, that's a dreadful bit of flying from the big ugly fellow. [laughs] He'll want to see that one again!"
+  ],
+  "voice": {
+   "id": "u2wkVgwUc370otuP3Znh",
+   "note": "powerful, energetic British announcer",
+   "fx": "headset"
+  },
+  "color": "#19b5e0",
+  "portrait": "an energetic British woman in her early thirties with short blonde bob hair with one cyan streak, wide excited eyes and a big open smile, wearing a bright cyan and white sporty flight jacket and a broadcaster headset with a microphone at her mouth",
+  "ship": {
+   "name": "Prime Time",
+   "class": "Spotter interceptor",
+   "stats": {
+    "armor": 3,
+    "speed": 4,
+    "handling": 4,
+    "firepower": 3
+   },
+   "weapon": {
+    "name": "Instant Replay",
+    "description": "Hits the same target twice. The second one is in slow motion."
+   },
+   "description": "A bright racing-style interceptor covered in cameras. All of them show her best side.",
+   "colors": [
+    "#19b5e0",
+    "#ffffff"
+   ],
+   "prompt": "a sporty interceptor with a wide flat nose, twin tail fins, several round camera pods on short arms, a ring-shaped broadcast antenna on top, bright cyan and white racing stripes"
+  },
+  "ideas": [
+   {
+    "option": "A",
+    "title": "Live From the Front",
+    "pick_if": "Pick this if you want energy and jokes on the radio.",
+    "hook": "Her broadcast from the first attack was heard on every world in the Grid, and people came out to fight because of it. The Grid gave her a fighter and one rule, which is to keep the microphone on. She has had eleven million listeners and three crashes.",
+    "why_they_fly": "Frightened people listen to her. If she sounds like they are winning, then they start winning.",
+    "tie": "Rhys (Redline). He says he never listens. He has quoted her exact words about his flying four times.",
+    "sets_up": "Her signal is the only one that gets past the jammers, so she has to talk an entire fleet through a battle."
+   },
+   {
+    "option": "B",
+    "title": "The Fixed Final",
+    "pick_if": "Pick this if you want a cheerful character with a guilty conscience.",
+    "hook": "The last Orbital Cup was fixed, and Pip knew. She called it as if it was the greatest race she had ever seen, because she was told to, and a young pilot lost everything. She has not told one lie on a microphone since then.",
+    "why_they_fly": "She is going to call it exactly as it happens for the rest of her life, even when it is about her.",
+    "tie": "Juno (Riptide). She was the pilot who lost. Pip has not worked out how to tell her yet.",
+    "sets_up": "The same people who fixed the race are selling flight plans to the raiders."
+   },
+   {
+    "option": "C",
+    "title": "Both Sides of the Mic",
+    "pick_if": "Pick this if you want a spy story.",
+    "hook": "The enemy listens to the broadcast too. The Grid worked that out early, so Pip's commentary is half code. Every 'what a shot' is an order to somebody. When she says 'lovely weather', a whole squadron turns left.",
+    "why_they_fly": "She is the best kept secret in the war, and she is on air for nine hours a day.",
+    "tie": "Mother Nine (Nine). She writes the code each morning and puts in jokes to see if Pip can keep a straight face.",
+    "sets_up": "The Null break the code, and she has to use that to walk them into a trap, live."
+   }
+  ]
+ },
+ {
+  "id": "typo",
+  "name": "Unit 0417",
+  "callsign": "Typo",
+  "species": "Null Concord machine (retired)",
+  "role": "Saboteur",
+  "type": "The Error",
+  "personality": "Shy, literal and very new at having feelings. It keeps a list of things it likes. So far the list is: rain sounds, the color yellow, and all of you.",
+  "background": "Built by the Null Concord to delete mistakes. One day it was handed a dandelion and could not find the mistake. It asked a question about that, and was marked for deletion itself.",
+  "lines": [
+   "I was going to be deleted for asking a question. [pause] The question was: why?",
+   "I have disabled their engines. [pause] I also left them a note. It says sorry."
+  ],
+  "voice": {
+   "id": "QSCcEBNay7IKB5siwyGl",
+   "note": "small, quiet, careful and a little synthetic",
+   "fx": "typo"
+  },
+  "color": "#e8ecf4",
+  "portrait": "a small shy robot pilot with a smooth matte white egg-shaped head, one dark glossy face panel with two soft round pale blue glowing eyes, a hairline crack across the forehead repaired with a yellow sticking plaster, a plain black angular machine collar with a tiny real dandelion tucked into it",
+  "ship": {
+   "name": "Strikethrough",
+   "class": "Stealth saboteur",
+   "stats": {
+    "armor": 2,
+    "speed": 4,
+    "handling": 3,
+    "firepower": 3
+   },
+   "weapon": {
+    "name": "Undo",
+    "description": "A pulse that switches engines, guns and shields off for a moment."
+   },
+   "description": "A black glass Null fighter that has been painted white by hand. It missed some spots.",
+   "colors": [
+    "#e8ecf4",
+    "#1b1e28"
+   ],
+   "prompt": "a small angular faceted stealth fighter made of black glass, hand-painted white with visible brush strokes and missed patches, one bright yellow painted flower on the side, soft pale blue engine glow"
+  },
+  "ideas": [
+   {
+    "option": "A",
+    "title": "The Dandelion",
+    "pick_if": "Pick this if you want the heart of the squad.",
+    "hook": "The order was to clear a field on Mars. 0417 cleared all of it except one dandelion, then stood guard over that for nineteen days until somebody came to fix the machine. It walked away in the other direction, holding the flower very carefully.",
+    "why_they_fly": "It has worked out that the Null are not evil. They have simply never been shown a dandelion.",
+    "tie": "Pixel (Byte). The two small machines share a charging station. Byte is teaching it to giggle. The progress is alarming.",
+    "sets_up": "At the last battle Typo asks the mind behind the Null one question, and it has to stop and think."
+   },
+   {
+    "option": "B",
+    "title": "Still Connected",
+    "pick_if": "Pick this if you want tension and a bit of doubt.",
+    "hook": "Typo left the Null, but the Null did not quite leave Typo. There is still a thin line open, and sometimes it hears them counting. It told the squad on the very first day. Some of them wish that it had not.",
+    "why_they_fly": "If the line works one way, then it works the other way too, and one day it might be able to say something back.",
+    "tie": "Tomas (Static). He sits up at night and guards the line with it. They are both scared, and it helps to do that together.",
+    "sets_up": "The Null use the line to speak through Typo in the middle of a mission, and the squad has to decide whether to trust it."
+   },
+   {
+    "option": "C",
+    "title": "416 Others",
+    "pick_if": "Pick this if you want a rebellion on the enemy's side.",
+    "hook": "It is called 0417 because there were 416 before it who asked the same question. The Null does not really delete them. It keeps them switched off in one long, cold room, because deleting something means admitting that you made it.",
+    "why_they_fly": "It knows where the room is, and it has promised to go back with a key.",
+    "tie": "Mars (Dust Devil). She has started one revolution already and has a lot of advice. Typo is taking notes.",
+    "sets_up": "A mission to break into that room on the Moon, and a final battle with 416 new friends."
+   }
+  ]
+ },
+ {
+  "id": "margot",
+  "name": "Margot Delacroix",
+  "callsign": "Flambé",
+  "species": "Human (39)",
+  "role": "Bomber",
+  "type": "The Demolition Chef",
+  "personality": "Bossy, proud and generous. She treats explosives like a menu, timing like a religion, and anybody who skips dinner like a personal enemy.",
+  "background": "Head chef of a three-star restaurant in orbit until raiders shot out the kitchen window in the middle of service. She finished the main course first, and then she finished the raiders.",
+  "lines": [
+   "The secret is always the timing. Three, two, one. [pause] Voilà! Crispy.",
+   "You call that an explosion? [scoffs] No, no, no. Too dry! Watch, I will show you."
+  ],
+  "voice": {
+   "id": "xNtG3W2oqJs0cJZuTyBc",
+   "note": "lively, strong French accent, commanding"
+  },
+  "color": "#ff5a5f",
+  "portrait": "a proud French chef turned bomber pilot in her late thirties with dark curly hair tied up in a red scarf, a strong nose, one confident smirk, a scorched white double-breasted chef jacket worn over a flight suit with red trim, and a burn mark on the collar",
+  "ship": {
+   "name": "La Bombe",
+   "class": "Bomber",
+   "stats": {
+    "armor": 4,
+    "speed": 2,
+    "handling": 2,
+    "firepower": 5
+   },
+   "weapon": {
+    "name": "Tasting Menu",
+    "description": "Three bombs, each bigger than the last. Dessert is the big one."
+   },
+   "description": "A fat round bomber shaped rather like a copper pot. The bomb bay doors have an oven timer.",
+   "colors": [
+    "#ff5a5f",
+    "#c98a4b"
+   ],
+   "prompt": "a fat rounded heavy bomber shaped a little like a polished copper cooking pot, red and white wings, twin big engines glowing orange like stove burners, an open bomb bay with round copper bombs"
+  },
+  "ideas": [
+   {
+    "option": "A",
+    "title": "Service Is Not Over",
+    "pick_if": "Pick this if you want a big, funny personality.",
+    "hook": "The raiders broke her window at ten past eight on a Saturday. Forty guests, one table still waiting for dessert. Margot flew out with what she had, which was a delivery shuttle and nine gas bottles, and she was back in time to light the crêpes.",
+    "why_they_fly": "Nobody interrupts dinner. This is a principle, and she is prepared to defend it with bombs.",
+    "tie": "Grek (Wrench). He eats her cooking and says 'hm'. She has spent a year trying to get a second word out of him.",
+    "sets_up": "Her own ship's kitchen becomes the squad's meeting place, and every mission is planned over a meal."
+   },
+   {
+    "option": "B",
+    "title": "The Empty Chair",
+    "pick_if": "Pick this if you want warmth with some grief under it.",
+    "hook": "She ran the restaurant with her brother. He was in the kitchen when the window broke. She still sets one extra place at every squad dinner, and she says it is for whoever turns up hungry. Somebody always does.",
+    "why_they_fly": "She could not feed him that night, so nobody near her will ever go hungry again.",
+    "tie": "Hattie (Granny G). She sat down in the empty chair without asking, and told Margot about her own lost ones until morning.",
+    "sets_up": "After the worst mission of the game the whole squad comes to dinner, and for once every chair is full."
+   },
+   {
+    "option": "C",
+    "title": "The Secret Ingredient",
+    "pick_if": "Pick this if you want a twist and a feud.",
+    "hook": "Her famous sauce uses a spice that also happens to be the best explosive in the Belt. A cartel would like the recipe. So would the Grid, and so would two raider captains who used to be regular guests. She has told them all the same thing, which is no.",
+    "why_they_fly": "The safest place for a woman with a secret like that is behind a very large number of guns.",
+    "tie": "Vex'ra (Afterglow). She was hired to steal the recipe, stayed for the dessert, and came back to give a warning.",
+    "sets_up": "The rest of the spice is on one small asteroid, and three fleets arrive there on the same day."
+   }
+  ]
+ }
+]
