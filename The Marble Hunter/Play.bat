@@ -21,5 +21,13 @@ if not defined GODOT (
   pause
   exit /b 1
 )
-if not exist "%~dp0.godot\imported" "%GODOT%" --headless --path "%~dp0." --import
-start "" "%GODOT%" --path "%~dp0."
+rem Let Godot pick up any new or changed art and sound before playing (about a minute the first time, quick after).
+echo Getting the game ready, one moment...
+"%GODOT%" --headless --path "%~dp0." --import >nul 2>&1
+start "" /wait "%GODOT%" --path "%~dp0."
+rem Screen-recording tools (Bandicam, OBS) can crash Godot's default graphics driver. If that happened, try again with
+rem the other driver automatically.
+if errorlevel 1 (
+  echo The game closed with an error. Trying again with the Direct3D 12 graphics driver...
+  start "" "%GODOT%" --rendering-driver d3d12 --path "%~dp0."
+)

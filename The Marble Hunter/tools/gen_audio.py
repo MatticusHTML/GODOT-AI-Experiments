@@ -12,6 +12,7 @@ import argparse
 import json
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from keys import get_key
@@ -33,6 +34,34 @@ SFX = {
     "heartbeat": (3.0, True, "A slow heavy heartbeat, deep thump thump, tense horror, steady"),
     "gameover": (3.5, False, "Dark horror sting, descending dissonant strings and a deep low boom, game over"),
     "roll": (3.0, True, "A glass marble rolling on a hard pavement, smooth continuous rolling rumble, no voices"),
+    # --- the 2026-12-21 rehaul ---
+    "jump": (0.6, False, "Small glass marble hopping up, one soft springy pop with a tiny glass ping, cute, short, clean, quiet"),
+    "land": (0.5, False, "A single glass marble landing on pavement, one light glassy tap, short, dry"),
+    "boost": (0.9, False, "Short soft airy whoosh with a delicate glassy shimmer, a marble speeding up, smooth, gentle, no impact"),
+    "bonk": (0.6, False, "A glass marble knocked hard by something heavy, dull glass clonk, short"),
+    "pound": (1.6, False, "Two giant fists slamming the ground at once, deep heavy earth thud with a short low rumble"),
+    "wave": (1.6, False, "A shockwave rolling outward through the ground, low rippling rumble passing by, no explosion"),
+    "sweep": (1.2, False, "A gigantic arm sweeping low across the ground, deep heavy air whoosh, no impact"),
+    "leap": (1.4, False, "Huge heavy creature jumping high into the air, strained baby grunt pitched low and a big rush of air"),
+    "block": (1.4, False, "A huge hollow wooden toy block crashing on the road and tumbling twice, deep wooden knocks"),
+    "crawl": (2.0, True, "Giant baby crawling very fast on a road, heavy bare palms and knees slapping quickly, thumping rhythm"),
+    "giggle_a": (2.4, False, "Creepy baby giggle, slowed down, breathy, distant, unsettling, dry recording"),
+    "giggle_b": (2.4, False, "Sinister toddler snicker, low pitched and raspy, playful but wrong, dry recording"),
+    "giggle_c": (2.4, False, "Eerie baby cooing that turns into a low gurgling chuckle, horror, dry recording"),
+    "wake": (3.5, False, "An old music box winds up and plays four slow broken notes, then a deep breath in the dark, horror sting, quiet"),
+    "splinter": (1.3, False, "Wooden fence boards snapping and splintering, dry cracks"),
+    "window": (1.2, False, "A house window breaking, glass falling on a wooden floor"),
+    "tree": (1.8, False, "A tree trunk cracking and falling over with rustling leaves"),
+    "metal": (1.2, False, "A car body crushed, crunching metal and a small glass tinkle"),
+    "alarm": (5.0, False, "A car alarm honking down the street at night, distant, echoing"),
+    "hydrant": (4.0, True, "Water spraying out of a broken fire hydrant, steady hiss and splashing"),
+    "tick": (0.5, False, "One tiny wooden toy click, user interface tick, very short, soft"),
+    "choose": (1.0, False, "Glass marble dropping into a velvet pouch with a warm little chime, menu confirm"),
+    "magic": (2.6, False, "Magic sparkle swirl, glassy twinkling rising and settling with one soft music box note, mysterious"),
+}
+
+MUSIC = {
+    "menu_music": (72000, "Spooky slow lullaby for a horror game title screen. A detuned antique music box plays a simple sad melody in A minor in 3/4 at 72 bpm, soft celesta echoes, a very quiet low cello drone, faint breathy choir pads far away, gentle vinyl hiss. Sparse, calm, eerie, childlike, quiet dynamics from start to end, no drums, no loud hits, no vocals, no sudden changes, ends the way it begins so it can loop."),
 }
 
 
@@ -80,6 +109,22 @@ def make(name: str, key: str) -> str:
     return f"ok    {name}  {len(audio) // 1024} KB  ({seconds}s, credits: {last_cost or 'not reported'})"
 
 
+def make_music(name: str, key: str) -> str:
+    ms, prompt = MUSIC[name]
+    out = OUT_DIR / f"{name}.mp3"
+    if out.exists():
+        return f"skip  {name} (already exists)"
+    try:
+        audio = request("https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128", key,
+                        {"prompt": prompt, "music_length_ms": ms, "model_id": "music_v1"})
+    except urllib.error.HTTPError as e:
+        return f"FAIL  {name}  HTTP {e.code} {e.read().decode(errors='replace')[:200]}"
+    except Exception as e:
+        return f"FAIL  {name}  {type(e).__name__}"
+    out.write_bytes(audio)
+    return f"ok    {name}  {len(audio) // 1024} KB  ({ms // 1000}s, credits: {last_cost or 'not reported'})"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*", help="names to make, e.g. crunch laugh")
@@ -91,12 +136,13 @@ def main() -> None:
             print(f"{n:10} {s:5}s {'loop' if loop else '    '}  {p}")
         return
 
-    names = [n for n in SFX if not args.only or n in args.only]
+    names = [n for n in [*SFX, *MUSIC] if not args.only or n in args.only]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     key = get_key()
     before = credits_used(key)
-    for name in names:
-        print(make(name, key), flush=True)
+    with ThreadPoolExecutor(3) as pool:
+        for line in pool.map(lambda n: make_music(n, key) if n in MUSIC else make(n, key), names):
+            print(line, flush=True)
     after = credits_used(key)
     if before and after and before[0] is not None and after[0] is not None:
         print(f"credits used this run: {after[0] - before[0]}  (account total {after[0]} of {after[1]})")

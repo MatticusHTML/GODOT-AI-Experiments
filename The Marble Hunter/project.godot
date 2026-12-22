@@ -10,6 +10,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 Sound="*res://scripts/sound.gd"
+Options="*res://scripts/options.gd"
 
 [display]
 

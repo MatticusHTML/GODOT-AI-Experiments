@@ -30,7 +30,8 @@ func shatter(impulse: Vector3, spin: Vector3) -> void:
 	angular_velocity = spin
 	set_physics_process(true)
 	for d in dependents:
-		d.lose_support()
+		if is_instance_valid(d):
+			d.lose_support()
 
 
 func lose_support() -> void:

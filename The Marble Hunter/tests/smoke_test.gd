@@ -1,94 +1,94 @@
 extends SceneTree
-## Headless smoke test of the whole match. Run it like this:
-##   Godot --headless --fixed-fps 120 --path . -s tests/smoke_test.gd -- still
-##   Godot --headless --fixed-fps 120 --path . -s tests/smoke_test.gd -- bot
-## "still": the player never moves, so the monster should catch it and the game ends.
-## "bot":   the player runs away by itself like the other marbles.
-## Exit code 0 = all checks passed.
+## Plays a whole match without a window and checks it. Run it like this:
+##   Godot --headless --fixed-fps 60 --path . -s tests/smoke_test.gd -- still
+##   Godot --headless --fixed-fps 60 --path . -s tests/smoke_test.gd -- bot beta 7
+## still = the player never moves, so a baby has to catch it.   bot = the player runs away by itself, like the other marbles.
+## long  = nobody can be caught: checks that babies two and three arrive at 1:00 and 2:00, and that every attack is used.
+## Second word: town (the main map) or beta. Third: a number for the dice. Exit code 0 = all checks passed.
 
-# No "Game" or "Monster" type names in this file: with -s, Godot compiles the test before the
-# "Sound" autoload exists, and naming those classes would compile the game scripts too early.
+# No game class names in this file: with -s, Godot compiles the test before the autoloads exist.
 var game
-var State: Dictionary
+var opt
 var mode := "still"
-var t := 0.0
-var max_time := 240.0
-var intact_start := 0
-var first_break := -1.0
-var seized_times: Array[float] = []
-var npc_dead: Dictionary = {}
-var states_seen := {}
-var over_time := -1.0
-var finished := false
+var frames := 0
+var arrive := []
+var caught := []
+var over_at := -1.0
+var grounded_bad := 0
+var worst := 0.0
+var t0 := 0
+var max_debris := 0
+var dazes := 0
+var fails: Array[String] = []
 
 
-func _initialize() -> void:
-	var args := OS.get_cmdline_user_args()
-	if args.size() > 0:
-		mode = args[0]
-	if args.size() > 1:
-		max_time = float(args[1])
-	State = load("res://scripts/monster.gd").State
-	game = (load("res://scenes/game.tscn") as PackedScene).instantiate()
-	game.save_path = "user://marble_hunter_test.cfg"   # keep test scores out of the real best time
-	root.add_child(game)
-
-
-func _process(delta: float) -> bool:
-	if finished:
-		return true
-	if intact_start == 0:
-		# First frame: the game has run its _ready() by now, so the world and marbles exist.
-		if game.player == null:
-			return false
-		game.player.autopilot = mode == "bot"
-		intact_start = get_nodes_in_group("intact").size()
-		print("TEST mode=%s  pieces=%d  marbles=%d" % [mode, intact_start, game.alive_marbles().size()])
-	t += delta
-	var m = game.monster
-	if not states_seen.has(m.state):
-		states_seen[m.state] = t
-		print("  t=%6.2f  monster state -> %s" % [t, State.keys()[m.state]])
-	if first_break < 0.0 and get_nodes_in_group("debris").size() > 0:
-		first_break = t
-		print("  t=%6.2f  first piece broke" % t)
-	for i in game.npcs.size():
-		if not game.npcs[i].alive and not npc_dead.has(i):
-			npc_dead[i] = t
-			print("  t=%6.2f  npc marble %d caught" % [t, i])
-	if game.player_dead and over_time < 0.0 and not game.over:
-		pass
-	if game.over and over_time < 0.0:
-		over_time = t
-		print("  t=%6.2f  game over screen (survived %.1f s)" % [t, game.elapsed])
-	if game.over and t > over_time + 0.5:
-		return _finish()
-	if t > max_time:
+func _process(_delta: float) -> bool:
+	frames += 1
+	if frames == 1:
+		var a := OS.get_cmdline_user_args()
+		mode = a[0] if a.size() > 0 else "still"
+		seed(int(a[2]) if a.size() > 2 else 1)
+		opt = root.get_node("Options")
+		opt.path = "user://test_options.cfg"          # keep test settings and scores away from the real ones
+		opt.beta = a.size() > 1 and a[1] == "beta"
+		opt.marble = randi() % 8
+		opt.pick_rivals()
+		game = load("res://scenes/game.tscn").instantiate()
+		game.save_path = "user://test.cfg"
+		root.add_child(game)
+		t0 = Time.get_ticks_msec()
+		return false
+	if frames == 2:
+		if game.alive_marbles().size() != 4: fails.append("there should be 4 marbles")
+		var kinds := {}
+		for m in game.alive_marbles(): kinds[m.kind] = 1
+		if kinds.size() != 4: fails.append("the marbles should all be different")
+	if game.intro_t <= 0.0 and mode != "still":
+		game.player.autopilot = true
+	if mode == "long":
+		for m in game.alive_marbles():
+			m.safe = maxf(m.safe, 0.0)
+		for b in game.babies:
+			if b.state == 4 and b.state_t > 0.2: b.set_state(8)       # grab misses
+			if b.state == 14 and b.state_t > 0.68: b.set_state(8)
+	while arrive.size() < game.babies.size():
+		arrive.append(snappedf(game.elapsed, 0.1))
+	for m in game.alive_marbles():
+		if m.dazed > 1.13: dazes += 1
+		var p: Vector3 = m.global_position
+		var low: float = p.y - game.ground_at(p.x, p.z)
+		worst = minf(worst, low)
+		if maxf(absf(p.x), absf(p.z)) > game.arena + 3.0: grounded_bad += 1
+	for m in game.npcs:
+		if not m.alive and not caught.any(func(q): return q[0] == m):
+			caught.append([m, snappedf(game.elapsed, 0.1)])
+	max_debris = maxi(max_debris, game._debris.size())
+	if game.over and over_at < 0.0: over_at = game.elapsed
+	if (game.over and game.hud.over_panel != null) or game.elapsed > (150.0 if mode == "long" else 400.0) or frames > 60 * 420:
 		return _finish()
 	return false
 
 
 func _finish() -> bool:
-	finished = true
-	var fails: Array[String] = []
-	var debris := get_nodes_in_group("debris").size()
-	var intact := get_nodes_in_group("intact").size()
-	print("RESULT  pieces broken=%d of %d  npcs caught=%d  survived=%.1fs  game over=%s" % [debris, intact_start, npc_dead.size(), game.elapsed, str(game.over)])
-	if intact_start < 400:
-		fails.append("expected at least 400 breakable pieces")
-	if first_break < 0.0:
-		fails.append("the monster never broke anything")
-	if seized_times.is_empty() and npc_dead.is_empty() and not game.player_dead:
-		fails.append("the monster never caught a marble")
-	if mode == "still":
-		if not game.over:
-			fails.append("a standing still player was not caught in time")
-		if not states_seen.has(State.CRUSH) or not states_seen.has(State.LAUGH):
-			fails.append("never saw the crush and laugh states")
-	if fails.is_empty():
-		print("ALL CHECKS PASSED")
-	else:
-		for f in fails:
-			print("FAIL: " + f)
+	var attacks := {}
+	for b in game.babies:
+		for k in b.log_attacks: attacks[k] = attacks.get(k, 0) + b.log_attacks[k]
+	if mode == "still" and over_at < 0.0: fails.append("a marble that never moves should be caught")
+	if arrive.size() > 1 and absf(arrive[1] - 60.0) > 0.3: fails.append("baby two should come at 1:00")
+	if arrive.size() > 2 and absf(arrive[2] - 120.0) > 0.3: fails.append("baby three should come at 2:00")
+	if mode == "long":
+		if arrive.size() != 3: fails.append("three babies should be awake after 2:30")
+		for k in ["grab", "pound", "sweep", "leap", "throw", "crawl"]:
+			if not attacks.has(k): fails.append("attack never used: " + k)
+	if game.babies.size() > 3: fails.append("never more than three babies")
+	var who := {}
+	for b in game.babies: who[b.who] = 1
+	if who.size() != game.babies.size(): fails.append("every baby should be a different one")
+	if worst < -0.6: fails.append("a marble sank into the ground (%.2f)" % worst)
+	if grounded_bad > 0: fails.append("a marble left the map")
+	if game.broken < 10: fails.append("almost nothing broke")
+	print("RESULT %s %s survived %.1f  babies at %s  rivals eaten at %s  attacks %s  dazes %d  broken %d  debris max %d  lowest %.2f  %.0f s real" % [mode, "beta" if opt.beta else "town", game.elapsed, arrive, caught.map(func(q): return q[1]), attacks, dazes, game.broken, max_debris, worst, (Time.get_ticks_msec() - t0) / 1000.0])
+	for f in fails: print("  FAIL: ", f)
+	print("ALL CHECKS PASSED" if fails.is_empty() else "%d CHECKS FAILED" % fails.size())
 	quit(0 if fails.is_empty() else 1)
 	return true
