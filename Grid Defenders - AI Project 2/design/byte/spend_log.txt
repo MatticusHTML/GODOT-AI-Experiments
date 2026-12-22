@@ -1,0 +1,1 @@
+2026-12-22T11:35:46 | portrait_1 | gpt-image-2.6-sunburst high 1024 edit | {"input_tokens": 2639, "input_tokens_details": {"image_tokens": 2350, "text_tokens": 289}, "output_tokens": 1756, "output_tokens_details": {"image_tokens": 1756, "text_tokens": 0}, "total_tokens": 4395}

@@ -1,9 +1,9 @@
 # Grid Defenders: lore ideas
 
-Almost nothing in here is in the game yet. It is a menu to choose from. The one decided story is Redline's (Reece Sterling), and it is in the game.
+Almost nothing in here is in the game yet. It is a menu to choose from. The decided stories are Redline's (Reece Sterling) and Zuzu's, and those are in the game.
 
 - **Part 1** is the big picture: what the Grid is, who is in it, and three possible tones.
-- **Part 2** is the pilots. Each of the 16, except Redline, has three different backstory options, A, B and C, with a one-line "pick this if".
+- **Part 2** is the pilots. Each of the 16, except Redline and Zuzu, has three different backstory options, A, B and C, with a one-line "pick this if".
 - **Part 3** is how to mix them: where two picks clash, one set that already fits together, and the five choices to make first.
 
 Everything already in the game is kept: names, ages, callsigns, ships, backgrounds and the recorded radio lines.
@@ -55,7 +55,7 @@ For a century they mostly fought rocks, raiders and bad luck. Now two things hav
 
 | Seat | Kind | Joined | Pilots |
 |---|---|---|---|
-| The Earth Accord | human | Founder, Grid Year 1 | Hattie Okonkwo (Granny G), Ylva Stormhallen (Thunderhorn), Tomas Reyes (Static), Priya Nandakumar (Prism), Reece Sterling (Redline) |
+| The Earth Accord | human | Founder, Grid Year 1 | Hattie Okonkwo (Granny G), Ylva Stormhallen (Thunderhorn), Tomas Reyes (Static), Priya Nandakumar (Prism), Reece Sterling (Redline), Zuzu Quell (Zuzu) |
 | The Highring Habitats | human | Founder, Grid Year 1 | Captain Ines Varga (Anchor), Juno Kaleo (Riptide) |
 | The Mars Charter | human | Founder, Grid Year 1 | Marisol 'Mars' Ortega (Dust Devil, Dust Unions) |
 | The Belt Commons | human | Founder, Grid Year 1 | Dr. Sefa Mbeki-Lund (Stitches) |
@@ -63,7 +63,7 @@ For a century they mostly fought rocks, raiders and bad luck. Now two things hav
 | The Lumari Ring Markets | alien | about Grid Year 50 | Vex'ra Sol (Afterglow) |
 | The Kraal Yards | alien | about Grid Year 60 | Grek (Wrench) |
 | The Resonant | alien | about Grid Year 80 | Selk (Chime) |
-| The Shoals of Plooma | alien | about Grid Year 110 (on trial) | Zuzu Quell (Wobble) |
+| The Shoals of Plooma | alien | about Grid Year 110 (on trial) | none right now |
 | The Kindled | machine | Grid Year 111 (newest Seat) | Mother Nine (Nine), PX-7 'Pixel' (Byte) |
 
 #### The Earth Accord
@@ -75,7 +75,7 @@ For a century they mostly fought rocks, raiders and bad luck. Now two things hav
 - **What they give the Grid:** Grid Command (Commander Abel Hale, 'Grid Control'), the flight academy, the launch base seen in Mission 1, most of the money and the largest pool of pilots.
 - **What they fear from the Brood:** Earth is the richest meal in the system: oceans, forests and billions of people. The Brood came here first for a reason.
 - **What they fear from the Null:** Earth is also the most life in one place, which makes it the biggest error on the Null's list.
-- **Pilots:** Hattie Okonkwo (Granny G), Ylva Stormhallen (Thunderhorn), Tomas Reyes (Static), Priya Nandakumar (Prism), Reece Sterling (Redline)
+- **Pilots:** Hattie Okonkwo (Granny G), Ylva Stormhallen (Thunderhorn), Tomas Reyes (Static), Priya Nandakumar (Prism), Reece Sterling (Redline), Zuzu Quell (Zuzu)
 - **In the campaign:** Act 1. Mission 1 'Earthfall' is this Seat calling for help, and every other Seat answering.
 
 #### The Highring Habitats
@@ -171,7 +171,7 @@ For a century they mostly fought rocks, raiders and bad luck. Now two things hav
 - **What they give the Grid:** Water and bubble-shield know-how, healing gels, endless good cheer on the radio, and volunteers who do not know the word 'impossible' because nobody has explained it yet.
 - **What they fear from the Brood:** Plooma is one enormous bowl of living soup. It is the Brood's dream meal, and a jelly is not a snack.
 - **What they fear from the Null:** The Null would boil the sea away to make the planet 'clean'. A Gloop cannot imagine a mind that hates wonder.
-- **Pilots:** Zuzu Quell (Wobble)
+- **Pilots:** none right now
 - **In the campaign:** Strong Act 3 opener: Plooma calls for help, the Brood are drinking the ocean, and the level flies low over the waves and through water spouts.
 
 #### The Kindled
@@ -241,7 +241,7 @@ All the options at a glance:
 | Tomas (Static) | The Earth Accord | The Door He Left Open | The Kid Who Hears the Hive | The Keeper's Kid |
 | Ylva (Thunderhorn) | The Earth Accord | The Rock Was Not a Rock | Champion of the Deep Halls | A Vow at Human Speed |
 | Mother Nine (Nine) | The Kindled | Den Mother of Ring Nine | The Youngest Sister | The Ninth Forecast |
-| Zuzu (Wobble) | The Shoals of Plooma | Letters to Plooma | The Sticker Inspector | The Last Bubble Out |
+| Zuzu | The Earth Accord | Decided: What They Did to His Ocean | - | - |
 | Reece (Redline) | The Earth Accord | Decided: The Sterling Who Left | - | - |
 | Priya (Prism) | The Earth Accord | The Manual Was Wrong | The Girl Under the Charter Table | The Opponent |
 | Grek (Wrench) | The Kraal Yards | They Took My Yard | The Grand Fitter | A Plate from Every Wreck |
@@ -300,7 +300,7 @@ Human (23). Hotshot pilot. Home Seat: The Highring Habitats.
 - **Story:** Juno was live on air in the league finals when raiders hit her home station. She rode her heat-shield board down through the wreckage and hauled eleven people out on camera. The Highring signed her up that same day, painted a ship to match her board, and put her on every recruiting poster in orbit.
 - **Why they fly:** She hates being a poster and wants the crashes to count for something. The ration bars are a sponsor deal: 'Riptide Bars' have her face on the wrapper, arrive by the crate and taste like chalk, which is why she is always giving them away.
 - **Tie:** Reece (Redline). He has never been shot down. She has crashed thirty-one times, 'mostly on purpose'. They are both on recruiting posters, hers sells better, and he has checked the numbers.
-- **Sets up:** A re-entry surfing level: ride the heat down through the atmosphere to hit a target nobody can reach from above (Brood over Earth, or the water spouts of Plooma with Zuzu). For the final battles the whole surf league turns up as an ally wing, because she asked.
+- **Sets up:** A re-entry surfing level: ride the heat down through the atmosphere to hit a target nobody can reach from above (Brood over Earth, or the water spouts of Plooma). For the final battles the whole surf league turns up as an ally wing, because she asked.
 
 #### B. Breakwater Light
 
@@ -417,7 +417,7 @@ Human (38). Field medic. Home Seat: The Belt Commons.
 - **Their people:** The Belt Commons, but they sent her partly to get her out of the council's hair. The Belt trusts what it can weigh and sell, and it did not want to hear that its own rocks might be full of eggs.
 - **Story:** Six years ago a miner came into her clinic with something alive growing inside his suit. She cut it out, put it in a jar and wrote a forty-page warning that something was seeding the Belt. The report was filed under 'mold'. The jar is still clipped to Lifeline's dashboard. She calls it Gerald.
 - **Why they fly:** She is the only doctor who has seen the Brood from the inside, and she wants a bigger sample to finish the autopsy. When she says 'aim for the glowing bits', that is not a guess. It is anatomy.
-- **Tie:** Zuzu (Wobble) is the only squad member who is not disgusted by Gerald and keeps asking to hold him. Sefa has noticed that Brood spores die on Gloop jelly, and she has not yet told Zuzu why she keeps asking for 'just a small sample'.
+- **Tie:** Zuzu is the only squad member who is not disgusted by Gerald. He says he has seen worse floating in his own ocean.
 - **Sets up:** A personal stake against the Brood and a way to beat its ruler: Sefa is building a treatment that turns the great mother's armor soft, and it has to be delivered by hand, at point-blank range. It also ties the Belt hatchery mission to a rescue of Plooma, because the Brood would want the one world whose people can hurt it wiped out first.
 
 #### C. The Lund Drones
@@ -610,41 +610,21 @@ Ship intelligence (activated 9 years ago). Overwatch. Home Seat: The Kindled.
 - **Tie:** Priya (Prism), a polite rivalry. Priya caught Nine editing the odds 'for morale', and now the two of them keep a private set of honest numbers. They argue, very nicely, about how much truth a squad can fly on.
 - **Sets up:** A number the player can watch: Nine's odds, creeping up as each beacon is relit. A hard question for the allies act: her math says which calls for help the Grid cannot afford to answer, and the squad flies them anyway. And the road to the Brood boss: she finds the great mother by reading the trail of eaten worlds backward.
 
-### Zuzu Quell, "Wobble"
+### Zuzu Quell, "Zuzu"
 
-Gloop (19, which is 'very young' for a jelly). Rookie. Home Seat: The Shoals of Plooma.
+Goldfish, from Earth. Skirmisher. Home Seat: The Earth Accord.
 
-*In the game now:* An exchange student from the ocean world Plooma. She volunteered because she thought a 'dogfight' was a party with dogs. She stayed because she liked the squad.
+*In the game now:* An ordinary fish from Earth's oceans, until a serum made him fully self-aware. Now he knows exactly what people did to his home, starting with the Sterling Aerospace oil spill, and he is not over it.
 
-#### A. Letters to Plooma
+#### Official story: What They Did to His Ocean
 
-*Pick this if you want Zuzu as the squad's biggest fan, and Plooma as a happy homecoming.*
+*Decided. This is Matticus's own story for him (2026-12-22). It replaces the three jellyfish ideas that used to be here.*
 
-- **Their people:** The Shoals of Plooma, through the Story Shoal, the school that sends students out to collect stories. It says the Gloop decide things by stories, not treaties: a whole world took its Seat because one student wrote home well.
-- **Story:** Zuzu was sent to Earth for one term to collect stories. She joined the Grid by mistake (the dogfight) and wrote home about it every night: Lead, the squad, stickers, the terrible lack of dogs. Her letters are read out loud across the shoals to about four thousand jellies at a time, and Plooma, which had only been a guest of the Grid until then, took its full Seat because of them. Nobody has told Zuzu she is famous.
-- **Why they fly:** Gloop collect friends the way other people collect stamps. She came for one story and found fifteen friends, which is the best collection any jelly in her class has.
-- **Tie:** Hattie (Granny G), her host family. Between missions Zuzu lives in a tank in Hattie's kitchen. Hattie teaches her Earth idioms and gets about half of them wrong on purpose.
-- **Sets up:** The Plooma mission as a homecoming. The Brood are drinking the ocean, and under the waves are four thousand jellies who already know every squad member by name. Afterwards a wing of Gloop volunteers in bubble ships joins the final battles, and every one of them asks for a sticker.
-
-#### B. The Sticker Inspector
-
-*Pick this if you want the sticker joke to turn out to matter.*
-
-- **Their people:** The Shoals of Plooma, through the Tide Council, the elders. Plooma only joined the Grid on trial. It says the Gloop are friendly but not foolish: before a whole ocean trusts someone, a small honest jelly goes to have a look.
-- **Story:** On Plooma a sticker is a formal vote of trust: one jelly sticks a little glowing dot on another. Zuzu is not just a student. She is Plooma's inspector, and her report decides whether the Gloop stay in the Grid and send their bubble-shield fleet. Every time she asks for a sticker she is really asking 'do you trust Zuzu?', and she has a sheet of her own to hand out. The dogfight mix-up was real. Everything else she understood perfectly.
-- **Why they fly:** She was told to watch from a safe distance and decided you cannot grade a squad from the hangar. She made up her mind about them weeks ago. The report is not due yet, and she likes watching.
-- **Tie:** Reece (Redline), a one-sided rivalry. He keeps score of everything and has exactly zero stickers from Zuzu. He says he does not care. He has asked Priya, twice, what the criteria are.
-- **Sets up:** A payoff for the last act: when the Grid needs every ally it can get, Zuzu sends her report. It is one line long, and the whole Plooma fleet turns up. On the way there the Null jam her report at the Moon (to them it is 'data from an error'), so it has to be carried home by hand.
-
-#### C. The Last Bubble Out
-
-*Pick this if you want the smallest pilot to have the biggest reason to fight.*
-
-- **Their people:** The Shoals of Plooma, with the Belt Commons as hosts. The Brood had already reached Plooma's outer shoals, so the elders quietly sent their youngest off-world as 'exchange students'. Belt clinic ships took them in, because the Belt owed Plooma for healing gels and the Belt always pays what it owes. It says the Gloop wrap even bad news up as a present.
-- **Story:** Zuzu thinks she is on a school trip. She is an evacuee. Her whole class was sent away with a cheerful pamphlet, and she is the only one who wandered off and joined a warship. The squad knows. Like Pixel's typo, nobody has had the heart to fix it.
-- **Why they fly:** For now: friends, stickers and the hope of dogs. Once she learns the truth: because every light answers, and this light is hers.
-- **Tie:** Sefa (Stitches), a guardian. Sefa ran the clinic ship that took the Gloop children in. She keeps the water in Zuzu's cockpit right, and she carries a sealed letter from Zuzu's elders, to be handed over 'when she is ready'. Sefa hates that letter.
-- **Sets up:** The opening of the allies act. Plooma's beacon calls, Sefa hands over the letter, and Zuzu flies home to fight for it. It is the one time she says 'I' instead of 'Zuzu'. Gives the smallest pilot in the squad the biggest personal stake against the Brood.
+- **Their people:** Earth, from under the water. He belongs to no country and no company, and he has opinions about all of them.
+- **Story:** Zuzu was an ordinary fish in Earth's oceans until he was hit with a serum that boosted his mind and made him fully self-aware. The first thing he understood was what people had done to his home. The worst of it was an oil spill caused by Sterling Aerospace. He has been grumpy ever since.
+- **Why they fly:** It is still his planet. He is furious that he has to save the people who wrecked his ocean, and he does it anyway.
+- **Tie:** Reece (Redline) is a Sterling, and Zuzu knows it. Zuzu gives the Sterling family a hard time out loud, and Redline does not really fight it, because the two of them both hate the Sterlings.
+- **Sets up:** Not decided yet. Still open: who made the serum, and how he got from the ocean into a fishbowl fighter.
 
 ### Reece Sterling, "Redline"
 
@@ -659,7 +639,7 @@ Human (31). Elite ace. Home Seat: The Earth Accord.
 - **Their people:** Earth, by way of the family behind Sterling Aerospace, one of Earth's three factions. He is not flying for them. He flies for Grid Defenders.
 - **Story:** Reece grew up as the younger brother in the Sterling family: an overly intense father, a mother who backed the father up in everything, an oldest sister who is the perfect child and knows it, and a little sister who would rather build things and blow things up than care about the family drama. In his mid twenties he left to go racing. He did incredibly well for years, and his parents still looked down on him for trading the family's rich company for a race track.
 - **Why they fly:** When scary forces showed up on Earth's horizon, Grid Defenders offered him a chance to be a real hero. He said yes.
-- **Tie:** His family. The parents who looked down on the racing, the perfect oldest sister, and the little sister who builds things and blows them up. None of the four has a name yet.
+- **Tie:** His family, whom he can't stand: the parents who looked down on the racing, the perfect oldest sister, and the little sister who builds things and blows them up. None of the four has a name yet. Then there is Zuzu, whose ocean was wrecked by a Sterling Aerospace oil spill. Zuzu gives the Sterlings a hard time and Redline does not really fight it, because they both hate the Sterlings.
 - **Sets up:** Not decided yet.
 
 ### Priya 'Prism' Nandakumar, "Prism"
@@ -824,7 +804,7 @@ The options are alternatives. You can take A for one pilot and C for another. Th
 - **The road to the mind behind the Null.** Hattie C (the ticking shard), Tomas A (his own door), Priya C (the pen pal), Selk C (the gates open for it) and Ines A (the Arbiter's wreck). Same again: one or two.
 - **Where the Null come from.** Only Selk C answers it (a Resonant choir that went dark). Nine B (it takes machine minds and speaks in their voices) and Sefa C (it copies what it takes) say what the Null does, and work with or without Selk C.
 - **Warnings nobody listened to.** Ines A, Hattie C, Sefa B, Marisol B and Ylva A each have one. One or two make a strong theme. All five make the Grid look foolish.
-- **Friendly fleets in the finale.** Sefa A, Marisol A, Zuzu A, Zuzu B, Ozzo B, Juno A and Pixel B each bring one. These stack fine: 'everyone you helped shows up' is the point of the hopeful tone.
+- **Friendly fleets in the finale.** Sefa A, Marisol A, Ozzo B, Juno A and Pixel B each bring one. These stack fine: 'everyone you helped shows up' is the point of the hopeful tone.
 
 ### One set that fits together
 
@@ -842,7 +822,7 @@ Only a starting point, in case you want one set that already fits together. It g
 | Tomas | C | The Keeper's Kid |
 | Ylva | B | Champion of the Deep Halls |
 | Mother Nine | A | Den Mother of Ring Nine |
-| Zuzu | A | Letters to Plooma |
+| Zuzu | Decided | What They Did to His Ocean |
 | Reece | Decided | The Sterling Who Left |
 | Priya | B | The Girl Under the Charter Table |
 | Grek | A | They Took My Yard |
@@ -867,4 +847,4 @@ Only a starting point, in case you want one set that already fits together. It g
 
 ### Kept from the game
 
-All names, species, ages, callsigns and backgrounds in data/characters.json are unchanged: Lunar shipyards evacuation twenty years ago (Ines), wrecked home station (Juno), Thrumm cloisters on a frozen moon (Ozzo), database typo (Pixel), Belt field hospital (Sefa), Ring Markets and the torched casino (Vex'ra), banned record ships (Hattie), hacking the Grid network (Tomas), the flattened fjord (Ylva), nine years of orbital traffic control and the 0.3 second approval (Mother Nine), exchange student from Plooma (Zuzu), the Sterling family and the race track (Reece, changed 2026-12-22), the flight manual (Priya), the scrapped scrapyard at the edge of the system (Grek), Mars dust mines (Marisol), ice rings of a dead giant planet (Selk), Commander Abel Hale as Grid Control and the carrier Bastion.
+All names, species, ages, callsigns and backgrounds in data/characters.json are unchanged: Lunar shipyards evacuation twenty years ago (Ines), wrecked home station (Juno), Thrumm cloisters on a frozen moon (Ozzo), database typo (Pixel), Belt field hospital (Sefa), Ring Markets and the torched casino (Vex'ra), banned record ships (Hattie), hacking the Grid network (Tomas), the flattened fjord (Ylva), nine years of orbital traffic control and the 0.3 second approval (Mother Nine), the fish with the serum (Zuzu, changed 2026-12-22), the Sterling family and the race track (Reece, changed 2026-12-22), the flight manual (Priya), the scrapped scrapyard at the edge of the system (Grek), Mars dust mines (Marisol), ice rings of a dead giant planet (Selk), Commander Abel Hale as Grid Control and the carrier Bastion.

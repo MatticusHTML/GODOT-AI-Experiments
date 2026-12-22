@@ -1,0 +1,34 @@
+{
+ "voice": {
+  "id": "Vnqlgu3fdiFwisAye1qH",
+  "note": "cute, quirky, small creature, Scandinavian lilt"
+ },
+ "species": "Gloop goldfish (19, which is 'very young' for a Gloop)",
+ "role": "Rookie",
+ "type": "The Curious Newcomer",
+ "personality": "Pure wonder behind a permanently grumpy face. Talks about himself in the third person, takes Earth idioms literally, and is far braver than anyone expects from a goldfish in a bowl.",
+ "background": "An exchange student from the ocean world Plooma. He volunteered because he thought a 'dogfight' was a party with dogs. He stayed because he liked the squad.",
+ "lines": [
+  "Zuzu has shot the bad ship! Zuzu would like a sticker now, please.",
+  "Wait. [pause] Nobody told Zuzu the dogfight has no dogs."
+ ],
+ "chatter": {
+  "start": "Zuzu is ready! Zuzu has her helmet on and everything!",
+  "warn": "Bad ships! Many bad ships! Zuzu sees them!",
+  "kill": "Zuzu has shot the bad ship! Zuzu would like a sticker now.",
+  "tail": "Lead! A bad ship is on Zuzu's tail! Zuzu does not have a tail!",
+  "hurry": "It is still there! Zuzu is wobbling!",
+  "saved": "Lead saved Zuzu! Zuzu will name a jelly after you!",
+  "nice": "Lead is very good at shooting! Zuzu is taking notes!",
+  "lead_hurt": "Lead is broken a little bit! Zuzu is worried!",
+  "retreat": "Zuzu's bubble is cracked! Zuzu is going home now. Bye bye!",
+  "boss": "That ship is very big. Zuzu is very small. Zuzu is fine!",
+  "win": "We won! Zuzu would like many stickers, please!",
+  "lead_down": "Lead is down! Zuzu is scared! Everybody go home!",
+  "takeoff": "Zuzu is flying! Up, up, up! Zuzu's tummy is wobbly!",
+  "brood_sight": "Big bugs! Zuzu does not like big bugs! Zuzu is a jelly, not a snack!",
+  "null_sight": "Shiny black boxes! Zuzu wants to poke one! With lasers!",
+  "trash_brood": "Go away, bug! This is Zuzu's planet! And everyone's!",
+  "trash_null": "Zuzu is not an error! Zuzu is a jelly! Pew pew!"
+ }
+}

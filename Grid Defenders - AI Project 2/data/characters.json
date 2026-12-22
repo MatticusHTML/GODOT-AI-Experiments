@@ -92,7 +92,7 @@
     ],
     "voice": {"id": "pgXLagTlUQcy1LT68JCe", "note": "Larry, friendly and robotic (Matticus's pick, 2026-12-22), run through a small robot filter. The old kid voice was EeQEodFZVtBkjtgK3HBc, its recordings are in design/old_voices/byte_kid", "fx": "robot"},
     "color": "#ffd23f",
-    "portrait": "a small cute cube-shaped maintenance robot with one big round glowing blue camera eye, tiny mechanical arms waving, yellow paint with scuffed hazard stripes, a little antenna on top, overjoyed expression",
+    "portrait": "a small box-shaped flying robot in bright clean yellow with wide black stripes, a big square screen on the front showing a happy face made of glowing green pixels, a red light on a black antenna and four barrel-shaped thrusters",
     "ship": {
       "name": "Bitrunner",
       "class": "Scout",
@@ -263,16 +263,16 @@
     "id": "zuzu",
     "name": "Zuzu Quell",
     "callsign": "Zuzu",
-    "species": "Gloop goldfish (19, which is 'very young' for a Gloop)",
-    "role": "Rookie",
-    "type": "The Curious Newcomer",
-    "personality": "Pure wonder behind a permanently grumpy face. Talks about himself in the third person, takes Earth idioms literally, and is far braver than anyone expects from a goldfish in a bowl.",
-    "background": "An exchange student from the ocean world Plooma. He volunteered because he thought a 'dogfight' was a party with dogs. He stayed because he liked the squad.",
+    "species": "Goldfish, from Earth",
+    "role": "Skirmisher",
+    "type": "The Fed-Up Fish",
+    "personality": "Grumpy, sharp and fed up with everybody. Complains the whole way there, then fights harder than anyone. Secretly likes the squad and will deny it.",
+    "background": "An ordinary fish from Earth's oceans, until a serum made him fully self-aware. Now he knows exactly what people did to his home, starting with the Sterling Aerospace oil spill, and he is not over it.",
     "lines": [
-      "Zuzu has shot the bad ship! Zuzu would like a sticker now, please.",
-      "Wait. [pause] Nobody told Zuzu the dogfight has no dogs."
+      "The Sterlings spilled oil all over my ocean. Now I'm flying with one. Unbelievable.",
+      "It's called a dogfight. I'm a fish. Nobody thought this through."
     ],
-    "voice": {"id": "Vnqlgu3fdiFwisAye1qH", "note": "cute, quirky, small creature, Scandinavian lilt"},
+    "voice": {"id": "KLZOWyG48RjZkAAjuM89", "note": "Poe, angry and irritable (Matticus's pick, 2026-12-22). The old voice, text and recordings are in design/old_voices/zuzu_newcomer"},
     "color": "#ff9f43",
     "portrait": "a small chubby cartoon goldfish with orange scales, huge bright green eyes under heavy grumpy brows and thick pouty lips, floating inside a round water-filled glass fishbowl helmet with tiny bubbles, on a lilac pilot collar with a headset microphone, grumpy-looking but secretly cute",
     "ship": {
