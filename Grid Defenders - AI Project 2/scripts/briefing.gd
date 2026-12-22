@@ -122,7 +122,7 @@ func _build_empty_spots() -> void:
 		spot.setup(SquadSelect.SLOT_NAMES[i], SquadSelect.GOLD if i == 0 else SquadSelect.CYAN, i == 0)
 		spot.show_pilot("")
 		spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var note := UI.label("Next you choose your commander and three allies from all 16 pilots.\n\nKeep your allies alive! When one yells for help, look for the red circle and shoot what's chasing them.", 16, Color(0.8, 0.9, 1.0, 0.95))
+	var note := UI.label("Next you choose your commander and three allies from all %d pilots.\n\nKeep your allies alive! When one yells for help, look for the red circle and shoot what's chasing them." % Game.characters.size(), 16, Color(0.8, 0.9, 1.0, 0.95))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.position = Vector2(x, 424)
 	note.size = Vector2(610, 120)

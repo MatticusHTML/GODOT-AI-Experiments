@@ -3,7 +3,7 @@ extends RefCounted
 ## The reworked blasters: slim shots with a white-hot core and a colored glow, a short muzzle flash that lights the hull,
 ## a little recoil, and real hits (sparks, a hairline shockwave, the enemy blinking white).
 ## A weapon uses this when its entry in weapons.gd has a "look"; the rest keep their simple mesh shots.
-## So far: Zuzu ("plasma"), Byte ("bit") and Redline ("lance"). To give another ship one, add its look here.
+## So far: Zuzu ("plasma"), Byte ("bit"), Redline ("lance") and Typo ("undo"). To give another ship one, add its look here.
 ##
 ## LOOK keys:  glow                       the shot's color, deeper than on the squad screen because brightness washes it out
 ##             bolt, flash, hit, sparks   settings for blaster_bolt / _flash / _sparks.gdshader (see the comments there)
@@ -34,6 +34,13 @@ const LOOK := {
 		"hit": {"kind": 0, "energy": 2.4, "radius": 2.0},
 		"sparks": {"kind": 0, "energy": 4.0, "speed": 30.0, "drag": 5.0, "fall": 12.0, "life": 0.42, "size": 0.09, "stretch": 0.035, "cone": 0.8},
 		"flash_secs": 0.08, "hit_secs": 0.24, "count": 26, "light": 2.6, "kick": 0.16},
+	"undo": {
+		"glow": Color(0.05, 0.42, 1.0),
+		"bolt": {"kind": 3, "energy": 1.9, "radius": 0.42, "core": 0.13, "len": 5.5, "taper": 0.5, "fade": 1.1, "cover": 1.3, "min_px": 4.5},
+		"flash": {"kind": 3, "energy": 2.0, "radius": 0.7},
+		"hit": {"kind": 3, "energy": 2.2, "radius": 2.3},
+		"sparks": {"kind": 0, "energy": 2.4, "speed": 9.0, "drag": 6.0, "fall": 0.0, "life": 0.45, "size": 0.08, "stretch": 0.03, "cone": 1.4},
+		"flash_secs": 0.09, "hit_secs": 0.34, "count": 12, "light": 1.8, "kick": 0.05},
 }
 
 const BLINK_GAP := 0.2        # an enemy blinks white at most this often, so a fast stream does not turn it solid white

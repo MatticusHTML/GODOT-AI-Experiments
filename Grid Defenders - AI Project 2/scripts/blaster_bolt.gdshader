@@ -5,7 +5,7 @@ render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shado
 
 #include "res://scripts/blaster_common.gdshaderinc"
 
-uniform int kind = 0;                      // 0 = clean beam (Redline), 1 = glitchy pixels (Byte), 2 = bubbly plasma (Zuzu)
+uniform int kind = 0;                      // 0 = clean beam (Redline), 1 = glitchy pixels (Byte), 2 = bubbly plasma (Zuzu), 3 = a pulse with rings (Typo)
 uniform vec3 core_color : source_color = vec3(1.0);
 uniform vec3 glow_color : source_color = vec3(1.0, 0.2, 0.2);
 uniform vec3 rim_color : source_color = vec3(1.0);
@@ -118,6 +118,21 @@ void fragment() {
 			float b = (smoothstep(0.35, 0.0, abs(bd - 0.8)) + smoothstep(0.4, 0.0, bd) * 0.4) * (1.0 - go) * step(rh, v_dim.z);
 			col += mix(rim_color, glow_color, hash1(fi + 3.0)) * b * energy * 0.7;
 			alpha = max(alpha, b * 0.7);
+		}
+	}
+	if (kind == 3) {
+		// a calm ring around the tip, and smaller ones that slide back along the tail, like a tape running backward
+		vec2 q = vec2(p.x, p.y - v_dim.z) / rh;
+		float aa = fwidth(q.x) + 0.02;
+		float ring = smoothstep(0.07 + aa, 0.0, abs(length(q) - 0.72));
+		col += mix(glow_color, rim_color, 0.55) * ring * energy * 0.8;
+		alpha = max(alpha, ring * 0.85);
+		for (int i = 0; i < 3; i++) {
+			float go = fract(float(i) / 3.0 + TIME * 2.6 + seed);
+			vec2 c = vec2(p.x, (p.y - v_dim.z * (1.0 - go)) * 1.7) / (rh * mix(0.62, 0.3, go));
+			float b = smoothstep(0.24 + aa, 0.0, abs(length(c) - 0.8)) * (1.0 - go) * step(rh, v_dim.z);
+			col += glow_color * b * energy;
+			alpha = max(alpha, b * 0.6);
 		}
 	}
 	ALBEDO = col;

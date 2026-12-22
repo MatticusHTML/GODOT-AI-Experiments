@@ -1,6 +1,6 @@
 class_name ShipDamage
 extends Node
-## Battle damage on the hero ships (Zuzu, Byte and Redline). Four looks, by how much health is left:
+## Battle damage on the hero ships (Zuzu, Byte, Redline and Typo). Four looks, by how much health is left:
 ##   100 to 75  the normal ship        50 to 25  torn open: holes, sparks, smoke, loose cables
 ##    75 to 50  scuffed and scorched   25 to 0   barely flying: parts missing, fire, sputtering engines
 ## The pieces that change come from assets/ships3d/damage/<id>_dmg1..3.glb (made by tools/blender/damage/damage_ships.py):
@@ -8,10 +8,10 @@ extends Node
 ##   DMG_At_<part>_*  extra parts that hang on a moving part           Smoke_*, Spark_*, Fire_*  where the effects go
 ## It can go both ways: heal the ship and the older look comes back.
 
-const SHIPS := ["zuzu", "pixel", "rhys"]
+const SHIPS := ["zuzu", "pixel", "rhys", "typo"]
 const DIR := "res://assets/ships3d/damage/"
 const SPUTTER := [0.0, 0.08, 0.3, 0.6]                  # how badly the engine flames cut out
-const LOST := {"zuzu": {3: ["Tail3_Seg4"]}}              # parts that are shot off (with everything hanging on them)
+const LOST := {"zuzu": {3: ["Tail3_Seg4"]}, "typo": {3: ["FX_Flame_L", "Engine_Glow_L"]}}              # parts that are shot off (with everything hanging on them)
 const FACE := [Color(0.3, 1.0, 0.45), Color(0.55, 1.0, 0.35), Color(1.0, 0.72, 0.15), Color(1.0, 0.25, 0.15)]
 ## Where Zuzu's bowl leaks (directions from the middle of the bowl; the cracks are in fishbowl_glass.gdshader).
 const LEAKS := {2: [Vector3(-0.62, 0.45, 0.45)], 3: [Vector3(0.12, 0.25, 0.96), Vector3(-0.62, 0.45, 0.45)]}

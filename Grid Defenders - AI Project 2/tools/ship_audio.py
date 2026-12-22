@@ -25,6 +25,8 @@ FX = {
              "volume=0.8[r];[d][r]amix=inputs=2:weights='0.7 0.6':normalize=0,acrusher=bits=12:mix=0.25",
     # soft machine shimmer: a light chorus and a short slap echo
     "synth": "chorus=0.6:0.9:40|55:0.35|0.3:0.25|0.35:1.5|2.1,aecho=0.8:0.5:35:0.22",
+    "typo": "asplit[d][w];[w]afftfilt=real='hypot(re,im)*cos(0)':imag='hypot(re,im)*sin(0)':win_size=256:overlap=0.75,"
+            "volume=0.8[r];[d][r]amix=inputs=2:weights='0.85 0.35':normalize=0,aecho=0.8:0.4:22:0.2",
     # glassy, ringing space for the crystal being
     "crystal": "chorus=0.5:0.9:25|35:0.4|0.35:0.6|0.8:3|3.7,aecho=0.85:0.6:70|140|210:0.35|0.25|0.15",
 }

@@ -323,6 +323,25 @@
       "null_sight": "Cold minds that hear no music. How sad. How brief.",
       "trash_brood": "You came to feast. You will find only stars and fire.",
       "trash_null": "You calculate everything. Except poetry. And lasers."
+    },
+    "typo": {
+      "start": "Typo is here. I checked my ship for mistakes. I found eleven. I like all of them.",
+      "warn": "There are many of them. I used to be one of them. Please be careful.",
+      "kill": "I stopped one. [pause] I am sorry. I will write that down too.",
+      "tail": "Something is behind me. It is not being polite. Lead, could you help, please?",
+      "hurry": "It is still behind me. I do not want to be deleted. Please hurry.",
+      "saved": "You came back for me. [pause] I am adding you to my list of things I like.",
+      "nice": "That was very good, Lead. I found no mistakes in it. I looked twice.",
+      "lead_hurt": "Lead, your shield is low. I would like you to keep existing.",
+      "retreat": "My ship has too many holes. The flower is fine. I am going home now.",
+      "boss": "That one is very large. I have no word for it. The word may be: no.",
+      "win": "We won. Is this the part where we feel happy? [pause] I think I have it.",
+      "lead_down": "Lead? Lead, please answer. [pause] Everyone, go home. I will count us.",
+      "takeoff": "Typo is leaving the ground. The flower is buckled in. So am I.",
+      "brood_sight": "They are only hungry. I am sorry that they are hungry at us.",
+      "null_sight": "I know those ships. I had the same paint once. White is better.",
+      "trash_brood": "Please stop eating things. Thank you.",
+      "trash_null": "You told me I was an error. I looked it up. You spelled it wrong."
     }
   },
   "speakers": {

@@ -150,3 +150,14 @@ No paid calls. No ElevenLabs credits and no OpenAI images were used.
 
 - About **11 cents** for the damage textures and **63 cents** for the pilots (estimates from the token counts), plus about a cent
   to have the 16 voice lines transcribed as a check. The pilot calls are in `design/new_pilots/spend_log.txt`.
+
+## Round 12 (2026-12-22): Typo joins the game
+
+| What | Route | Amount |
+|---|---|---|
+| Hand-brushed white paint and the painted dandelion (high quality, gpt-image-2.6-sunburst) | OpenAI images API | **2 calls**, 244 input + 3,512 output tokens, no redos |
+| 17 radio lines (eleven_v4) | ElevenLabs API | **17 lines**, 1,119 characters (about 560 credits) |
+| Typo's ship, its three damaged versions | Blender | no cost |
+
+- About **11 cents** for the images (estimate from the token counts), plus about a cent to have the 17 lines transcribed as a check.
+  The image calls are in `design/typo/spend_log.txt`, the voice lines in `design/spend_log.txt`.

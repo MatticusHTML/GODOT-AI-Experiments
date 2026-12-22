@@ -253,6 +253,10 @@ func _build_weapon_sfx() -> void:
 	_sfx["w_nine"] = _wav(_layer(_tone(0.3, 300.0, 640.0, 0, 0.0, 3.5, 0.0, 0.0, 30.0), _tone(0.3, 600.0, 1280.0, 0, 0.0, 5.0, 0.0, 0.0, 30.0), 0.35))
 	# Wobble: a little "bloop"
 	_sfx["w_zuzu"] = _wav(_tone(0.1, 330.0, 980.0, 0, 0.0, 3.5, 0.0, 0.0, 200.0))
+	# Typo: a soft blip played backward, "bwip"
+	var undo := _layer(_tone(0.12, 520.0, 1180.0, 0, 0.0, 3.0, 0.0, 0.0, 200.0), _tone(0.12, 1040.0, 2360.0, 0, 0.0, 4.0, 0.0, 0.0, 200.0), 0.35)
+	undo.reverse()
+	_sfx["w_typo"] = _wav(undo)
 	# Redline: a crisp, fast "pyew"
 	_sfx["w_rhys"] = _wav(_layer(_tone(0.13, 3400.0, 480.0, 2, 0.0, 7.0, 0.0, 0.0, 400.0), _tone(0.13, 1700.0, 240.0, 1, 0.0, 8.0), 0.3))
 	# Prism: three quick notes going up

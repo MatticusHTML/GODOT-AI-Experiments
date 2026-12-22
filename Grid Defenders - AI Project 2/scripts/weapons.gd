@@ -1,7 +1,7 @@
 class_name Weapons
 extends RefCounted
 ## Every pilot's own weapon: what the shots look like, how they fly, how they are fired and how hard they hit.
-## All 16 are in TABLE, keyed by pilot id. The mission and free fly use it like this:
+## All 17 are in TABLE, keyed by pilot id. The mission and free fly use it like this:
 ##   var gun := Weapons.Gun.new(pilot_id, ship)           one per ship (pass true as third argument for a wingman)
 ##   for s in gun.step(delta, trigger_held, fire_gap):     every frame; gives the shots that leave the gun this frame
 ##       lasers.append(gun.launch(world, s, aim, carry, owner))
@@ -34,6 +34,7 @@ extends RefCounted
 ##   spin, tumble         roll around the flight line / tumble end over end (radians a second)
 ##   grow [start, per second, max]   scale over time (ring pulses, bubbles)
 ##   accel [start speed, gain per second]   rockets start slow
+##   stun                 seconds an enemy that was hit cannot fire (bosses shrug it off)
 ##   homing               how hard the shot steers at the nearest enemy in front of it
 ##   trail                seconds between smoke puffs left behind
 ##   sfx, vol, pitches    sound name in audio.gd, volume, and a pitch per shot of a burst
@@ -110,6 +111,10 @@ const TABLE := {
 		"shape": "shard", "pattern": "alt", "n": 1, "burst": 3, "burst_gap": 0.06, "dmg": 1, "rate": 1.5, "speed": 265.0,
 		"pierce": 1, "spin": 3.0, "sfx": "w_selk", "vol": -12.0, "pitches": [1.0, 1.26, 1.5],
 		"flash": 0.9, "boom": "ring", "wing_n": 1, "wing_burst": 3},
+	"typo": {"name": "Undo", "blurb": "Paired pulses that switch a ship's guns off for a moment. It is very sorry about it.",
+		"c1": Color("#9fdcff"), "c2": Color("#ffffff"), "edge": Color("#14305c"),
+		"look": "undo", "pattern": "twin", "n": 2, "dmg": 1, "rate": 1.15, "speed": 255.0, "size": 0.72,
+		"stun": 1.6, "sfx": "w_typo", "vol": -11.0, "wing_n": 2},
 }
 
 ## What a pilot with no entry fires: the old green twin laser.
@@ -446,6 +451,8 @@ static func impact(world: Node, l: Dictionary, e: Dictionary, enemies: Array, hu
 		ShotFX.impact(world, w, on_path.lerp(center, 0.5) - l.dir * e.radius * 0.5, l.dir, size, e.node)
 	else:
 		_boom(world, w, at, size)
+	if w.has("stun") and e.has("fire_t"):
+		e.fire_t = maxf(e.fire_t, float(w.stun))
 	if w.has("splash"):
 		var left: int = w.splash[2]
 		for o in enemies:

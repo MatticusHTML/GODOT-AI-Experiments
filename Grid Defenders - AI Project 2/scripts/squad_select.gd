@@ -11,7 +11,7 @@ const SLOT_NAMES := ["COMMANDER", "ALLY 1", "ALLY 2", "ALLY 3"]
 const GOLD := Color(1.0, 0.8, 0.2)
 const CYAN := Color(0.3, 0.88, 1.0)
 const GREEN := Color(0.35, 1.0, 0.55)
-const TILE := 100.0
+const TILE := 82.0
 const RIGHT_X := 500.0
 const VIEW_SIZE := Vector2(400, 244)
 
@@ -106,11 +106,11 @@ static func _fit(l: Label, width: float) -> void:
 	l.add_theme_font_size_override("font_size", fs)
 
 
-# ---------------------------------------------------------------- the 16 portraits
+# ---------------------------------------------------------------- the portraits
 
 func _build_grid() -> void:
 	var grid := GridContainer.new()
-	grid.columns = 4
+	grid.columns = 5              # room for 20 pilots
 	grid.position = Vector2(36, 96)
 	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	grid.add_theme_constant_override("h_separation", 8)

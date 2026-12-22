@@ -1,5 +1,5 @@
 extends Control
-## The 16-character selector: browse every pilot, hear both voice lines, see their ship,
+## The character selector: browse every pilot, hear both voice lines, see their ship,
 ## and star the ones you like (the stars are saved, and "Copy picks" puts the list on the clipboard).
 
 var grid: GridContainer
@@ -40,7 +40,7 @@ func _ready() -> void:
 	add_child(count_label)
 
 	grid = GridContainer.new()
-	grid.columns = 4
+	grid.columns = 5              # room for 20 pilots
 	grid.position = Vector2(36, 100)
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
@@ -69,7 +69,7 @@ func _ready() -> void:
 
 func _make_tile(c: Dictionary) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(128, 136)
+	b.custom_minimum_size = Vector2(100, 132)
 	b.focus_mode = Control.FOCUS_ALL
 	var col := Color(c.color)
 	b.add_theme_stylebox_override("normal", UI.box(Color(0.06, 0.07, 0.12, 0.9), Color(col, 0.25), 2, 6))
@@ -77,18 +77,20 @@ func _make_tile(c: Dictionary) -> Button:
 	b.add_theme_stylebox_override("focus", UI.box(Color(0.1, 0.12, 0.2, 0.95), col, 3, 6))
 	b.add_theme_stylebox_override("pressed", UI.box(Color(0.1, 0.12, 0.2, 0.95), col, 3, 6))
 	var pic := UI.texture_rect(Game.portrait(c.id))
-	pic.position = Vector2(14, 6)
-	pic.size = Vector2(100, 100)
+	pic.position = Vector2(4, 6)
+	pic.size = Vector2(92, 92)
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(pic)
 	var nm := UI.label(c.callsign.to_upper(), 13, col, true)
 	nm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nm.position = Vector2(0, 110)
-	nm.size = Vector2(128, 20)
+	nm.position = Vector2(0, 104)
+	nm.size = Vector2(100, 20)
+	nm.clip_text = true
+	nm.add_theme_font_size_override("font_size", 10 if str(c.callsign).length() > 10 else (11 if str(c.callsign).length() > 9 else 13))
 	nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(nm)
 	var star := UI.label("", 22, Color(1.0, 0.85, 0.3), true, 5, Color.BLACK)
-	star.position = Vector2(100, 0)
+	star.position = Vector2(74, 0)
 	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(star)
 	b.set_meta("star", star)

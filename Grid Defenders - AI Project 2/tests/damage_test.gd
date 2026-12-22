@@ -1,6 +1,6 @@
 extends SceneTree
 ## Battle damage on a hero ship, in the real mission: the look follows the health bar down and back up, for you and for
-## wingmen, and leaves nothing behind. SHIP = zuzu, pixel or rhys, MISSION = 1 or 2, PICTURES = folder for pictures.
+## wingmen, and leaves nothing behind. SHIP = zuzu, pixel, rhys or typo, MISSION = 1 or 2, PICTURES = folder for pictures.
 var fails := 0
 var pics := OS.get_environment("PICTURES")
 
@@ -84,7 +84,7 @@ func _run() -> void:
 	await create_timer(0.2).timeout
 	for w in ms.wingmen:
 		var d = w.node.get_node_or_null("ShipDamage")
-		if w.id in ["zuzu", "pixel", "rhys"]:
+		if w.id in ["zuzu", "pixel", "rhys", "typo"]:
 			check(d != null and d.stage == 3, "wingman %s shows look 3 at 20%%" % w.id)
 		else:
 			check(d == null, "wingman %s has no damage looks and is fine" % w.id)

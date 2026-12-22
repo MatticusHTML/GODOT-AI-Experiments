@@ -167,7 +167,7 @@ func _run() -> void:
 			u[p] = true
 		if sq.picks.count(sq.picks[0]) != 1 or not sq._complete() or sq.picks[0] != "ylva":
 			check(false, "random gave a bad squad " + str(sq.picks))
-	check(u.size() == 16, "random reaches every pilot")
+	check(u.size() == 17, "random reaches every pilot")
 	sq.clear_all()
 	await wait()
 	sq.tiles["pixel"].grab_focus()

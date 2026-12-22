@@ -1,6 +1,6 @@
 """Damaged versions of the hero ships, made from the finished models in assets/ships3d.
 
-  blender -b --factory-startup --python damage_ships.py -- --ship rhys|pixel|zuzu --stage 1|2|3 --game <game folder> --out <folder> [--size 1024]
+  blender -b --factory-startup --python damage_ships.py -- --ship rhys|pixel|zuzu|typo --stage 1|2|3 --game <game folder> --out <folder> [--size 1024]
 
 Stage 1 = 75 to 50 health (scuffed), 2 = 50 to 25 (torn), 3 = under 25 (barely flying).
 Each ship has a list of hits. A hit grows from stage to stage, so the ship keeps its old wounds as it gets worse:
@@ -52,6 +52,17 @@ SHIPS = {
         H((-0.50, 1.35, 0.55), (0.0, 0.0, 0.0), (0.22, 0.42, 0.62)),
         H((-0.55, -1.5, 0.62), (0.0, 0.0, 0.0), (0.0, 0.30, 0.55)),
         H((0.10, 0.10, -0.76), (0.0, 0.0, 0.0), (0.0, 0.25, 0.40)),
+    ]),
+    # Typo's white paint comes off and the black glass Null fighter underneath shows again. "spare": the painted
+    # dandelions (x, y, z, radius) never get a scratch.
+    "typo": dict(hull=["Body"], wear=(0.34, 0.52, 0.80), thick=0.03, flat=False, under=(0.010, 0.012, 0.024), spare=[(-1.02, -0.66, 0.03, 0.46), (0.48, -0.62, 0.33, 0.33), (-0.48, -0.62, 0.33, 0.33)], hits=[
+        H((-0.24, -1.32, 0.40), (0.09, 0.16, 0.24), (0.34, 0.55, 0.80)),
+        H((0.84, -0.50, 0.10), (0.09, 0.18, 0.28), (0.34, 0.52, 0.75)),
+        H((2.02, -1.38, -0.13), (0.10, 0.32, 0.60), (0.32, 0.60, 0.95), True),
+        H((-0.87, -1.80, 1.16), (0.0, 0.26, 0.50), (0.20, 0.45, 0.70), True),
+        H((0.10, 1.62, 0.10), (0.0, 0.05, 0.10), (0.22, 0.42, 0.62)),
+        H((-0.42, 0.36, 0.20), (0.0, 0.08, 0.13), (0.16, 0.30, 0.42)),
+        H((-1.72, -1.28, -0.08), (0.0, 0.07, 0.13), (0.16, 0.28, 0.40)),
     ]),
 }
 CFG = SHIPS[SHIP]
@@ -170,8 +181,15 @@ def bake_paint():
     patch = smooth(nz(1.7, 3.0), 0.60 - 0.28 * wear, 0.70 - 0.22 * wear)
     chips = smooth(m("MULTIPLY_ADD", fine, 0.5, m("MULTIPLY", nz(2.6, 4.0), 0.5)), 0.63 - 0.10 * wear, 0.645 - 0.10 * wear)
     worn = m("MAXIMUM", m("MULTIPLY", scr, patch), chips)
+    if CFG.get("under"): worn = m("MAXIMUM", worn, smooth(nz(2.3, 7.0, 0.68), 0.64 - 0.15 * wear, 0.65 - 0.15 * wear))      # whole flakes of paint
+    near = bare                                   # bare metal right at a wound
     bare = m("MAXIMUM", bare, m("MULTIPLY", worn, 0.9))
     metal_tex = box_tex("burnt", 0.85)
+    if CFG.get("under"): metal_tex = mix(smooth(near, 0.75, 1.0), mix(smooth(nz(3.0, 2.0), 0.4, 0.6), CFG["under"], tuple(c * 2.6 for c in CFG["under"])), metal_tex)
+    for x_, y_, z_, r_ in CFG.get("spare", []):
+        dn = node("ShaderNodeVectorMath", operation="DISTANCE"); L.new(pos, dn.inputs[0]); dn.inputs[1].default_value = (x_, y_, z_)
+        keep = smooth(dn.outputs["Value"], r_ * 0.86, r_ * 1.12)
+        bare, burn = m("MULTIPLY", bare, keep), m("MULTIPLY", burn, m("MULTIPLY_ADD", keep, 0.8, 0.2))
     grime = smooth(nz(2.2, 7.0, 0.65), 0.40, 0.80)
     col = mix(m("MULTIPLY", grime, 0.25 + 0.5 * wear), base, mix(1.0, base, (0.34, 0.31, 0.30), "MULTIPLY"))
     col = mix(bare, col, metal_tex)
@@ -443,12 +461,12 @@ for i, h in enumerate(HITS):
         for k in range({1: 0, 2: 1, 3: 3}[STAGE] if h["tear"] > 0.12 or SHIP == "zuzu" else 0):
             st = spot + Vector([random.uniform(-.35, .35) * (0.10 if h["gone"] else h["tear"]) for _ in range(3)]) - outd * 0.03
             cable(st, outd, random.uniform(0.35, 0.6) * (0.7 if SHIP == "zuzu" else 1.0), 0.014 if SHIP != "zuzu" else 0.011, i + k)
-want = {"rhys": [0, 1, 3], "pixel": [0, 3, 4], "zuzu": [1, 0, 4]}[SHIP]
+want = {"typo": [0, 1, 2], "rhys": [0, 1, 3], "pixel": [0, 3, 4], "zuzu": [1, 0, 4]}[SHIP]
 for i, k in enumerate(want[:STAGE]): mark("Smoke", HITS[k]["pos"], i + 1)
 if STAGE >= 2:
-    for i, k in enumerate({"rhys": [0, 2, 3], "pixel": [1, 5, 4], "zuzu": [1, 3, 4]}[SHIP][:STAGE]): mark("Spark", HITS[k]["pos"], i + 1)
+    for i, k in enumerate({"typo": [1, 5, 3], "rhys": [0, 2, 3], "pixel": [1, 5, 4], "zuzu": [1, 3, 4]}[SHIP][:STAGE]): mark("Spark", HITS[k]["pos"], i + 1)
 if STAGE == 3:
-    for i, k in enumerate({"rhys": [1, 0], "pixel": [0, 1], "zuzu": [0, 1]}[SHIP]): mark("Fire", HITS[k]["pos"], i + 1)
+    for i, k in enumerate({"typo": [0, 1], "rhys": [1, 0], "pixel": [0, 1], "zuzu": [0, 1]}[SHIP]): mark("Fire", HITS[k]["pos"], i + 1)
 
 if SHIP == "zuzu":
     # a sticking plaster on the cracked bowl (two at the end). Bowl radius is 0.95 in the ship's own units.
@@ -491,6 +509,69 @@ if SHIP == "zuzu":
         for v in bm.verts: v[lay] = (0.8, 0.8, 0.8, 1)
         bm.normal_update(); box_uv(bm, Matrix.Identity(4), 3.0)
         ob = new_obj("DMG_At_Tail3_Seg3_cap", bm, [M_IN], Matrix.Identity(4)); ob.parent = None; ob.matrix_world = Matrix.Identity(4); made.append(ob)
+
+if SHIP == "typo":
+    from mathutils.bvhtree import BVHTree
+    yellow, pad = plain("DMG_Plaster", (0.86, 0.50, 0.03), 0.75), plain("DMG_PlasterPad", (0.95, 0.66, 0.14), 0.9)
+    lit = plain("DMG_GlassCrack", (0.75, 0.90, 1.0), 0.4, 0.0, 0.5)
+    tree = BVHTree.FromObject(hulls[0], bpy.context.evaluated_depsgraph_get()); to_w = hulls[0].matrix_world; to_l = to_w.inverted()
+    def surf(o, d):
+        h, _, _, _ = tree.ray_cast(to_l @ (o + d * 0.4), (to_l.to_3x3() @ -d).normalized()); return to_w @ h if h else None
+    def plaster(at, direction, along, name, L_=0.20, W_=0.058, like=None, on=surf, lift=0.012):
+        """A sticking plaster laid over whatever is there (it bridges holes)."""
+        d = Vector(direction).normalized(); x = Vector(along); x = (x - d * x.dot(d)).normalized(); y = d.cross(x); at = Vector(at)
+        bm = bmesh.new(); nu, nv = 22, 6; grid = []; last = at
+        for i in range(nu + 1):
+            u = (i / nu * 2 - 1) * L_; ex = max(0.0, abs(u) - (L_ - W_)) / W_; half = W_ * math.sqrt(max(0.03, 1 - ex * ex)); row = []
+            for j in range(nv + 1):
+                t = j / nv * 2 - 1; o = at + x * u + y * t * half; h = on(o, d)
+                if h is None or abs((h - o).dot(d)) > 0.12: h = o + d * (last - o).dot(d)
+                last = h
+                row.append(bm.verts.new(h + d * (lift * (1 - 0.7 * abs(t) ** 4) + (0.5 * lift if abs(u) < L_ * 0.32 and abs(t) < 0.8 else 0))))
+            grid.append(row)
+        for i in range(nu):
+            for j in range(nv):
+                f = bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1])); f.smooth = True
+                f.material_index = 1 if abs((i + 0.5) / nu * 2 - 1) < 0.32 and 0 < j < nv - 1 else 0
+        bm.normal_update()
+        if sum(f.normal.dot(d) for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+        ob = new_obj(name, bm, [yellow, pad], Matrix.Identity(4)); made.append(ob); return ob
+    plaster((0.17, -1.28, 0.40), (0.35, 0, 1.0), (0.5, 1, 0), "DMG_PlasterA")
+    if STAGE >= 2:
+        plaster((-1.42, -0.98, 0.0), (0, 0, 1), (1, -0.6, 0), "DMG_PlasterB")
+        plaster((0.0, -0.80, 0.53), (0, 0, 1), (1, 0.5, 0), "DMG_PlasterC", 0.22)
+    if STAGE == 3:
+        plaster((0.0, -0.80, 0.545), (0, 0, 1), (1, -0.5, 0), "DMG_PlasterD", 0.22)
+        plaster((1.12, -0.98, 0.03), (0, 0, 1), (1, 0.35, 0), "DMG_PlasterE", 0.18)
+    # cracks across the canopy
+    glass = bpy.data.objects["Canopy_Glass"]; gtree = BVHTree.FromObject(glass, bpy.context.evaluated_depsgraph_get()); gl = glass.matrix_world.inverted()
+    def crack(at, d, n, reach):
+        at, d = Vector(at), Vector(d).normalized(); x = d.orthogonal().normalized(); y = d.cross(x)
+        for k in range(n):
+            a = math.tau * k / n + random.uniform(-0.25, 0.25); q = at.copy(); pts = []
+            for j in range(7):
+                h, _, _, _ = gtree.ray_cast(gl @ (q + d * 0.5), -d)
+                if h is None or ((glass.matrix_world @ h) - at).length > reach * 1.5: break
+                pts.append(glass.matrix_world @ h + d * 0.004)
+                a += random.uniform(-0.55, 0.55); q += (x * math.cos(a) + y * math.sin(a)) * reach * random.uniform(0.6, 1.2) / 6
+            if len(pts) > 2: made.append(new_obj(f"DMG_Crack_{len(made)}", tube(pts, 0.0036, None, "", seg=4), [lit], Matrix.Identity(4)))
+    if STAGE >= 2: crack((0.20, 0.12, 0.62), (1, 0, 0.45), 7, 0.24)
+    if STAGE == 3: crack((-0.16, 0.45, 0.60), (-1, 0.3, 0.6), 8, 0.28); crack((0.10, -0.32, 0.72), (0.3, -1, 1.2), 7, 0.24)
+    # Typo's eyes: brave, then worried, then one of them is failing
+    eyes = bpy.data.objects["Typo_Eyes"]
+    for v in eyes.data.vertices:
+        s_ = 1 if v.co.x > 0 else -1; dx, dz = v.co.x * s_ - 0.060, v.co.z
+        if STAGE >= 2: v.co.y += 0.004
+        if STAGE == 2: v.co.z = min(dz, 0.007 - 0.55 * dx)                       # lids slope down toward the outside: worried
+        if STAGE == 3: v.co.z = max(-0.006, min(0.006, dz)) if s_ < 0 else dz * 1.28; v.co.x = v.co.x if s_ < 0 else s_ * (0.060 + dx * 1.28)
+    if STAGE >= 2: made.append(eyes)
+    # and one more plaster for the head
+    if STAGE == 3:
+        hd = bpy.data.objects["Typo_Head"]; ht = BVHTree.FromObject(hd, bpy.context.evaluated_depsgraph_get())
+        def onhead(o, d): h, _, _, _ = ht.ray_cast(o + d * 0.3, -d); return h
+        for n_, d_, al in (("A", (0.35, -0.8, 0.75), (1, 0, 0.5)), ("B", (-0.62, 0.55, 0.70), (0.8, 0.6, 0.1))):
+            d_ = Vector(d_).normalized(); ob = plaster(d_ * 0.12, d_, al, f"DMG_At_Typo_Head_{n_}", 0.066, 0.021, on=onhead, lift=0.005)
+            ob.parent = None; ob.matrix_world = Matrix.Identity(4)
 
 # export only what changed
 bpy.ops.object.select_all(action="DESELECT")

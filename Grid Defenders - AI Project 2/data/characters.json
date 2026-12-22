@@ -414,5 +414,46 @@
       "colors": ["#a8dadc", "#e0fbfc"],
       "prompt": "a translucent ice-blue crystal spacecraft shaped like a tuning fork with two long prongs, a glowing resonant core at the base, faceted surfaces refracting light"
     }
+  },
+  {
+    "id": "typo",
+    "name": "Unit 0417",
+    "callsign": "Typo",
+    "species": "Null Concord machine (retired)",
+    "role": "Saboteur",
+    "type": "The Error",
+    "personality": "Shy, literal and very new at having feelings. It keeps a list of things it likes. So far the list is: rain sounds, the color yellow, and all of you.",
+    "background": "Built by the Null Concord to delete mistakes. One day it was handed a dandelion and could not find the mistake. It asked a question about that, and was marked for deletion itself.",
+    "lines": [
+      "I was going to be deleted for asking a question. [pause] The question was: why?",
+      "I have disabled their engines. [pause] I also left them a note. It says sorry."
+    ],
+    "voice": {
+      "id": "QSCcEBNay7IKB5siwyGl",
+      "note": "small, quiet, careful and a little synthetic",
+      "fx": "typo"
+    },
+    "color": "#e8ecf4",
+    "portrait": "a small shy robot pilot with a smooth matte white egg-shaped head, one dark glossy face panel with two soft round pale blue glowing eyes, a hairline crack across the forehead repaired with a yellow sticking plaster, a plain black angular machine collar with a tiny real dandelion tucked into it",
+    "ship": {
+      "name": "Strikethrough",
+      "class": "Stealth saboteur",
+      "stats": {
+        "armor": 2,
+        "speed": 4,
+        "handling": 3,
+        "firepower": 3
+      },
+      "weapon": {
+        "name": "Undo",
+        "description": "Paired pulses that switch a ship's guns off for a moment. It is very sorry about it."
+      },
+      "description": "A black glass Null fighter that has been painted white by hand. It missed some spots. The dandelions are its own work.",
+      "colors": [
+        "#e8ecf4",
+        "#1b1e28"
+      ],
+      "prompt": "a small angular faceted stealth fighter made of black glass, hand-painted white with visible brush strokes and missed patches, one bright yellow painted flower on the side, soft pale blue engine glow"
+    }
   }
 ]

@@ -7,7 +7,7 @@ extends RefCounted
 const ARCHETYPE := {
 	"ines": "wedge", "juno": "dart", "ozzo": "slab", "pixel": "cube", "sefa": "bubble", "vexra": "crescent",
 	"hattie": "vintage", "tomas": "flat", "ylva": "bomber", "nine": "ring", "zuzu": "bubble", "rhys": "needle",
-	"priya": "wedge", "grek": "slab", "mars": "spiky", "selk": "fork",
+	"priya": "wedge", "grek": "slab", "mars": "spiky", "selk": "fork", "typo": "dart",
 }
 
 

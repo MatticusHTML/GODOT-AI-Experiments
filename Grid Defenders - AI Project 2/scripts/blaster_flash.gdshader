@@ -5,7 +5,7 @@ render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shado
 
 #include "res://scripts/blaster_common.gdshaderinc"
 
-uniform int kind = 0;                      // 0 = sharp flare (Redline), 1 = pixels (Byte), 2 = bubbly ring (Zuzu)
+uniform int kind = 0;                      // 0 = sharp flare (Redline), 1 = pixels (Byte), 2 = bubbly ring (Zuzu), 3 = a ring that closes instead of opening (Typo)
 uniform bool hit = false;                  // false = at the muzzle, true = where it lands (adds the shockwave)
 uniform vec3 core_color : source_color = vec3(1.0);
 uniform vec3 glow_color : source_color = vec3(1.0, 0.2, 0.2);
@@ -44,6 +44,9 @@ void fragment() {
 		spikes += smoothstep(0.04, 0.0, abs(p.x)) * pow(max(0.0, 1.0 - abs(p.y) * 1.8), 1.5) * 0.7;
 	} else if (kind == 1) {
 		spikes = step(min(abs(p.x), abs(p.y)), 0.1) * step(d, 0.9) * step(0.35, hash2(floor(v_p * 7.0) + seed * 40.0 + floor(age * 4.0)));
+	} else if (kind == 3) {
+		// everything runs backward: the ring shrinks in
+		spikes = smoothstep(0.09, 0.0, abs(d - mix(0.85, 0.15, age))) * 0.9;
 	} else {
 		float k = 0.5 + 0.5 * sin(ang * 5.0 + seed * 40.0) * sin(ang * 3.0 - seed * 17.0);
 		spikes = pow(max(0.0, 1.0 - d / (0.35 + 0.5 * k)), 2.0);
@@ -58,7 +61,7 @@ void fragment() {
 	if (hit) {
 		// the shockwave: a hairline ring that races out and thins away
 		float open = 1.0 - pow(1.0 - age, 2.5);
-		float rr = mix(0.12, 0.9, open);
+		float rr = kind == 3 ? mix(0.9, 0.05, open) : mix(0.12, 0.9, open);
 		float w = mix(0.1, 0.025, open);
 		float ring = smoothstep(w, 0.0, abs((kind == 1 ? max(abs(v_p.x), abs(v_p.y)) : length(v_p)) - rr)) * left;
 		if (kind == 1) {

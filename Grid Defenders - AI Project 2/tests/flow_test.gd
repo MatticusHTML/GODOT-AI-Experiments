@@ -23,7 +23,7 @@ func check(ok: bool, what: String) -> void:
 func _run() -> void:
 	await create_timer(0.3).timeout
 	var game := root.get_node("Game")
-	check(game.characters.size() == 16, "16 characters loaded")
+	check(game.characters.size() == 17, "17 characters loaded")
 	var missing := []
 	for c in game.characters:
 		for n in [1, 2]:
@@ -95,7 +95,7 @@ func _run() -> void:
 		if power < 1.4 or power > 2.2:
 			bad_weapons.append("%s damage per fire gap is %.2f (the old twin laser was 2)" % [c.id, power])
 		wship.free()
-	check(bad_weapons.is_empty() and weapon_names.size() == 16, "all 16 pilots have their own weapon: named, with a sound, builds its shots, fair damage " + str(bad_weapons))
+	check(bad_weapons.is_empty() and weapon_names.size() == 17, "all 17 pilots have their own weapon: named, with a sound, builds its shots, fair damage " + str(bad_weapons))
 
 	# an old save that remembers another menu design, and the old flip keys, must not bring that design back
 	game.save_settings()
@@ -123,7 +123,7 @@ func _run() -> void:
 
 	change_scene_to_file("res://scenes/roster.tscn")
 	await frames(10)
-	check(current_scene.tiles.size() == 16, "roster shows 16 pilots")
+	check(current_scene.tiles.size() == 17, "roster shows 17 pilots")
 
 	game.unlocked = 1
 	change_scene_to_file("res://scenes/briefing.tscn")
@@ -154,7 +154,7 @@ func _run() -> void:
 	for m in [1, 2]:
 		game.mission_id = m
 		if m == 2:
-			game.set_squad("juno", ["ines", "ozzo", "vexra"])
+			game.set_squad("typo", ["ines", "ozzo", "vexra"])
 		change_scene_to_file("res://scenes/mission.tscn")
 		await frames(5)
 		var ms := current_scene
