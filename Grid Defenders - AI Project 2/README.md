@@ -25,18 +25,27 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
 - **Pilot Roster** (from the main menu): all 16 pilots with portrait, personality type, personality, background,
   both voice lines (press 1 and 2 to hear them), and their ship. Star the ones you like; "Copy picks" copies the list.
 - **Pick-8 sheet** outside the game: open `design/CHARACTERS.html` in your browser. Tick 8, then "Copy my picks".
-- **Mission 1: Earthfall.** Starts with a takeoff from the Grid base on Earth: the squad lifts off its launch pads
-  and climbs into the sky. Then you fight the **Vhorr Brood** (living alien ships) over fields, lakes and clouds:
+- **Mission 1: Earthfall.** Starts high up on the **Grid Defenders tower**: a guarded headquarters over the city, where
+  the four ships sit in clamps on top of pillars 90 m above the street and dive off the edge. Then you fight the
+  **Vhorr Brood** (living alien ships) along a city avenue, over suburbs, farmland and a river, and into a second city:
   swarms, dive-bombing dragonflies, acid spitters, a Broodmaw carrier that hatches more of them, crawling ground
   beasts, spore towers, bone spires to dodge, and their flying queen, the **Hive Tyrant** (shoot its 4 glowing sacs).
-- **Mission 2: Reclaim the Moon.** Takeoff from the deck of the carrier Bastion, then take the Moon back from the
+- **Mission 2: Reclaim the Moon.** Takeoff from the deck of the carrier Bastion, high over the
+  craters, then take the Moon back from the
   **Null Concord** (black glass machines with red eyes): cube swarms, snipers, a Monolith carrier, hover tanks,
   tripod walkers, laser gates you fly through, and **the Arbiter** (shoot its 4 red cores). Unlocks after Mission 1.
+- **Buildings break (both missions):** shoot a building, crash into one or drop an enemy on one and it loses chunks; when
+  a floor has too little left to stand on, everything above it comes down. Flying into a building costs shield.
+  The aliens wreck buildings too. How tough they are: `chunk_hp` in `scripts/wreck.gd`.
+- **The new Earth and Moon:** `scripts/earth_city.gd` and `scripts/moon_scenery.gd` place everything on terrain maps in
+  `assets/land/`. The buildings are in `assets/city/` and `assets/moon/`, the tower and the carrier in `assets/hq/`. All of
+  it is built by the scripts in `tools/level_overhaul/`. They need a decent graphics card (70 to 190 frames a second at
+  1080p on an RTX 3060 Ti). To fly the older, lighter levels, start the game with `-- --old-land`.
 - **Enemy radio:** both factions break into your squad channel and taunt you. Grid Control talks you through launch,
   the ground war and the boss. Your squad talks back (and trash-talks the enemy).
 - **Overhaul Report.bat:** the big overhaul on one page: all 16 ships and 32 enemy units with their baked paint,
   Earth's new scenery, the 16 weapons, three lore ideas for every pilot, and the self-review.
-- **Earth scenery (Mission 1):** the squad flies down a valley with hills, lakes, farms, towns, a city and a highway
+- **Old Earth scenery (only with `--old-land`):** the squad flies down a valley with hills, lakes, farms, towns, a city and a highway
   with traffic (`scripts/earth_scenery.gd`). The 57 Earth models are in `assets/earth3d/` (built by
   `tools/blender/earth_props.py`, pictures in `design/earth/`).
 - **Weapons:** every pilot's ship fires its own weapon, with its own shape, color, movement, sound and hit effect
@@ -50,7 +59,7 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
   Page: `design/ab_test/index.html` (Blender scripts in `tools/blender/ab_test/`).
 - **Mission 1 Earth look test:** the same Earth with more polygons (rounded buildings and cars, leafy tree crowns, boulders,
   a 6x denser terrain) in three textured versions: A made in Blender only, B with OpenAI images, C with Pat's Stratum
-  512x pack. `Play (Earth A).bat`, `(Earth B)`, `(Earth C)` fly Mission 1 with each; `Play.bat` is unchanged. The
+  512x pack. `Play (Earth A).bat`, `(Earth B)`, `(Earth C)` fly Mission 1 with each; `Play.bat` has the new city instead. The
   Stratum pack can't be shared, so version C only works on the PC that has `assets_local/` (it is never committed).
   Code: `scripts/earth_style.gd`, `earth_terrain.gdshader`, `earth_road.gdshader`; Blender: `tools/blender/earth_test/`.
 - **Lore ideas** (not in the game yet): `design/lore/LORE_IDEAS.md`.

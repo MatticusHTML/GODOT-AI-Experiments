@@ -1,13 +1,15 @@
 class_name Intro
 extends Node
 ## The takeoff cutscene at the start of a mission.
-##   Mission 1: the squad sits on four launch pads at a Grid base on Earth, lights up, lifts off and climbs away.
+##   Mission 1: the squad rests on four pillars, 90 m up on the arms of the Grid Defenders tower. The clamps swing open, the
+##              pillars slide away, and the squad dives off the tower into the avenue (scripts/launch_tower.gd).
 ##   Mission 2: the squad sits on the deck of the carrier Bastion above the Moon, lifts off the deck and launches.
 ## Grid Control clears the launch, you say your takeoff line, a wingman says theirs. Fire, Enter or Esc skips it.
 ## Everything is placed in the mission's world; the rail starts moving partway through, so the base falls behind.
 
-const LENGTH := 9.5
-const ROLL_AT := 5.6          # the rail (and the squad) starts moving here
+var LENGTH := 9.5
+var ROLL_AT := 5.6            # the rail (and the squad) starts moving here
+var tower: LaunchTower        # Mission 1's launch site, in the new look
 
 var m: Node3D                 # the mission
 var t := 0.0
@@ -29,9 +31,24 @@ func start(mission: Node3D, layer: CanvasLayer) -> void:
 	site = Node3D.new()
 	site.name = "LaunchSite"
 	m.add_child(site)
-	if m.mission == 1:
+	if m.mission == 1 and m.new_look:
+		LENGTH = 13.5
+		ROLL_AT = 7.2
+		tower = LaunchTower.new()
+		site.add_child(tower)
+		tower.setup(m)
+	elif m.mission == 1:
 		deck_y = m.GROUND_Y + 0.9
 		_build_base()
+	elif m.new_look:
+		# the carrier Bastion (tools/level_overhaul/moon_base.py), hanging high over the Moon
+		deck_y = -3.2
+		LENGTH = 11.0
+		site.position.y = m.rail.position.y
+		var c := MeshInstance3D.new()
+		c.mesh = CityKit.prop("Carrier", "hq")
+		c.position = Vector3(0, deck_y - 0.9, 0)
+		site.add_child(c)
 	else:
 		deck_y = -3.2
 		_build_carrier()
@@ -42,6 +59,10 @@ func start(mission: Node3D, layer: CanvasLayer) -> void:
 	for s in ships:
 		var slot: Vector3 = s.slot
 		s["pad"] = Vector3(slot.x, deck_y, slot.z + 6.0)
+		if m.mission == 2 and m.new_look:
+			s.pad.y = deck_y - 0.72 - LaunchTower.ship_box(m.player_ship if s.is_player else s.node).position.y
+		if tower:
+			s.pad = tower.rest(ships.find(s), m.player_ship if s.is_player else s.node)
 		s.node.position = s.pad
 		if s.has("w"):
 			s.w.pos = s.pad
@@ -91,21 +112,30 @@ func step(delta: float) -> void:
 	t += delta
 	var ignite := smoothstep(1.0, 2.2, t)
 	var lift := smoothstep(2.2, 5.8, t)
+	if tower:
+		ignite = smoothstep(4.2, 6.2, t)
+		tower.step(t)
 	for s in ships:
 		var n: Node3D = s.node
 		var pos: Vector3 = s.pad.lerp(s.slot, lift)
 		# a little bob as the engines catch, and the ships settle into formation
 		pos.y += sin(t * 9.0 + s.slot.x) * 0.06 * ignite * (1.0 - lift)
+		if m.mission == 2 and m.new_look:        # straight up off the deck first, so no tail scrapes it when the nose rises
+			pos.y += 1.6 * smoothstep(1.0, 2.4, t) * (1.0 - lift)
+		var ship: Node3D = m.player_ship if s.is_player else n
+		if tower:
+			tower.fly(s, ships.find(s), n, ship, t, LENGTH, delta, ignite)
+			continue
 		n.position = pos
 		if s.has("w"):
 			s.w.pos = pos
-		var ship: Node3D = m.player_ship if s.is_player else n
 		ShipBuilder.set_thrust(ship, ignite * (1.0 + 0.8 * (1.0 - absf(lift - 0.5) * 2.0)) * (1.6 if rolling else 1.0))
 		ship.rotation = Vector3(0.12 * lift * (1.0 - lift) * 4.0, 0.0, 0.0)
-	if t > 1.4 and not puffed:
+	if t > (5.2 if tower else 1.4) and not puffed:
 		puffed = true
 		for s in ships:
-			FX.explode(site, s.node.global_position + Vector3(0, -0.6, 0), 0.7, Color(0.55, 0.55, 0.58))
+			if not tower:
+				FX.explode(site, s.node.global_position + Vector3(0, -0.6, 0), 0.7, Color(0.55, 0.55, 0.58))
 		Audio.play("boost", -2.0, 0.7)
 	for i in pad_lights.size():
 		var mat: StandardMaterial3D = pad_lights[i]
@@ -127,6 +157,8 @@ func finish() -> void:
 		if s.has("w"):
 			s.w.pos = s.slot
 	m.player_ship.rotation = Vector3.ZERO
+	if tower:
+		tower.stop()
 	for b in bars:
 		b.queue_free()
 	hint.queue_free()
@@ -138,6 +170,9 @@ func finish() -> void:
 
 func _place_camera() -> void:
 	var cam: Camera3D = m.cam
+	if tower:
+		tower.film(cam, t, LENGTH)
+		return
 	var g := deck_y
 	var shots: Array
 	if m.mission == 1:
@@ -146,6 +181,13 @@ func _place_camera() -> void:
 			[3.0, Vector3(18, g + 5.0, 18), Vector3(0, g + 3.0, -6)],
 			[5.4, Vector3(8, 4.0, 22), Vector3(0, 1.0, -8)],                   # crane up as they climb
 			[LENGTH, Vector3(0, 3.0, 14), Vector3(0, 1.0, -40)],               # settle into the chase view
+		]
+	elif m.new_look:
+		shots = [
+			[0.0, Vector3(-74, g + 20.0, -92), Vector3(0, g - 1.0, -6)],     # along the carrier's flank, its name lit up
+			[3.2, Vector3(-40, g + 9.0, -52), Vector3(0, g + 0.5, 2)],
+			[6.0, Vector3(-12, g + 6.0, 24), Vector3(0, 0.5, -12)],
+			[LENGTH, Vector3(0, 3.0, 14), Vector3(0, 1.0, -40)],
 		]
 	else:
 		shots = [

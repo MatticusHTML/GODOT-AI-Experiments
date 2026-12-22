@@ -66,7 +66,13 @@ var streak := 0
 var cloud_at := 0.0
 var seen: Dictionary = {}        # unit ids and kinds that appeared (for the tests)
 
-var scenery: Node               # Earth's landscape, buildings and roads (scripts/earth_scenery.gd), Mission 1 only
+var scenery: Node               # the landscape: scripts/earth_city.gd (Mission 1) or moon_scenery.gd (Mission 2); earth_scenery.gd for the old look
+var wreck: Wreck                # the buildings that can be broken, if this mission's scenery has them
+var new_look := true            # false = the older landscapes (the Earth A/B/C look test, or `-- --old-land`)
+var box_x := BOX_X              # how far you can steer to the sides (the new city avenue is wider)
+var shake := 0.0                # camera shake 0..1, from collapsing buildings
+var bump_cd := 0.0              # a moment of mercy after hitting a wall
+var crashers: Array = []        # shot-down enemy ships on their way into something: {node, vel, t}
 var intro: Intro
 var in_intro := true
 var comm: CommBox
@@ -87,6 +93,10 @@ func _ready() -> void:
 	enemy_voice = Units.SPEAKER[faction]
 	shot_color = Units.SHOT_COLOR[faction]
 	autopilot = OS.get_cmdline_user_args().has("--autopilot")
+	new_look = not OS.get_cmdline_user_args().has("--old-land") and (mission != 1 or EarthStyle.current() == "")
+	CityKit.on_earth()
+	if mission == 1 and new_look:
+		box_x = 20.0
 	god = autopilot
 	_apply_stats()
 	_build_world()
@@ -174,6 +184,8 @@ func _build_world() -> void:
 		e.ambient_light_energy = 0.6
 		sun.rotation_degrees = Vector3(-35, 30, 0)
 		sun.light_energy = 1.3
+		if new_look:
+			_vacuum(e, sun, rim)
 		ground_mat.albedo_color = Color(0.55, 0.55, 0.58)
 	else:
 		# Earth: a bright day sky with a sick green haze on the horizon where the Brood are landing
@@ -196,6 +208,8 @@ func _build_world() -> void:
 		sun.rotation_degrees = Vector3(-40, 150, 0)
 		sun.light_color = Color(1.0, 0.94, 0.82)
 		sun.light_energy = 1.35
+		if new_look:
+			_evening(e, sun, rim)
 		# fields, forests, sand and water from one noise texture
 		var g := Gradient.new()
 		g.offsets = PackedFloat32Array([0.0, 0.33, 0.38, 0.42, 0.6, 0.8, 1.0])
@@ -225,14 +239,20 @@ func _build_world() -> void:
 	ground.position = Vector3(0, GROUND_Y, -400)
 	rail.add_child(ground)
 	# Earth gets real scenery: hills, buildings, roads. It may hide or replace the flat ground.
-	if mission == 1 and ResourceLoader.exists("res://scripts/earth_scenery.gd"):
-		scenery = load("res://scripts/earth_scenery.gd").new()
+	if mission == 1:
+		scenery = load("res://scripts/earth_city.gd" if new_look else "res://scripts/earth_scenery.gd").new()
 		add_child(scenery)
 		scenery.setup(self, ground)
+	elif new_look:
+		scenery = load("res://scripts/moon_scenery.gd").new()
+		add_child(scenery)
+		scenery.setup(self, ground)
+	if scenery and "wreck" in scenery:
+		wreck = scenery.wreck
 
 	cam = Camera3D.new()
 	cam.fov = 70.0
-	cam.far = 1600.0
+	cam.far = 2600.0 if new_look else 1600.0
 	rail.add_child(cam)
 	player = Node3D.new()
 	rail.add_child(player)
@@ -243,7 +263,9 @@ func _build_world() -> void:
 		muzzle_x = clampf(absf(fx.muzzles[0].position.x - fx.muzzles[1].position.x) * 0.5, 0.35, 1.6)
 
 	_add_speed_dust()
-	if mission == 2:
+	if mission == 2 and new_look:
+		_add_earth()
+	elif mission == 2:
 		_add_stars()
 		var earth := MeshInstance3D.new()
 		var sp := SphereMesh.new()
@@ -258,6 +280,107 @@ func _build_world() -> void:
 		earth.material_override = em
 		earth.position = Vector3(-260, 150, -1100)
 		rail.add_child(earth)
+
+
+## Mission 1's light: the sun is low, so windows, signs and street lamps show, and long shadows fall across the avenue.
+func _evening(e: Environment, sun: DirectionalLight3D, rim: DirectionalLight3D) -> void:
+	var to_sun := Vector3(0.55, 0.42, -0.72).normalized()
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://scripts/dusk_sky.gdshader")
+	sm.set_shader_parameter("sun_dir", Vector3(0.55, 0.25, -0.72).normalized())
+	var sky := Sky.new()
+	sky.sky_material = sm
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
+	e.sky = sky
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	e.ambient_light_energy = 0.55
+	e.fog_light_color = Color(0.66, 0.57, 0.60)
+	e.fog_light_energy = 0.75
+	e.fog_density = 0.0007
+	e.fog_sun_scatter = 0.35
+	e.fog_aerial_perspective = 0.55
+	e.fog_sky_affect = 0.05
+	e.glow_intensity = 0.7
+	e.glow_hdr_threshold = 1.1
+	e.tonemap_exposure = 0.84
+	e.ssao_radius = 2.0
+	e.ssao_intensity = 2.0
+	e.ssr_enabled = true
+	e.ssr_max_steps = 48
+	e.ssr_fade_out = 3.0
+	sun.basis = Basis.looking_at(-to_sun, Vector3.UP)
+	sun.light_color = Color(1.0, 0.79, 0.57)
+	sun.light_energy = 2.3
+	sun.light_angular_distance = 0.6
+	sun.directional_shadow_max_distance = 480.0
+	get_viewport().mesh_lod_threshold = 2.0       # far buildings use simpler versions of themselves a little sooner
+	sun.directional_shadow_split_1 = 0.05
+	sun.directional_shadow_split_2 = 0.16
+	sun.directional_shadow_split_3 = 0.42
+	sun.directional_shadow_fade_start = 0.85
+	sun.shadow_blur = 1.0
+	rim.light_color = Color(0.6, 0.66, 1.0)
+	rim.light_energy = 0.32
+	RenderingServer.directional_shadow_atlas_set_size(4096, true)
+
+
+## Mission 2's light: one hard white sun, black shadows, and only a little light back from the ground and from Earth.
+func _vacuum(e: Environment, sun: DirectionalLight3D, rim: DirectionalLight3D) -> void:
+	var to_sun := Vector3(0.66, 0.50, -0.60).normalized()
+	sun.basis = Basis.looking_at(-to_sun, Vector3.UP)
+	sun.light_color = Color(1.0, 0.975, 0.93)
+	sun.light_energy = 2.1
+	sun.light_angular_distance = 0.5
+	sun.directional_shadow_max_distance = 520.0
+	sun.directional_shadow_split_1 = 0.05
+	sun.directional_shadow_split_2 = 0.16
+	sun.directional_shadow_split_3 = 0.42
+	sun.shadow_blur = 0.8
+	RenderingServer.directional_shadow_atlas_set_size(4096, true)
+	e.ambient_light_color = Color(0.42, 0.5, 0.72)
+	e.ambient_light_energy = 0.5
+	e.sky.sky_material.energy_multiplier = 0.42
+	e.tonemap_exposure = 0.95
+	e.glow_intensity = 0.55
+	e.glow_hdr_threshold = 1.2
+	e.adjustment_saturation = 1.05
+	rim.light_color = Color(0.5, 0.65, 1.0)
+	rim.light_color = Color(0.86, 0.88, 1.0)
+	rim.light_energy = 0.55
+	rim.light_specular = 0.4
+	rim.shadow_enabled = false
+	rim.basis = Basis.looking_at(Vector3(0.35, -0.3, -0.9).normalized(), Vector3.UP)
+	rim.light_cull_mask = 0xFFFFFFFF & ~Land.LAYER      # sunlight thrown back by the ground: it fills the dark sides of buildings and ships, not the ground itself
+
+
+## Earth over the lunar horizon, and the glare of the sun.
+func _add_earth() -> void:
+	var q := QuadMesh.new()
+	q.size = Vector2(430, 430)
+	var em := StandardMaterial3D.new()
+	em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	em.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	em.albedo_texture = load("res://assets/moon/earth.webp")
+	em.albedo_color = Color(1.5, 1.5, 1.5)
+	em.disable_fog = true
+	q.material = em
+	var earth := MeshInstance3D.new()
+	earth.mesh = q
+	earth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	earth.position = Vector3(-820, 660, -2050)
+	rail.add_child(earth)
+	earth.look_at_from_position(earth.position, earth.position * 2.0, Vector3(-0.3, -1.0, 0.0))     # turned so its day side faces the sun
+	var s := QuadMesh.new()
+	s.size = Vector2(620, 620)
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://scripts/sun_glare.gdshader")
+	s.material = sm
+	var glare := MeshInstance3D.new()
+	glare.mesh = s
+	glare.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	glare.position = Vector3(0.66, 0.50, -0.60).normalized() * 2300.0
+	rail.add_child(glare)
+	glare.look_at_from_position(glare.position, glare.position * 2.0, Vector3.UP)
 
 
 ## Blue oceans, green-brown land and white clouds, made from noise (no picture file needed).
@@ -299,7 +422,7 @@ func _add_stars() -> void:
 ## Thin streaks of dust that the squad rushes past, so you can feel the speed (faster when you boost).
 func _add_speed_dust() -> void:
 	var parts := GPUParticles3D.new()
-	parts.amount = 220
+	parts.amount = 90 if new_look else 220
 	parts.lifetime = 2.2
 	parts.local_coords = false
 	parts.preprocess = 2.0
@@ -311,11 +434,16 @@ func _add_speed_dust() -> void:
 	pm.initial_velocity_max = 0.0
 	parts.process_material = pm
 	var streak_mesh := BoxMesh.new()
-	streak_mesh.size = Vector3(0.05, 0.05, 2.8)
+	streak_mesh.size = Vector3(0.03, 0.03, 2.8) if new_look else Vector3(0.05, 0.05, 2.8)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = Color(0.85, 0.92, 1.0, 0.28) if mission == 2 else Color(1, 1, 1, 0.3)
+	if new_look:                        # thinner, and gone before they reach the camera
+		mat.albedo_color.a = 0.2
+		mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+		mat.distance_fade_min_distance = 10.0
+		mat.distance_fade_max_distance = 32.0
 	streak_mesh.material = mat
 	parts.draw_pass_1 = streak_mesh
 	parts.position = Vector3(0, 1, -60)
@@ -399,7 +527,7 @@ func _update_squad(delta: float) -> void:
 			target = Vector3(sin(w.phase * 1.3) * 7.0, 1.0 + sin(w.phase * 0.9) * 3.0, -34)
 		var prev: Vector3 = w.pos
 		w.pos = w.pos.lerp(target, clampf(delta * 1.6, 0, 1))
-		w.node.position = w.pos
+		w.node.position = w.pos + Vector3(0, _lift(w.pos.z), 0)
 		var vel: Vector3 = (w.pos - prev) / maxf(delta, 0.001)
 		w.node.rotation = Vector3(clampf(vel.y * 0.03, -0.5, 0.5), 0, clampf(-vel.x * 0.05, -0.9, 0.9))
 		ShipBuilder.set_thrust(w.node, (1.6 if not w.chased_by.is_empty() else 1.0) * speed_mul)
@@ -407,10 +535,10 @@ func _update_squad(delta: float) -> void:
 		if not w.has("gun"):
 			w.gun = Weapons.Gun.new(w.id, w.node, true)
 		var wgun: Weapons.Gun = w.gun
-		var tgt := _nearest_enemy(rail.global_position + w.pos, 160.0)
+		var tgt := _nearest_enemy(w.node.global_position, 160.0)
 		var has_target: bool = not tgt.is_empty() and tgt.kind != "boss_core"
 		if has_target:
-			wgun.aim = (tgt.node.global_position - (rail.global_position + w.pos + Vector3(0, 0, -2))).normalized()
+			wgun.aim = (tgt.node.global_position - (w.node.global_position + Vector3(0, 0, -2))).normalized()
 		for s in wgun.step(delta, has_target, randf_range(w.fire_gap * 0.6, w.fire_gap * 1.2)):
 			_fire_weapon(wgun, s, wgun.aim, w.id)
 		if not wgun.sfx.is_empty():
@@ -543,7 +671,7 @@ func _run_events() -> void:
 		if e.has("turrets"):
 			for i in e.n:
 				var unit: String = e.turrets[i % e.turrets.size()]
-				var tx: float = _rail_x(260 + i * 45) + randf_range(-30, 30)
+				var tx: float = _rail_x(260 + i * 45) + (randf_range(-15, 15) if wreck and mission == 1 else randf_range(-30, 30))
 				var tz: float = rail.position.z - 260 - i * 45
 				_spawn_turret(Vector3(tx, _ground_y(tx, tz), tz), unit)
 		if e.has("pillars"):
@@ -556,7 +684,7 @@ func _run_events() -> void:
 		if e.has("carrier"):
 			_spawn_carrier(e.carrier)
 		if e.has("ring"):
-			_spawn_ring(Vector3(_rail_x(300) + randf_range(-9, 9), randf_range(-2, 6), rail.position.z - 300))
+			_spawn_ring(Vector3(_rail_x(300) + randf_range(-9, 9), rail.position.y + _lift(-300.0) + randf_range(-2, 6), rail.position.z - 300))
 		if e.has("chase"):
 			_start_chase(_slot(e.chase))
 		if e.has("boss"):
@@ -568,6 +696,13 @@ func _ground_y(x: float, z: float) -> float:
 	if scenery:
 		return scenery.height_at(x, z)
 	return GROUND_Y
+
+
+## How much higher the flight path is at a spot ahead of you (z in rail space, minus = ahead) than where you are now.
+func _lift(z: float) -> float:
+	if scenery and scenery.has_method("rail_y"):
+		return scenery.rail_y(dist - z) - rail.position.y
+	return 0.0
 
 
 ## Where the middle of the flight path will be (side to side) once the squad has flown `ahead` more units.
@@ -690,7 +825,7 @@ func _spawn_ground(id: String, n: int) -> void:
 		var ahead := 260.0 + i * 55.0
 		var cross := randf() < 0.6
 		var side := -1.0 if i % 2 == 0 else 1.0
-		var pos := Vector3(_rail_x(ahead) + (side * randf_range(18, 34) if cross else randf_range(-14, 14)), GROUND_Y,
+		var pos := Vector3(_rail_x(ahead) + (side * (randf_range(17, 20) if wreck and mission == 1 else randf_range(18, 34)) if cross else randf_range(-14, 14)), GROUND_Y,
 			rail.position.z - ahead)
 		pos.y = _ground_y(pos.x, pos.z)
 		node.global_position = pos
@@ -726,7 +861,7 @@ func _spawn_gate(id: String) -> void:
 	add_child(node)
 	var gx := _rail_x(320)
 	var gz := rail.position.z - 320
-	var gy := _ground_y(gx, gz)
+	var gy := _ground_y(gx, gz) if mission == 1 or not new_look else rail.position.y + _lift(-320.0) + GROUND_Y
 	node.global_position = Vector3(gx, gy, gz)
 	var bars := []
 	for b in u.bars:
@@ -813,6 +948,8 @@ func _physics_process(delta: float) -> void:
 	_run_events()
 	_update_enemies(delta)
 	_update_lasers(delta)
+	if wreck:
+		_update_crashes(delta)
 	_update_props()
 	_update_squad(delta)
 	_update_boss(delta)
@@ -840,7 +977,9 @@ func _advance(move: float) -> void:
 	rail.position.x = sin(dist * 0.0011) * 25.0
 	if scenery:
 		scenery.advance(dist)
-	if mission == 1 and dist >= cloud_at:
+		if scenery.has_method("rail_y"):
+			rail.position.y = scenery.rail_y(dist)
+	if mission == 1 and not new_look and dist >= cloud_at:
 		cloud_at = dist + randf_range(70.0, 140.0)
 		_spawn_cloud()
 	if in_intro:
@@ -873,7 +1012,7 @@ func _update_player(delta: float) -> void:
 		want_fire = false
 	pv = pv.lerp(input * steer, clampf(delta * 6.0, 0, 1))
 	p += pv * delta
-	p.x = clampf(p.x, -BOX_X, BOX_X)
+	p.x = clampf(p.x, -box_x, box_x)
 	p.y = clampf(p.y, BOX_Y_LOW, BOX_Y_HIGH)
 	player.position = Vector3(p.x, p.y, 0)
 	# boost and brake
@@ -906,8 +1045,9 @@ func _update_player(delta: float) -> void:
 	player_ship.rotation = Vector3(clampf(pv.y * 0.025, -0.45, 0.45), clampf(-pv.x * 0.012, -0.3, 0.3), bank)
 	# camera follows partly, so the edges of the box are still reachable
 	cam.position = Vector3(p.x * 0.55, p.y * 0.5 + 3.0, 14.0)
-	cam.look_at(rail.global_position + Vector3(p.x * 0.75, p.y * 0.6 + 1.0, -40), Vector3.UP)
+	cam.look_at(rail.global_position + Vector3(p.x * 0.75, p.y * 0.6 + 1.0 + _lift(-60.0) * 0.5, -40), Vector3.UP)
 	cam.rotate_object_local(Vector3.FORWARD, clampf(pv.x * 0.004, -0.08, 0.08))
+	_shake_camera(delta)
 	# fire
 	# your pilot's own weapon: the gun decides when shots leave (rate, bursts, which muzzle) from your fire_gap
 	if gun == null:
@@ -922,7 +1062,7 @@ func _update_player(delta: float) -> void:
 
 ## Where the guns point: straight ahead, tilted a little by how you are steering.
 func _aim_dir() -> Vector3:
-	return Vector3(pv.x * 0.012 + p.x * 0.004, pv.y * 0.012 + p.y * 0.003, -1.0).normalized()
+	return Vector3(pv.x * 0.012 + p.x * 0.004, pv.y * 0.012 + p.y * 0.003 + _lift(-120.0) / 120.0, -1.0).normalized()
 
 
 func _fire_laser(from: Vector3, dir: Vector3, color: Color, friendly: bool, owner_id: String) -> void:
@@ -942,10 +1082,71 @@ func _fire_weapon(from_gun: Weapons.Gun, s: Dictionary, aim: Vector3, owner_id: 
 	lasers.append(from_gun.launch(rail, s, aim, Vector3(0, 0, -SPEED * speed_mul), owner_id))
 
 
+## Rumble from things falling down nearby.
+func _shake_camera(delta: float) -> void:
+	shake = maxf(0.0, shake - delta * 0.9)
+	if shake > 0.0:
+		var t := Time.get_ticks_msec() * 0.001
+		var a := shake * shake * 0.5
+		cam.position += Vector3(sin(t * 47.0), sin(t * 59.0 + 1.0), 0.0) * a
+		cam.rotate_object_local(Vector3.FORWARD, sin(t * 41.0) * a * 0.05)
+
+
+## Ships against buildings: you bounce off and break what you hit, enemy ships plow through, and shot-down ones crash.
+func _update_crashes(delta: float) -> void:
+	bump_cd = maxf(0.0, bump_cd - delta)
+	var pp := player.global_position
+	if not dead and wreck.hit_body(pp, 1.5, Vector3(pv.x, pv.y, -SPEED * speed_mul), 99.0 if bump_cd <= 0.0 else 0.0):
+		if bump_cd <= 0.0:
+			bump_cd = 0.7
+			shake = 0.8
+			_hurt(14.0)
+			FX.explode(self, pp + Vector3(signf(p.x) * 1.5, 0, -2), 1.0)
+		if absf(p.x) > 13.0:
+			pv.x = -signf(p.x) * 26.0
+	for e in enemies:
+		if e.kind == "drone" and e.hp > 0:
+			var ep: Vector3 = e.node.global_position
+			if absf(ep.x - rail.position.x) > 17.0 and e.t > e.get("ram_t", 0.0) and wreck.hit_body(ep, e.radius * 0.5, Vector3(0, 0, -40)):
+				e["ram_t"] = e.t + 0.6
+	for i in range(crashers.size() - 1, -1, -1):
+		var c: Dictionary = crashers[i]
+		c.t += delta
+		c.vel.y -= 9.0 * delta
+		var n: Node3D = c.node
+		n.global_position += c.vel * delta
+		n.rotate_object_local(Vector3.FORWARD, c.spin * delta)
+		n.rotate_y(c.spin * 0.3 * delta)
+		c.puff -= delta
+		if c.puff <= 0.0:
+			c.puff = 0.09
+			wreck.puff(n.global_position, 1.5, 0.9, c.t < 0.5, Color(0.2, 0.19, 0.2) if c.t >= 0.5 else Color(1, 0.8, 0.5), 1)
+		var at := n.global_position
+		if wreck.hit_body(at, 2.0, c.vel, 99.0) or at.y < _ground_y(at.x, at.z) + 1.0 or c.t > 4.0:
+			FX.explode(self, at, 2.2)
+			wreck.puff(at, 7.0, 1.0, true, Color(1, 0.8, 0.5), 3)
+			Audio.play("boom", -5.0, 0.8)
+			n.queue_free()
+			crashers.remove_at(i)
+
+
+## A shot-down enemy ship tumbles toward the nearest building instead of just vanishing.
+func _crash(e: Dictionary) -> void:
+	var n: Node3D = e.node
+	var from := n.global_position
+	var side := signf(from.x - rail.position.x)
+	if side == 0.0:
+		side = 1.0
+	n.reparent(self, true)
+	var goal := Vector3(rail.position.x + side * 30.0, GROUND_Y + randf_range(8.0, 24.0), from.z - randf_range(30.0, 70.0))
+	crashers.append({"node": n, "vel": (goal - from) / 1.1 + Vector3(0, 5.0, 0), "t": 0.0, "spin": randf_range(4.0, 8.0) * side, "puff": 0.0})
+
+
 func _update_lasers(delta: float) -> void:
 	var player_pos := player.global_position
 	for i in range(lasers.size() - 1, -1, -1):
 		var l: Dictionary = lasers[i]
+		var was: Vector3 = l.pos
 		if l.has("w"):
 			# a pilot's weapon: it may weave, spin, grow, speed up or steer
 			Weapons.move(l, delta, enemies)
@@ -954,6 +1155,8 @@ func _update_lasers(delta: float) -> void:
 			l.node.global_position = l.pos
 		l.life -= delta
 		var gone: bool = l.life <= 0.0
+		if wreck and not gone and wreck.hit_shot(was, l.pos, float(l.get("damage", 1)) if l.friendly else float(l.get("blast", 1.5)), Color(1.0, 0.75, 0.4) if l.friendly else shot_color):
+			gone = true
 		if l.friendly:
 			for e in enemies:
 				if e.hp > 0 and Weapons.touches(l, e):
@@ -979,7 +1182,7 @@ func _update_lasers(delta: float) -> void:
 				gone = true
 			else:
 				for w in wingmen:
-					if not w.gone and l.pos.distance_to(rail.global_position + w.pos) < 2.0:
+					if not w.gone and l.pos.distance_to(w.node.global_position) < 2.0:
 						w.hp -= 6.0
 						gone = true
 						_check_wingman(w)
@@ -1044,7 +1247,11 @@ func _damage_enemy(e: Dictionary, amount: int, by: String) -> void:
 		FX.explode(rail, e.node.global_position, 2.2)
 	else:
 		FX.explode(rail if e.in_rail else self, e.node.global_position, size)
-		e.node.visible = false
+		if wreck and e.kind == "drone" and crashers.size() < 5 and randf() < 0.7:
+			_crash(e)
+			e["crashing"] = true
+		else:
+			e.node.visible = false
 	Audio.play("big_boom" if e.kind == "carrier" else "boom", -4.0)
 	if e.kind == "chaser":
 		var w := _wingman(e.target)
@@ -1097,7 +1304,7 @@ func _update_enemies(delta: float) -> void:
 					if w.hp < w.max_hp * 0.5 and not w.gone and not said.has("help2" + w.id):
 						said["help2" + w.id] = true
 						_chat(w.id, "hurry", 3, 5.0)
-			e.node.position = e.rel
+			e.node.position = e.rel + Vector3(0, _lift(e.rel.z), 0)
 			if e.rel.z > 40.0:
 				remove = true
 		elif e.kind == "ground":
@@ -1109,6 +1316,8 @@ func _update_enemies(delta: float) -> void:
 			_enemy_fire(e, delta, player_pos, ahead > 30.0 and ahead < 210.0)
 			if tp.z > rz + 30.0:
 				remove = true
+		elif e.kind == "raider":
+			remove = _update_raider(e, delta, player_pos, rz)
 		elif e.kind == "turret":
 			var tp: Vector3 = e.node.global_position
 			var ahead := rz - tp.z
@@ -1126,9 +1335,43 @@ func _update_enemies(delta: float) -> void:
 			if tp.z > rz + 30.0:
 				remove = true
 		if remove:
-			if is_instance_valid(e.node) and e.kind != "boss_core":
+			if is_instance_valid(e.node) and e.kind != "boss_core" and not e.has("crashing"):
 				e.node.queue_free()
 			enemies.remove_at(i)
+
+
+## Enemy ships that circle over a place and blast its buildings, whether you are there yet or not.
+func spawn_raid(center: Vector3, units: Array, reach: float, height: float) -> void:
+	for i in units.size():
+		var node := Units.build(units[i])
+		add_child(node)
+		_unit_enemy(units[i], node, {"kind": "raider", "in_rail": false, "c": center, "r": reach * randf_range(0.6, 1.0), "a": TAU * i / units.size(),
+			"w": (1.0 if i % 2 == 0 else -1.0) * randf_range(0.45, 0.75), "h": height * randf_range(0.75, 1.25), "blast_t": randf_range(0.5, 2.5), "out": 0.0})
+		node.global_position = center + Vector3(0, height, 0)
+
+
+func _update_raider(e: Dictionary, delta: float, player_pos: Vector3, rz: float) -> bool:
+	var n: Node3D = e.node
+	var ahead: float = rz - e.c.z
+	e.a += e.w * delta
+	if ahead < 95.0:
+		e.out += delta * 26.0            # they scatter upward as you come through
+	var was := n.global_position
+	n.global_position = e.c + Vector3(cos(e.a) * (e.r + e.out), e.h + sin(e.a * 1.7) * 4.0 + e.out, sin(e.a) * e.r * 0.9)
+	var v := (n.global_position - was) / maxf(delta, 0.001)
+	if v.length() > 1.0:
+		n.rotation = Vector3(clampf(-v.y * 0.02, -0.4, 0.4), lerp_angle(n.rotation.y, atan2(v.x, v.z), clampf(delta * 5.0, 0.0, 1.0)), -0.45 * signf(e.w))
+	e.blast_t -= delta
+	if e.blast_t <= 0.0 and ahead > 40.0 and ahead < 460.0 and wreck and finish_t < 0.0:
+		e.blast_t = randf_range(0.9, 2.2)
+		var at := wreck.raid_target(e.c)
+		if at != Vector3.INF:
+			_fire_laser(n.global_position, (at - n.global_position).normalized(), shot_color, false, "raid")
+			lasers[-1].vel *= 2.0
+			lasers[-1]["blast"] = 9.0
+			Audio.play("enemy_shot", -16.0, 0.6)
+	_enemy_fire(e, delta, player_pos, ahead > 40.0 and ahead < 170.0)
+	return rz - n.global_position.z < -30.0
 
 
 ## One flying enemy for one frame. Returns true when it has gone past and should be removed.
@@ -1180,8 +1423,8 @@ func _update_air(e: Dictionary, delta: float, player_pos: Vector3, player_rel: V
 			r.z += 34.0 * delta
 	e.rel = r
 	var prev: Vector3 = e.node.position
-	e.node.position = r
-	var v: Vector3 = (r - prev) / maxf(delta, 0.001)
+	e.node.position = r + Vector3(0, _lift(r.z), 0)
+	var v: Vector3 = (e.node.position - prev) / maxf(delta, 0.001)
 	e.node.rotation = Vector3(clampf(-v.y * 0.02, -0.5, 0.5), clampf(v.x * 0.01, -0.4, 0.4), clampf(-v.x * 0.03, -0.6, 0.6))
 	if e.pattern != "mines":
 		_enemy_fire(e, delta, player_pos, firing)
@@ -1221,7 +1464,7 @@ func _update_carrier(e: Dictionary, delta: float, player_pos: Vector3) -> bool:
 		r.y += 14.0 * delta
 		r.z -= 20.0 * delta
 	e.rel = r
-	e.node.position = r
+	e.node.position = r + Vector3(0, _lift(r.z), 0)
 	e.node.scale = e.node.scale.lerp(Vector3.ONE, delta * 6.0)
 	return e.life > 44.0
 
@@ -1293,7 +1536,7 @@ func _update_boss(delta: float) -> void:
 	var n: Node3D = boss.node
 	var target_z := -110.0
 	var hover: float = float(Units.info(boss.unit).get("hover_y", 8.0))
-	n.position = Vector3(sin(boss.t * 0.45) * 12.0, hover + sin(boss.t * 0.8) * 2.0, lerpf(n.position.z, target_z, delta * 0.5))
+	n.position = Vector3(sin(boss.t * 0.45) * 12.0, hover + sin(boss.t * 0.8) * 2.0 + _lift(-110.0), lerpf(n.position.z, target_z, delta * 0.5))
 	n.rotation.z = sin(boss.t * 0.45) * -0.08
 	var alive := 0
 	for c in boss.cores:

@@ -1,11 +1,10 @@
 class_name FX
 extends RefCounted
-## Cheap visual effects: laser bolts and explosions (no particles, so it stays smooth on laptop graphics).
+## Cheap visual effects: laser bolts and explosions (a handful of puffs each, so it stays smooth).
 
 
 static var _laser_mesh: Mesh
 static var _bolt_mesh: Mesh
-static var _blast_mesh: Mesh
 static var _mats: Dictionary = {}
 
 
@@ -38,59 +37,121 @@ static func laser(color: Color) -> MeshInstance3D:
 static func bolt(color: Color) -> MeshInstance3D:
 	if _bolt_mesh == null:
 		var s := SphereMesh.new()
-		s.radius = 0.55
-		s.height = 1.1
-		s.radial_segments = 8
-		s.rings = 4
+		s.radius = 0.62
+		s.height = 1.24
+		s.radial_segments = 20
+		s.rings = 10
 		_bolt_mesh = s
 	var mi := MeshInstance3D.new()
 	mi.mesh = _bolt_mesh
-	mi.material_override = glow_mat(color, 4.0)
+	mi.material_override = _orb_mat(color)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
 
 
-## An expanding, fading fireball plus a few flying chunks. Cleans itself up.
+static func _orb_mat(color: Color) -> ShaderMaterial:
+	var key := "orb_" + color.to_html()
+	if not _mats.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://scripts/orb.gdshader")
+		m.set_shader_parameter("color", color)
+		_mats[key] = m
+	return _mats[key]
+
+
+## A painted fireball that blooms, darkens and thins out, with glowing scraps thrown clear. Cleans itself up.
 static func explode(parent: Node, pos: Vector3, size := 1.0, color := Color(1.0, 0.55, 0.15)) -> void:
-	if _blast_mesh == null:
-		var s := SphereMesh.new()
-		s.radius = 1.0
-		s.height = 2.0
-		s.radial_segments = 10
-		s.rings = 5
-		_blast_mesh = s
 	var root := Node3D.new()
 	parent.add_child(root)
 	root.global_position = pos
-	var ball := MeshInstance3D.new()
-	ball.mesh = _blast_mesh
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = color
-	m.emission_enabled = true
-	m.emission = color
-	m.emission_energy_multiplier = 3.0
-	ball.material_override = m
-	ball.scale = Vector3.ONE * 0.3 * size
-	root.add_child(ball)
 	var tw := root.create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(ball, "scale", Vector3.ONE * 3.2 * size, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.tween_property(m, "albedo_color:a", 0.0, 0.5)
-	tw.tween_property(m, "emission", Color(0.5, 0.1, 0.05), 0.5)
-	var chunk_mat := glow_mat(Color(1.0, 0.8, 0.4), 2.0)
-	for i in 6:
+	root.add_child(_burst(true, 9, size, 0.75, Color.WHITE))
+	root.add_child(_burst(false, 6, size * 1.15, 1.5, Color(0.30, 0.28, 0.30)))
+	# a short flash in the color of whatever blew up
+	var flash := OmniLight3D.new()
+	flash.light_color = color.lerp(Color.WHITE, 0.3)
+	flash.light_energy = 7.0
+	flash.omni_range = 16.0 * size
+	root.add_child(flash)
+	tw.tween_property(flash, "light_energy", 0.0, 0.35)
+	var hot := glow_mat(color.lerp(Color(1.0, 0.85, 0.5), 0.5), 3.0)
+	for i in 9:
 		var c := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3.ONE * 0.25 * size
-		c.mesh = bm
-		c.material_override = chunk_mat
+		c.mesh = _spark()
+		c.material_override = hot
+		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(c)
-		var dir := Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized()
-		tw.tween_property(c, "position", dir * randf_range(3.0, 6.0) * size, 0.6)
-		tw.tween_property(c, "scale", Vector3.ZERO, 0.6)
+		var dir := Vector3(randf_range(-1, 1), randf_range(-0.7, 1), randf_range(-1, 1)).normalized()
+		c.basis = Basis(Quaternion(Vector3.UP, dir))
+		c.scale = Vector3.ONE * size * randf_range(0.6, 1.3)
+		tw.tween_property(c, "position", dir * randf_range(4.0, 8.5) * size, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(c, "scale", Vector3.ONE * 0.01, 0.6)
+	tw.tween_interval(1.6)
 	tw.chain().tween_callback(root.queue_free)
+
+
+static var _spark_mesh: Mesh
+static var _puff_quads: Dictionary = {}
+
+
+static func _spark() -> Mesh:
+	if _spark_mesh == null:
+		var b := CylinderMesh.new()
+		b.top_radius = 0.01
+		b.bottom_radius = 0.09
+		b.height = 1.3
+		b.radial_segments = 5
+		b.rings = 0
+		_spark_mesh = b
+	return _spark_mesh
+
+
+static func _burst(fire: bool, n: int, size: float, secs: float, tint: Color) -> CPUParticles3D:
+	if not _puff_quads.has(fire):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://scripts/puff.gdshader")
+		m.set_shader_parameter("sheet", load("res://assets/city/tex/smoke.png"))
+		m.set_shader_parameter("fire", 1.0 if fire else 0.0)
+		m.render_priority = 1 if fire else 0
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE
+		q.material = m
+		_puff_quads[fire] = q
+	var p := CPUParticles3D.new()
+	p.mesh = _puff_quads[fire]
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = n
+	p.lifetime = secs
+	p.local_coords = true
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.7 * size
+	p.spread = 180.0
+	p.gravity = Vector3.ZERO
+	p.initial_velocity_min = 2.0 * size
+	p.initial_velocity_max = 6.0 * size
+	p.damping_min = 6.0 * size
+	p.damping_max = 9.0 * size
+	p.angle_min = -180.0
+	p.angle_max = 180.0
+	p.angular_velocity_min = -40.0
+	p.angular_velocity_max = 40.0
+	p.scale_amount_min = 2.0 * size
+	p.scale_amount_max = 4.2 * size
+	var c := Curve.new()
+	c.add_point(Vector2(0, 0.25))
+	c.add_point(Vector2(0.18, 0.85))
+	c.add_point(Vector2(1, 1.15))
+	p.scale_amount_curve = c
+	p.color = tint
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.3, 1.0]) if fire else PackedFloat32Array([0.0, 0.25, 0.5, 1.0])
+	g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0)]) if fire else PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.1), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0)])
+	p.color_ramp = g
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.emitting = true
+	return p
 
 
 # ---------------------------------------------------------------- weapon effects (see weapons.gd)

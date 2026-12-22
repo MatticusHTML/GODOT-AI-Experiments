@@ -12,3 +12,5 @@ design/sky/space_raw.png
 
 # Private assets that must never be committed (Pat's Stratum 512x pack, and anything made from it)
 assets_local/
+tools/level_overhaul/__pycache__/
+assets/city/city_*.json

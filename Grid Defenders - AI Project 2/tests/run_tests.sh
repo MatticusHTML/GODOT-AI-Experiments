@@ -9,7 +9,7 @@ P="${SCRATCH:-${TMPDIR:-/tmp}/grid_defenders_test_copy}"
 sync_copy() {
   rm -rf "$P" && mkdir -p "$P" && cp -r "$HERE/." "$P/"
   rm -rf "$P/design" "$P/tools"
-  python -I -c "
+  "${PYTHON:-python}" -I -c "
 import sys
 p = sys.argv[1] + '/project.godot'
 t = open(p, encoding='utf-8').read()

@@ -128,3 +128,13 @@ No paid calls. No ElevenLabs credits and no OpenAI images were used.
 
 - Later the same day (Zuzu texture pass): **1 more image edit**, a scale texture copied from the reference fish (about 7
   cents). The rest of that pass (sculpted body, thick fins, skeleton, repaint) was Blender work at no cost.
+
+## Round 10 (2026-12-21): Earth and Moon level overhaul
+
+| What | Route | Amount |
+|---|---|---|
+| Billboards, shop fronts, leaf cluster, smoke puffs, planet Earth (high quality, gpt-image-2.6-sunburst) | OpenAI images API | **5 calls**, 653 input + 8,012 output tokens, no redos |
+| 29 breakable buildings, the tower, the carrier, props, both terrain maps | Blender + Python | no cost |
+
+- About **24 cents** ($5 per million text input and $30 per million image output tokens; estimate from the token counts). Every call is in
+  `design/level_overhaul/spend_log.txt`.
