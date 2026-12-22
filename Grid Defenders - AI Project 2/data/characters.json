@@ -90,7 +90,7 @@
       "Target destroyed! That's forty-two! Wait, is this my first? [giggles] Forty-two feels right!",
       "I am SO excited to be in mortal danger with all of you!"
     ],
-    "voice": {"id": "EeQEodFZVtBkjtgK3HBc", "note": "excitable kid voice, run through a small robot filter", "fx": "robot"},
+    "voice": {"id": "pgXLagTlUQcy1LT68JCe", "note": "Larry, friendly and robotic (Matticus's pick, 2026-12-22), run through a small robot filter. The old kid voice was EeQEodFZVtBkjtgK3HBc, its recordings are in design/old_voices/byte_kid", "fx": "robot"},
     "color": "#ffd23f",
     "portrait": "a small cute cube-shaped maintenance robot with one big round glowing blue camera eye, tiny mechanical arms waving, yellow paint with scuffed hazard stripes, a little antenna on top, overjoyed expression",
     "ship": {

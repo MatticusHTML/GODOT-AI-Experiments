@@ -161,3 +161,11 @@ No paid calls. No ElevenLabs credits and no OpenAI images were used.
 
 - About **11 cents** for the images (estimate from the token counts), plus about a cent to have the 17 lines transcribed as a check.
   The image calls are in `design/typo/spend_log.txt`, the voice lines in `design/spend_log.txt`.
+
+## Round 13 (2026-12-22): Byte's new voice
+
+| What | Route | Amount |
+|---|---|---|
+| All 19 of Byte's lines in the voice Matticus picked (Larry, eleven_v4), plus 2 test takes | ElevenLabs API | **21 takes**, about 1,320 characters (about 670 credits, no extra fee on this voice) |
+
+- About a cent more to have the takes transcribed as a check. The old recordings are in `design/old_voices/byte_kid/`.

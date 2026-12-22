@@ -319,3 +319,24 @@
 2026-12-22T08:09:11 | job=chatter | typo_null_sight | eleven_v4 | chars=63 | billed=? | running_chars=16113 | cap=16500 
 2026-12-22T08:09:13 | job=chatter | typo_trash_brood | eleven_v4 | chars=37 | billed=? | running_chars=16150 | cap=16500 
 2026-12-22T08:09:15 | job=chatter | typo_trash_null | eleven_v4 | chars=65 | billed=? | running_chars=16215 | cap=16500 
+2026-12-22T11:29:14 | job=chatter | byte_voice_test_plain | eleven_v4 | chars=80 | billed=? | running_chars=16295 | cap=16500 voice test
+2026-12-22T11:29:17 | job=chatter | byte_voice_test_excited | eleven_v4 | chars=90 | billed=? | running_chars=16385 | cap=16500 voice test
+2026-12-22T11:30:06 | job=chatter | pixel_start | eleven_v4 | chars=56 | billed=? | running_chars=16441 | cap=17800 
+2026-12-22T11:30:09 | job=chatter | pixel_warn | eleven_v4 | chars=51 | billed=? | running_chars=16492 | cap=17800 
+2026-12-22T11:30:11 | job=chatter | pixel_kill | eleven_v4 | chars=52 | billed=? | running_chars=16544 | cap=17800 
+2026-12-22T11:30:13 | job=chatter | pixel_tail | eleven_v4 | chars=68 | billed=? | running_chars=16612 | cap=17800 
+2026-12-22T11:30:16 | job=chatter | pixel_hurry | eleven_v4 | chars=55 | billed=? | running_chars=16667 | cap=17800 
+2026-12-22T11:30:18 | job=chatter | pixel_saved | eleven_v4 | chars=68 | billed=? | running_chars=16735 | cap=17800 
+2026-12-22T11:30:20 | job=chatter | pixel_nice | eleven_v4 | chars=55 | billed=? | running_chars=16790 | cap=17800 
+2026-12-22T11:30:24 | job=chatter | pixel_lead_hurt | eleven_v4 | chars=64 | billed=? | running_chars=16854 | cap=17800 
+2026-12-22T11:30:27 | job=chatter | pixel_retreat | eleven_v4 | chars=64 | billed=? | running_chars=16918 | cap=17800 
+2026-12-22T11:30:29 | job=chatter | pixel_boss | eleven_v4 | chars=64 | billed=? | running_chars=16982 | cap=17800 
+2026-12-22T11:30:32 | job=chatter | pixel_win | eleven_v4 | chars=48 | billed=? | running_chars=17030 | cap=17800 
+2026-12-22T11:30:34 | job=chatter | pixel_lead_down | eleven_v4 | chars=63 | billed=? | running_chars=17093 | cap=17800 
+2026-12-22T11:30:37 | job=chatter | pixel_takeoff | eleven_v4 | chars=80 | billed=? | running_chars=17173 | cap=17800 
+2026-12-22T11:30:40 | job=chatter | pixel_brood_sight | eleven_v4 | chars=51 | billed=? | running_chars=17224 | cap=17800 
+2026-12-22T11:30:42 | job=chatter | pixel_null_sight | eleven_v4 | chars=52 | billed=? | running_chars=17276 | cap=17800 
+2026-12-22T11:30:44 | job=chatter | pixel_trash_brood | eleven_v4 | chars=46 | billed=? | running_chars=17322 | cap=17800 
+2026-12-22T11:30:46 | job=chatter | pixel_trash_null | eleven_v4 | chars=61 | billed=? | running_chars=17383 | cap=17800 
+2026-12-22T11:30:49 | job=chatter | pixel_1 | eleven_v4 | chars=92 | billed=? | running_chars=17475 | cap=17800 
+2026-12-22T11:30:52 | job=chatter | pixel_2 | eleven_v4 | chars=55 | billed=? | running_chars=17530 | cap=17800 
