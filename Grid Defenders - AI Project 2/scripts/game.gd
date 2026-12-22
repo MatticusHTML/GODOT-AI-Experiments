@@ -19,6 +19,8 @@ var master_volume := 0.8
 var unlocked := 1                   # highest mission unlocked
 var last_result: Dictionary = {}
 var chatter: Dictionary = {}        # pilot id -> {moment: line}, from data/chatter.json
+var banter: Array = []              # squad cross talk, from data/banter.json
+var banter_heard: Array = []        # exchange ids already played since the game was started, so new ones come first
 var speaking := ""                 # who is talking on the radio right now (Byte's face screen moves its mouth)
 var speakers: Dictionary = {}       # Grid Control and the enemy voices: id -> {name, callsign, color, enemy, lines}
 
@@ -43,6 +45,9 @@ func _load_characters() -> void:
 		speakers = ch.get("speakers", {})
 		for sid in speakers:
 			chatter[sid] = speakers[sid].lines
+	var bt = JSON.parse_string(FileAccess.get_file_as_string("res://data/banter.json"))
+	if bt is Dictionary:
+		banter = bt.get("exchanges", [])
 
 
 ## A pilot, or one of the other radio voices (Grid Control, the Hive, the Arbiter).
@@ -60,9 +65,52 @@ var _portraits: Dictionary = {}     # kept loaded: the HUD draws them every fram
 
 
 func portrait(id: String) -> Texture2D:
+	if id == "pixel" and not _portraits.has(id):
+		_load_byte_faces()
 	if not _portraits.has(id):
 		_portraits[id] = load("res://assets/portraits/%s.webp" % id)
 	return _portraits[id]
+
+
+# Byte's picture is his face screen, and it is alive: he looks around, blinks, laughs, and moves his mouth while he
+# talks on the radio. Every place that shows his picture shares this one texture. Faces: design/byte/make_face.py
+var _faces: Array[Image] = []
+var _face := -1
+
+
+func _load_byte_faces() -> void:
+	var strip: Image = load("res://assets/portraits/pixel_faces.webp").get_image()
+	if strip.is_compressed():
+		strip.decompress()
+	var h := strip.get_height()
+	for i in strip.get_width() / h:
+		_faces.append(strip.get_region(Rect2i(i * h, 0, h, h)))
+	_portraits["pixel"] = ImageTexture.create_from_image(_faces[0])
+
+
+func _process(_delta: float) -> void:
+	if _faces.is_empty():
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	var f := 0
+	var loop := fmod(t, 9.6)
+	if speaking == "pixel":
+		f = [6, 8, 7, 6, 7, 8, 0, 7][int(t * 9.0) % 8]
+		if fmod(t, 2.7) < 0.12:
+			f = 9
+	elif fmod(t, 3.2) < 0.12:
+		f = 4                      # blink
+	elif loop > 2.0 and loop < 3.1:
+		f = 1                      # left
+	elif loop > 3.6 and loop < 4.6:
+		f = 2                      # right
+	elif loop > 5.2 and loop < 5.9:
+		f = 3                      # up
+	elif loop > 6.2 and loop < 7.6:
+		f = 5                      # laugh
+	if f != _face:
+		_face = f
+		_portraits["pixel"].update(_faces[f])
 
 
 func ship_art(id: String) -> Texture2D:
@@ -96,6 +144,15 @@ func chatter_text(id: String, moment: String) -> String:
 
 func chatter_voice(id: String, moment: String) -> String:
 	return "res://assets/voices/chatter/%s_%s.ogg" % [id, moment]
+
+
+## The cross talk these pilots can have with each other: everyone who speaks in it must be here.
+func banter_for(ids: Array) -> Array:
+	return banter.filter(func(x): return x.lines.all(func(l): return ids.has(l[0])))
+
+
+func banter_voice(exchange: String, n: int) -> String:
+	return "res://assets/voices/banter/%s_%d.ogg" % [exchange, n]
 
 
 ## Squad is valid when it has 3 different pilots and none of them is the player.

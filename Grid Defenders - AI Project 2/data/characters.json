@@ -92,7 +92,7 @@
     ],
     "voice": {"id": "pgXLagTlUQcy1LT68JCe", "note": "Larry, friendly and robotic (Matticus's pick, 2026-12-22), run through a small robot filter. The old kid voice was EeQEodFZVtBkjtgK3HBc, its recordings are in design/old_voices/byte_kid", "fx": "robot"},
     "color": "#ffd23f",
-    "portrait": "a small box-shaped flying robot in bright clean yellow with wide black stripes, a big square screen on the front showing a happy face made of glowing green pixels, a red light on a black antenna and four barrel-shaped thrusters",
+    "portrait": "only the face screen: a dark square screen with a happy face made of glowing green pixels, alive in the game (made by design/byte/make_face.py)",
     "ship": {
       "name": "Bitrunner",
       "class": "Scout",

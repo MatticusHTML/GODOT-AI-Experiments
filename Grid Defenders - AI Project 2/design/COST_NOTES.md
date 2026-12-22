@@ -179,3 +179,10 @@ No paid calls. No ElevenLabs credits and no OpenAI images were used.
 
 - About **7 cents** for the portrait, plus about a cent to have the takes transcribed. The old Zuzu recordings and text are in
   `design/old_voices/zuzu_newcomer/`, the portrait call is in `design/byte/spend_log.txt`.
+
+## Round 15 (2026-12-22): squad cross talk
+
+| What | Route | Amount |
+|---|---|---|
+| 10 short conversations between Byte, Zuzu and Redline (`data/banter.json`) | ElevenLabs API (`tools/make_banter.py`) | **33 takes**, about 1,150 characters (about 590 credits), no redos |
+| Byte's face screen picture | Drawn by a script (`design/byte/make_face.py`) | free; it replaced the portrait painted in round 14 |

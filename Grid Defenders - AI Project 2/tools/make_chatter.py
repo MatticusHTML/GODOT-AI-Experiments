@@ -27,7 +27,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 from keys import get_key  # noqa: E402
 
-CAP = 18800                     # characters for the radio lines so far (about 9,600 credits at 0.51 per character)
+CAP = 21000                     # characters for the radio lines so far (about 10,700 credits at 0.51 per character)
 MODEL = "eleven_v4"
 LOG = ROOT / "design" / "spend_log.txt"
 RAW = ROOT / "design" / "raw_chatter"

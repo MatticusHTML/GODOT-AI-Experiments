@@ -1,0 +1,48 @@
+{
+  "about": "Squad cross talk. One exchange plays now and then in a quiet moment of a mission, and only if everyone in it is in the squad (the commander counts). Lines are [pilot id, text]. After changing a text, run tools/make_banter.py --redo <exchange id> to record it again.",
+  "exchanges": [
+    {"id": "zuzu_rhys_ocean", "lines": [
+      ["zuzu", "Your family ruined my ocean."],
+      ["rhys", "They ruined my birthdays, too. Get in line."],
+      ["zuzu", "Fine. But I'm in front of you."]]},
+    {"id": "zuzu_rhys_bill", "lines": [
+      ["zuzu", "Hey, Redline. When are the Sterlings going to pay for my ocean?"],
+      ["rhys", "They sent me a bill for my own birthday cake. Don't hold your breath."],
+      ["zuzu", "I live underwater. I'm ALWAYS holding my breath!"]]},
+    {"id": "zuzu_rhys_trophy", "lines": [
+      ["rhys", "I was a champion racer, you know. Crowds. Trophies."],
+      ["zuzu", "I used to outswim sharks. Nobody gave me a trophy."],
+      ["rhys", "That is, annoyingly, more impressive."]]},
+    {"id": "pixel_rhys_count", "lines": [
+      ["pixel", "Redline! How many did you get? I got six! What comes after six?"],
+      ["rhys", "Seven. I have seven."],
+      ["pixel", "Wow! You have the one that comes after six!"]]},
+    {"id": "pixel_rhys_smile", "lines": [
+      ["pixel", "Redline! My scanner says you're smiling!"],
+      ["rhys", "Your scanner is broken."],
+      ["pixel", "It says you're doing it AGAIN!"]]},
+    {"id": "pixel_rhys_race", "lines": [
+      ["pixel", "Race you to the next bad guy!"],
+      ["rhys", "I was a champion. You clean floors."],
+      ["pixel", "REALLY clean floors! Ready, set, go!"]]},
+    {"id": "pixel_zuzu_bowl", "lines": [
+      ["pixel", "Zuzu! I cleaned your bowl while you were asleep!"],
+      ["zuzu", "I sleep with my eyes open. I watched you do it."],
+      ["pixel", "You were so quiet! Did you like it?"],
+      ["zuzu", "I liked it. Tell no one."]]},
+    {"id": "pixel_zuzu_wet", "lines": [
+      ["pixel", "Zuzu! What's it like being a fish?"],
+      ["zuzu", "Wet."],
+      ["pixel", "That's AMAZING!"]]},
+    {"id": "pixel_zuzu_hug", "lines": [
+      ["pixel", "Zuzu! Do fish like hugs?"],
+      ["zuzu", "No."],
+      ["pixel", "What if I just hug the bowl?"],
+      ["zuzu", "Don't get fingerprints on it."],
+      ["pixel", "I don't HAVE fingers!"]]},
+    {"id": "trio_name", "lines": [
+      ["pixel", "We're the best team ever! What's our team name?"],
+      ["rhys", "Redline and the Others."],
+      ["zuzu", "I will flood your cockpit."]]}
+  ]
+}

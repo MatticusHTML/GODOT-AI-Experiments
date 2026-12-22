@@ -60,6 +60,9 @@ var boss: Dictionary = {}
 var mission_len := 7600.0
 var said: Dictionary = {}
 var chat_cd: Dictionary = {}     # moment -> seconds until that kind of small talk may be said again
+var banter_t := randf_range(16.0, 26.0)   # seconds of flying until the squad may start some cross talk
+var talked: Array = []           # cross talk already played in this mission
+var talks_seen := 0              # how many of them were heard to the end
 var wing_kills: Dictionary = {}  # wingman id -> kills (only the first few get a radio brag)
 var kill_streak_t := 0.0
 var streak := 0
@@ -752,6 +755,45 @@ func _chat_any(moment: String, prio := 1, ttl := 3.0, cooldown := 15.0, exclude 
 	_chat(pool.pick_random(), moment, prio, ttl)
 
 
+## Now and then, in a quiet moment, pilots who fly together talk to each other (data/banter.json). Which conversations
+## can come up depends on who is in the squad, so a new party has new things to say.
+func _update_banter(delta: float) -> void:
+	banter_t -= delta
+	if comm.talks_done > talks_seen:
+		talks_seen = comm.talks_done       # only a conversation that was not cut off counts as heard
+		if not Game.banter_heard.has(talked[-1]):
+			Game.banter_heard.append(talked[-1])
+	if banter_t > 0.0 or finish_t >= 0.0 or not boss.is_empty() or not comm.queue.is_empty() or shield < max_shield * 0.3:
+		return
+	var here := [Game.pilot]
+	for w in wingmen:
+		if not w.chased_by.is_empty():
+			return                         # someone is in trouble, no time for jokes
+		if not w.gone:
+			here.append(w.id)
+	var pool: Array = Game.banter_for(here).filter(func(x): return not talked.has(x.id))
+	if pool.is_empty():
+		banter_t = 30.0
+		return
+	# how far it is to the next call that would cut them off: only start what fits in the gap (a line takes about 4 seconds)
+	var gap := mission_len - dist
+	for i in range(ev_i, events.size()):
+		if events[i].has("chase") or events[i].has("control") or events[i].has("boss"):
+			gap = events[i].at - dist
+			break
+	pool = pool.filter(func(x): return x.lines.size() * 4.0 * SPEED < gap)
+	if pool.is_empty():
+		return
+	var fresh := pool.filter(func(x): return not Game.banter_heard.has(x.id))
+	var talk: Dictionary = (fresh if not fresh.is_empty() else pool).pick_random()
+	talked.append(talk.id)
+	var lines := []
+	for i in talk.lines.size():
+		lines.append({"id": talk.lines[i][0], "text": Game.clean_line(talk.lines[i][1]), "voice": Game.banter_voice(talk.id, i + 1)})
+	comm.say_exchange(lines)
+	banter_t = randf_range(22.0, 34.0)
+
+
 ## The enemy breaks into the squad channel (the Hive or the Arbiter, by mission).
 func _enemy_say(moment: String, prio := 2, ttl := 8.0) -> void:
 	if said.has("enemy_" + moment):
@@ -954,6 +996,7 @@ func _physics_process(delta: float) -> void:
 	_update_props()
 	_update_squad(delta)
 	_update_boss(delta)
+	_update_banter(delta)
 	hurt_flash = maxf(0.0, hurt_flash - delta * 2.0)
 	for k in chat_cd:
 		chat_cd[k] -= delta

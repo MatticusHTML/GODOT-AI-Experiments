@@ -4,6 +4,7 @@ extends Control
 ## font under it, and subtitles beside it. It pops open like an old screen when someone keys the mic and closes
 ## after they finish. Lines wait in a queue so two pilots never talk over each other; urgent calls (someone on a
 ## wingman's tail, a wingman going down) jump the queue, and small talk that waited too long is dropped.
+## Cross talk (say_exchange) is a few lines that belong together: normal lines wait until it is over, an urgent call ends it.
 
 const PIC := 116.0                 # portrait size (square)
 const SUB_W := 470.0               # subtitle panel width
@@ -40,7 +41,9 @@ var speaking_id := ""        # who is talking right now (the HUD lights up their
 var static_floor := 0.0      # enemy transmissions stay staticky the whole time
 var enemy_lines := 0         # for the tests
 var lines_said := 0          # for the tests
+var talks_done := 0          # for the tests: cross talk that was heard to the end
 var _clock := 0.0
+var _in_talk := false        # a conversation is going on and has more lines to come
 
 var frame: Panel
 var pic: TextureRect
@@ -121,9 +124,19 @@ func say(id: String, text: String, voice := "", hold := 0.7, prio := 2, ttl := 8
 		if q.id == id and q.text == text:
 			return
 	queue.append({"id": id, "text": text, "voice": voice, "hold": hold, "prio": prio, "ttl": ttl, "t": _clock})
-	if prio >= 3 and not current.is_empty() and current.prio <= 1 and talk_t > 0.5:
+	if prio >= 3:
+		queue = queue.filter(func(q): return not q.has("talk"))
+	if prio >= 3 and not current.is_empty() and (current.prio <= 1 or current.has("talk")) and talk_t > 0.5:
 		Audio.stop_voice()
 		timer = minf(timer, 0.15)
+
+
+## Queue a little conversation. lines: [{id, text, voice}, ...], played back to back.
+func say_exchange(lines: Array) -> void:
+	for i in lines.size():
+		var l: Dictionary = lines[i]
+		queue.append({"id": l.id, "text": l.text, "voice": l.voice, "hold": 0.8 if i == lines.size() - 1 else 0.1, "prio": 2,
+			"ttl": 8.0 if i == 0 else 60.0, "t": _clock, "talk": i, "last": i == lines.size() - 1})
 
 
 func busy() -> bool:
@@ -133,10 +146,22 @@ func busy() -> bool:
 func _next_line() -> Dictionary:
 	# drop stale lines, then take the most urgent (oldest first within the same urgency)
 	for i in range(queue.size() - 1, -1, -1):
-		if _clock - queue[i].t > queue[i].ttl:
-			queue.remove_at(i)
+		if i < queue.size() and _clock - queue[i].t > queue[i].ttl:
+			if queue[i].get("talk", -1) == 0:      # the opening line came too late: drop the whole conversation
+				queue = queue.filter(func(q): return not q.has("talk"))
+			else:
+				queue.remove_at(i)
+	# in the middle of a conversation the next line of it goes first (urgent calls have already ended it)
+	if _in_talk:
+		for i in queue.size():
+			if queue[i].has("talk"):
+				var part: Dictionary = queue[i]
+				queue.remove_at(i)
+				return part
 	var best := -1
 	for i in queue.size():
+		if queue[i].get("talk", 0) > 0:
+			continue                               # an answer never comes before its question
 		if best < 0 or queue[i].prio > queue[best].prio:
 			best = i
 	if best < 0:
@@ -148,6 +173,7 @@ func _next_line() -> Dictionary:
 
 func _start(line: Dictionary) -> void:
 	current = line
+	_in_talk = line.has("talk") and not line.last
 	speaking_id = line.id
 	Game.speaking = line.id
 	lines_said += 1
@@ -205,6 +231,10 @@ func _process(delta: float) -> void:
 	open_k = move_toward(open_k, 1.0, delta * 9.0)
 	_apply_open()
 	talk_t += delta
+	if current.has("talk"):
+		for q in queue:
+			if q.prio >= 2 and not q.has("talk"):
+				q.t += delta                       # normal lines wait for the conversation without getting stale
 	burst = move_toward(burst, static_floor + (randf() * 0.25 if static_floor > 0.0 and randf() < 0.08 else 0.0),
 		delta * 3.5)
 	pic_mat.set_shader_parameter("burst", burst)
@@ -214,6 +244,8 @@ func _process(delta: float) -> void:
 	bars.queue_redraw()
 	timer -= delta
 	if timer <= 0.0:
+		if current.get("last", false):
+			talks_done += 1
 		current = {}
 		Game.speaking = ""
 		Audio.radio_hiss(false)
