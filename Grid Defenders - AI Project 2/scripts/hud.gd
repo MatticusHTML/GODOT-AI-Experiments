@@ -49,7 +49,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if mission and labels.call.text == "":
 		var c := Game.character(Game.pilot)
-		labels.call.text = "%s  [LEAD]" % str(c.get("callsign", "")).to_upper()
+		labels.call.text = "%s  [COMMANDER]" % str(c.get("callsign", "")).to_upper()
 		labels.call.add_theme_color_override("font_color", Game.color_of(Game.pilot))
 		labels.ship.text = "%s  //  %s" % [str(c.ship.name).to_upper(), str(c["ship"]["class"]).to_upper()]
 

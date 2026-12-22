@@ -1,6 +1,6 @@
 extends Control
-## Mission select. Pick a mission (or free fly) and see your last squad. Missions 1 and 2 go on to the squad
-## select screen, where you pick your pilot and 3 wingmen; free fly takes off with the last squad.
+## Mission select. Missions 1 and 2 go on to the squad select screen, where you pick your commander and 3 allies
+## (so here their spots are still empty); free fly takes off with the last squad, which is shown when it is chosen.
 
 const MISSIONS := [
 	{"id": 1, "name": "MISSION 1:  EARTHFALL",
@@ -14,6 +14,9 @@ const MISSIONS := [
 var desc_title: Label
 var desc_text: Label
 var buttons: Array[Button] = []
+var squad_side: Control         # the right half: empty spots for a mission, your last squad for free fly
+
+const SquadSelect := preload("res://scripts/squad_select.gd")
 
 
 func _ready() -> void:
@@ -66,8 +69,6 @@ func _ready() -> void:
 	desc_text.custom_minimum_size = Vector2(460, 0)
 	dcol.add_child(desc_text)
 
-	_build_squad_panel()
-
 	var back := UI.button("Back", 16, UI.box(Color(1, 1, 1, 0.08), Color(1, 1, 1, 0.3), 1, 6, 12),
 		UI.box(Color(1, 1, 1, 0.25), Color.WHITE, 1, 6, 12), Color(1, 1, 1, 0.8), Color.WHITE)
 	back.position = Vector2(40, 662)
@@ -81,36 +82,51 @@ func _ready() -> void:
 
 func _build_squad_panel() -> void:
 	var x := 600.0
-	var t := UI.label("YOUR PILOT  (LEAD)", 20, Color(1.0, 0.85, 0.3), true)
+	var t := UI.label("YOU FLY", 20, Color(1.0, 0.85, 0.3), true)
 	t.position = Vector2(x, 110)
-	add_child(t)
-	# the one pilot available in this draft, plus locked slots for the full roster
+	squad_side.add_child(t)
 	var pilot := _card(Game.pilot, Vector2(x, 144), 150, true)
-	add_child(pilot)
+	squad_side.add_child(pilot)
 	var c := Game.character(Game.pilot)
 	var info := UI.label("%s  \"%s\"\n%s\nShip: %s (%s)" % [c.name, c.callsign, c.type, c.ship.name, c["ship"]["class"]], 15, Color(0.85, 0.9, 1.0))
 	info.position = Vector2(x + 166, 150)
-	add_child(info)
-	var note := UI.label("Missions 1 and 2: you pick your pilot and 3 wingmen\nfrom all 16 on the next screen.", 13, Color(0.7, 0.75, 0.85, 0.85))
+	squad_side.add_child(info)
+	var note := UI.label("Free fly takes off with the squad you flew last.", 13, Color(0.7, 0.75, 0.85, 0.85))
 	note.position = Vector2(x + 166, 236)
-	add_child(note)
+	squad_side.add_child(note)
 
-	var t2 := UI.label("YOUR SQUAD", 20, Color(1.0, 0.85, 0.3), true)
+	var t2 := UI.label("YOUR ALLIES", 20, Color(1.0, 0.85, 0.3), true)
 	t2.position = Vector2(x, 330)
-	add_child(t2)
+	squad_side.add_child(t2)
 	for i in Game.squad.size():
 		var id: String = Game.squad[i]
 		var card := _card(id, Vector2(x + i * 205, 366), 120, false)
-		add_child(card)
+		squad_side.add_child(card)
 		var ch := Game.character(id)
 		var l := UI.label("%s\n%s\n%s" % [ch.callsign.to_upper(), ch.name, ch.type], 14, Color(0.85, 0.9, 1.0))
 		l.position = Vector2(x + i * 205, 494)
-		add_child(l)
-	var roles := UI.label("Keep them alive! When a wingman yells for help, look for the red circle and shoot what's chasing them.", 14, Color(0.7, 0.85, 1.0, 0.85))
-	roles.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	roles.position = Vector2(x, 570)
-	roles.size = Vector2(600, 60)
-	add_child(roles)
+		squad_side.add_child(l)
+
+
+## The squad for a mission is picked on the next screen, so nobody is in it yet.
+func _build_empty_spots() -> void:
+	var x := 600.0
+	var t := UI.label("YOUR SQUAD", 20, Color(1.0, 0.85, 0.3), true)
+	t.position = Vector2(x, 110)
+	squad_side.add_child(t)
+	for i in 4:
+		var spot := SquadSelect.SlotCard.new()
+		spot.position = Vector2(x, 150) if i == 0 else Vector2(x + 254 + (i - 1) * 126, 210)
+		spot.size = Vector2(236, 250) if i == 0 else Vector2(118, 190)
+		squad_side.add_child(spot)
+		spot.setup(SquadSelect.SLOT_NAMES[i], SquadSelect.GOLD if i == 0 else SquadSelect.CYAN, i == 0)
+		spot.show_pilot("")
+		spot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var note := UI.label("Next you choose your commander and three allies from all 16 pilots.\n\nKeep your allies alive! When one yells for help, look for the red circle and shoot what's chasing them.", 16, Color(0.8, 0.9, 1.0, 0.95))
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.position = Vector2(x, 424)
+	note.size = Vector2(610, 120)
+	squad_side.add_child(note)
 
 
 func _card(id: String, pos: Vector2, s: float, big: bool) -> Control:
@@ -126,6 +142,15 @@ func _card(id: String, pos: Vector2, s: float, big: bool) -> Control:
 
 
 func _show(m: Dictionary) -> void:
+	if squad_side:
+		squad_side.queue_free()
+	squad_side = Control.new()
+	squad_side.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(squad_side)
+	if m.id == 0:
+		_build_squad_panel()
+	else:
+		_build_empty_spots()
 	desc_title.text = m.name
 	desc_text.text = m.text
 

@@ -130,22 +130,21 @@ func _run() -> void:
 	await frames(10)
 	check(current_scene.buttons.size() == 3 and "locked" in current_scene.buttons[1].text, "briefing: 3 choices, Mission 2 locked at first")
 
-	# squad select: pick a lead and 3 wingmen, swapping and random fill keep the squad valid
+	# squad select: it opens empty, and filling, swapping and random fill keep the squad valid
+	# (tests/squad_test.gd drives the same screen with real mouse and keyboard events)
 	game.mission_id = 1
 	change_scene_to_file("res://scenes/squad_select.tscn")
 	await frames(10)
 	var sq := current_scene
-	sq.set_active(0)
-	sq.pick("rhys")
-	sq.pick("zuzu")
-	sq.pick("nine")
-	sq.pick("grek")
-	check(sq.picks == ["rhys", "zuzu", "nine", "grek"], "squad select fills lead + 3 wingmen in order " + str(sq.picks))
+	check(sq.picks == ["", "", "", ""] and sq.launch_btn.disabled, "squad select opens empty, with launch locked")
+	for id in ["rhys", "zuzu", "nine", "grek"]:
+		sq.pick(id)
+	check(sq.picks == ["rhys", "zuzu", "nine", "grek"], "squad select fills commander + 3 allies in order " + str(sq.picks))
 	sq.set_active(1)
 	sq.pick("rhys")
-	check(sq.picks[0] == "zuzu" and sq.picks[1] == "rhys", "picking someone already in the squad swaps the slots")
-	sq.random_wingmen()
-	check(sq._complete() and not sq.picks.slice(1, 4).has(sq.picks[0]), "random wingmen gives a full squad")
+	check(sq.picks[0] == "zuzu" and sq.picks[1] == "rhys", "picking someone already in the squad swaps the spots")
+	sq.random_fill()
+	check(sq._complete() and sq.picks[0] == "zuzu" and not sq.picks.slice(1, 4).has("zuzu"), "random keeps the commander and gives a full squad")
 	sq.picks = ["mars", "selk", "hattie", "pixel"]
 	sq._refresh()
 	sq.launch()

@@ -171,7 +171,7 @@ func _start(line: Dictionary) -> void:
 		chan_label.text = "GRID CONTROL  //  COMMAND CH 1"
 		chan_label.add_theme_color_override("font_color", Color(0.6, 0.85, 1.0, 0.75))
 	else:
-		chan_label.text = ("WING-%d" % (slot + 1) if slot >= 0 else ("LEAD" if line.id == Game.pilot else "COMMS")) + "  //  SQUAD CH 2"
+		chan_label.text = ("ALLY %d" % (slot + 1) if slot >= 0 else ("COMMANDER" if line.id == Game.pilot else "COMMS")) + "  //  SQUAD CH 2"
 		chan_label.add_theme_color_override("font_color", Color(0.6, 0.85, 1.0, 0.75))
 	text_label.text = line.text
 	text_label.visible_ratio = 0.0

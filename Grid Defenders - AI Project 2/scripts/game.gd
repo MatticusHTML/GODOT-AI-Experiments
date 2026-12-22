@@ -12,6 +12,7 @@ var characters: Array = []          # dictionaries from data/characters.json
 var by_id: Dictionary = {}
 var pilot := "juno"
 var squad: Array = DEFAULT_SQUAD.duplicate()
+var has_flown := false              # true once a squad has been launched (squad select can then bring it back)
 var mission_id := 1                 # 1, 2, or 0 for free fly
 var shortlist: Array = []           # character ids the dev marked in the roster screen
 var master_volume := 0.8
@@ -101,6 +102,7 @@ func chatter_voice(id: String, moment: String) -> String:
 func set_squad(new_pilot: String, new_squad: Array) -> void:
 	pilot = new_pilot
 	squad = new_squad.duplicate()
+	has_flown = true
 	save_settings()
 
 
@@ -123,6 +125,8 @@ func _load_settings() -> void:
 	if by_id.has(p) and s.size() == 3 and not s.has(p) and s.all(func(x): return by_id.has(x)):
 		pilot = p
 		squad = s.duplicate()
+		# saves from before this was remembered: anything but the starter squad was picked by the player
+		has_flown = bool(cfg.get_value("squad", "flown", p != DEFAULT_PILOT or s != DEFAULT_SQUAD))
 
 
 func save_settings() -> void:
@@ -132,6 +136,7 @@ func save_settings() -> void:
 	cfg.set_value("progress", "unlocked", unlocked)
 	cfg.set_value("squad", "pilot", pilot)
 	cfg.set_value("squad", "wingmen", squad)
+	cfg.set_value("squad", "flown", has_flown)
 	cfg.save(SETTINGS_PATH)
 
 
