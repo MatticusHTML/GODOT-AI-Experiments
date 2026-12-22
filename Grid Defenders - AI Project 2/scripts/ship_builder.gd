@@ -77,7 +77,7 @@ static func engine_glow(parent: Node3D, color: Color, pos: Vector3, r := 0.22) -
 
 ## Which version of the remade models to use: "" for the normal ones (the Hive Tyrant and Zuzu's ship are now B),
 ## "A" (Blender only), "B" (Blender + AI images) or "OLD" (before the remake). Set by starting the game with
-## `-- --ab=A` (see "Play (A version).bat").
+## `-- --ab=A` (see "Alternate Plays/Play (A version).bat").
 static var force_variant := ""          # set by test scripts to switch versions without restarting
 
 

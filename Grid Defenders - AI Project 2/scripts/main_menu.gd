@@ -1,6 +1,8 @@
 extends Control
-## The main menu, in 4 different designs to choose from. Flip between them with Tab, the 1-4 keys,
-## or the arrows on the bar at the bottom. The choice is remembered.
+## The main menu. Command Deck (design 1) won the vote of the 4 designs, so it is the only one players see.
+## The other three are kept below for reference; only the test scripts still open them, with _show_style().
+
+const MENU := 0                  # Command Deck
 
 const STYLES := [
 	{"name": "Command Deck", "mood": "clean, calm, official", "bg": "menu_command"},
@@ -14,15 +16,14 @@ var bg: TextureRect
 var buttons: Array[Button] = []
 var t := 0.0
 var fx_nodes: Dictionary = {}
-var style_bar_label: Label
+var style := MENU               # the design on screen
 
 
 func _ready() -> void:
 	Audio.play_music("res://assets/music/menu.ogg")
 	bg = UI.texture_rect(null)
 	add_child(UI.full(bg))
-	_build_style_bar()
-	_show_style(Game.menu_style)
+	_show_style(MENU)
 
 
 func _items() -> Array:
@@ -46,48 +47,10 @@ func _cycle_volume() -> void:
 	buttons[3].text = "Volume  %d%%" % roundi(Game.master_volume * 100)
 
 
-# ---------------------------------------------------------------- switching designs
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		match event.physical_keycode:
-			KEY_TAB:
-				_show_style((Game.menu_style + (3 if event.shift_pressed else 1)) % 4)
-			KEY_1, KEY_2, KEY_3, KEY_4:
-				_show_style(event.physical_keycode - KEY_1)
-
-
-func _build_style_bar() -> void:
-	var bar := PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", UI.box(Color(0, 0, 0, 0.55), Color(1, 1, 1, 0.15), 1, 6, 10))
-	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.offset_top = -46
-	bar.offset_bottom = -10
-	bar.offset_left = -300
-	bar.offset_right = 300
-	bar.z_index = 10
-	add_child(bar)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	bar.add_child(row)
-	var flat := UI.box(Color(0, 0, 0, 0))
-	var left := UI.button("<", 18, flat, flat, Color(1, 1, 1, 0.7), Color.WHITE)
-	left.focus_mode = Control.FOCUS_NONE
-	left.pressed.connect(func(): _show_style((Game.menu_style + 3) % 4))
-	var right := UI.button(">", 18, flat, flat, Color(1, 1, 1, 0.7), Color.WHITE)
-	right.focus_mode = Control.FOCUS_NONE
-	right.pressed.connect(func(): _show_style((Game.menu_style + 1) % 4))
-	style_bar_label = UI.label("", 15, Color(1, 1, 1, 0.85))
-	style_bar_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	style_bar_label.custom_minimum_size = Vector2(470, 0)
-	row.add_child(left)
-	row.add_child(style_bar_label)
-	row.add_child(right)
-
+# ---------------------------------------------------------------- building a design
 
 func _show_style(i: int) -> void:
-	Game.menu_style = i
-	Game.save_settings()
+	style = i
 	if layer:
 		layer.queue_free()
 	fx_nodes.clear()
@@ -101,7 +64,6 @@ func _show_style(i: int) -> void:
 	bg.position = Vector2.ZERO
 	bg.pivot_offset = Vector2(640, 360)
 	bg.modulate = Color.WHITE
-	style_bar_label.text = "Menu design %d of 4:  %s  (%s)   Tab / 1-4 to flip" % [i + 1, STYLES[i].name, STYLES[i].mood]
 	match i:
 		0: _build_command()
 		1: _build_arcade()
@@ -287,7 +249,7 @@ func _build_deep() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
-	match Game.menu_style:
+	match style:
 		0:
 			bg.scale = Vector2.ONE * (1.0 + 0.015 * sin(t * 0.2))
 			if fx_nodes.has("scan"):

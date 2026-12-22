@@ -1,7 +1,7 @@
 # Grid Defenders (rough draft)
 
 An on-rails space shooter. You fly for the Grid, Earth's defense squadron, with three wingmen who talk to you
-over the radio. This first round has the 16-pilot selector, 4 main menu designs, two missions and a free fly mode.
+over the radio. This first round has the 16-pilot selector, a main menu, two missions and a free fly mode.
 
 ## Play
 
@@ -16,12 +16,11 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
 | Ctrl or L (pad LB) | Brake |
 | Q / E | Barrel roll (bats enemy shots away) |
 | Esc or P (pad Start) | Pause |
-| Tab, Shift+Tab or 1-4 on the main menu | Flip between the 4 menu designs |
 
 ## What's in it
 
-- **Main menu**, 4 designs: Command Deck, Arcade Blast, Hangar Bay, Deep Space. Your choice is remembered.
-  Pictures of all four: `design/menus/`.
+- **Main menu**: Command Deck, the winner of 4 designs. The other three (Arcade Blast, Hangar Bay, Deep Space) are no
+  longer in the game, but their code and art are kept. Pictures of all four: `design/menus/`.
 - **Pilot Roster** (from the main menu): all 16 pilots with portrait, personality type, personality, background,
   both voice lines (press 1 and 2 to hear them), and their ship. Star the ones you like; "Copy picks" copies the list.
 - **Pick-8 sheet** outside the game: open `design/CHARACTERS.html` in your browser. Tick 8, then "Copy my picks".
@@ -55,11 +54,11 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
 - **Remade Hive Tyrant and Zuzu's fishbowl ship:** rebuilt with far more polygons and an idle loop (wings, legs,
   tentacles, Zuzu the goldfish swimming in the bowl and watching what goes on). Two versions were made: A painted in Blender only, B painted with OpenAI
   images. **B won and is the one in the game** (picked 2026-12-21). `A-B Compare.bat` shows before / A / B side by side;
-  `Play (A version).bat` and `Play (old models).bat` play the game with the others (the old ones are kept as `*_OLD.glb`).
+  `Play (A version).bat` and `Play (old models).bat` in `Alternate Plays/` play the game with the others (the old ones are kept as `*_OLD.glb`).
   Page: `design/ab_test/index.html` (Blender scripts in `tools/blender/ab_test/`).
 - **Mission 1 Earth look test:** the same Earth with more polygons (rounded buildings and cars, leafy tree crowns, boulders,
   a 6x denser terrain) in three textured versions: A made in Blender only, B with OpenAI images, C with Pat's Stratum
-  512x pack. `Play (Earth A).bat`, `(Earth B)`, `(Earth C)` fly Mission 1 with each; `Play.bat` has the new city instead. The
+  512x pack. `Play (Earth A).bat`, `(Earth B)`, `(Earth C)` in `Alternate Plays/` fly Mission 1 with each; `Play.bat` has the new city instead. The
   Stratum pack can't be shared, so version C only works on the PC that has `assets_local/` (it is never committed).
   Code: `scripts/earth_style.gd`, `earth_terrain.gdshader`, `earth_road.gdshader`; Blender: `tools/blender/earth_test/`.
 - **Lore ideas** (not in the game yet): `design/lore/LORE_IDEAS.md`.

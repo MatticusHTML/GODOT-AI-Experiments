@@ -13,7 +13,6 @@ var by_id: Dictionary = {}
 var pilot := "juno"
 var squad: Array = DEFAULT_SQUAD.duplicate()
 var mission_id := 1                 # 1, 2, or 0 for free fly
-var menu_style := 0                 # which of the 4 main menu designs is showing
 var shortlist: Array = []           # character ids the dev marked in the roster screen
 var master_volume := 0.8
 var unlocked := 1                   # highest mission unlocked
@@ -116,7 +115,6 @@ func _load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) != OK:
 		return
-	menu_style = int(cfg.get_value("ui", "menu_style", 0))
 	shortlist = cfg.get_value("ui", "shortlist", [])
 	master_volume = float(cfg.get_value("audio", "master", 0.8))
 	unlocked = int(cfg.get_value("progress", "unlocked", 1))
@@ -129,7 +127,6 @@ func _load_settings() -> void:
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
-	cfg.set_value("ui", "menu_style", menu_style)
 	cfg.set_value("ui", "shortlist", shortlist)
 	cfg.set_value("audio", "master", master_volume)
 	cfg.set_value("progress", "unlocked", unlocked)

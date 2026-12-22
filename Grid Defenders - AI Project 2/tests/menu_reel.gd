@@ -62,7 +62,6 @@ func _run() -> void:
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await wait(3.0)
 	var menu := current_scene
-	menu.style_bar_label.get_parent().get_parent().visible = false   # hide the in-game design bar
 	for i in 4:
 		menu._show_style(i)
 		var s: Dictionary = menu.STYLES[i]

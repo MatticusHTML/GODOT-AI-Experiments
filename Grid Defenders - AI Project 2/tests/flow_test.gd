@@ -97,13 +97,29 @@ func _run() -> void:
 		wship.free()
 	check(bad_weapons.is_empty() and weapon_names.size() == 16, "all 16 pilots have their own weapon: named, with a sound, builds its shots, fair damage " + str(bad_weapons))
 
+	# an old save that remembers another menu design, and the old flip keys, must not bring that design back
+	game.save_settings()
+	var cfg := ConfigFile.new()
+	cfg.load(game.SETTINGS_PATH)
+	cfg.set_value("ui", "menu_style", 2)
+	cfg.save(game.SETTINGS_PATH)
+	game._load_settings()
 	change_scene_to_file("res://scenes/main_menu.tscn")
 	await frames(10)
-	for i in 4:
-		current_scene._show_style(i)
-		await frames(20)
-	check(current_scene.buttons.size() == 5, "main menu has its 5 items in all 4 designs")
-	current_scene._show_style(0)
+	var seen := [current_scene.bg.texture.resource_path.get_file()]
+	for key in [KEY_TAB, KEY_1, KEY_2, KEY_3, KEY_4]:
+		var press := InputEventKey.new()
+		press.physical_keycode = key
+		press.pressed = true
+		Input.parse_input_event(press)
+		await frames(4)
+		seen.append(current_scene.bg.texture.resource_path.get_file())
+	check(seen.all(func(x): return x == "menu_command.webp"), "Command Deck is the only main menu, whatever was saved or pressed " + str(seen))
+	check(current_scene.buttons.size() == 5, "main menu has its 5 items")
+	game.save_settings()
+	cfg = ConfigFile.new()
+	cfg.load(game.SETTINGS_PATH)
+	check(not cfg.has_section_key("ui", "menu_style"), "the old menu choice is gone from the save")
 
 	change_scene_to_file("res://scenes/roster.tscn")
 	await frames(10)
