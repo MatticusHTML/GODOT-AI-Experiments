@@ -28,7 +28,7 @@ echo Getting the game ready, one moment...
 start "" /wait "%GODOT%" --path "%~dp0.." -- --earth=C
 rem Screen-recording tools (Bandicam, OBS) can crash Godot's default graphics driver. If that happened, try again with
 rem the other driver automatically.
-if errorlevel 1 (
+if not "%errorlevel%"=="0" (
   echo The game closed with an error. Trying again with the Direct3D 12 graphics driver...
   start "" "%GODOT%" --rendering-driver d3d12 --path "%~dp0.." -- --earth=C
 )
