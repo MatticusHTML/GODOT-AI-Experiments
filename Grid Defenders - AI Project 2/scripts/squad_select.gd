@@ -150,6 +150,8 @@ func _make_tile(c: Dictionary) -> Button:
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.visible = false
 	b.add_child(badge)
+	if Game.is_maybe(c.id):
+		b.add_child(UI.maybe_tag(Vector2(TILE - 46, 4)))
 	b.set_meta("badge", badge)
 	b.set_meta("pic", pic)
 	b.focus_entered.connect(func(): _show(c.id))

@@ -56,6 +56,11 @@ Notepad and fix the path on line 3. You can also open the project in Godot and p
   images. **B won and is the one in the game** (picked 2026-12-21). `A-B Compare.bat` shows before / A / B side by side;
   `Play (A version).bat` and `Play (old models).bat` in `Alternate Plays/` play the game with the others (the old ones are kept as `*_OLD.glb`).
   Page: `design/ab_test/index.html` (Blender scripts in `tools/blender/ab_test/`).
+- **Poly Haven ship textures and true sizes:** the eight main ships (Redline, Byte, Zuzu, Typo and the Sterling family) and the Wasp
+  drones have real sheet metal, leather and rubber detail under their paint (`tools/blender/polyhaven/`, list in `assets/ships3d/POLY_HAVEN.md`).
+  The ships from before are kept as `*_PLAIN.glb`: `Alternate Plays/Play (plain ships).bat`. `scripts/ship_size.gd` holds how big every
+  ship really is so its pilot fits inside; missions still use the old sizes. Pilots marked `"status": "maybe"` in
+  `data/characters.json` are not on the main roster yet and get a small MAYBE tag, but they can still be played.
 - **Mission 1 Earth look test:** the same Earth with more polygons (rounded buildings and cars, leafy tree crowns, boulders,
   a 6x denser terrain) in three textured versions: A made in Blender only, B with OpenAI images, C with Pat's Stratum
   512x pack. `Play (Earth A).bat`, `(Earth B)`, `(Earth C)` in `Alternate Plays/` fly Mission 1 with each; `Play.bat` has the new city instead. The

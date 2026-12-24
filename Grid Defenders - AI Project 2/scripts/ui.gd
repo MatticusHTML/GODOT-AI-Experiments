@@ -91,3 +91,17 @@ class PauseCatcher extends Node:
 		if event.is_action_pressed("pause"):
 			get_viewport().set_input_as_handled()
 			on_pause.call()
+
+
+## A small grey MAYBE tag for the pilots who are not on the main roster yet.
+static func maybe_tag(at: Vector2) -> Label:
+	var l := label("MAYBE", 10, Color(0.86, 0.90, 1.0), true)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var bg := box(Color(0.10, 0.12, 0.20, 0.88), Color(0.7, 0.78, 0.95, 0.45), 1, 3)
+	bg.set_content_margin_all(0)
+	l.add_theme_stylebox_override("normal", bg)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.position = at
+	l.ready.connect(func(): l.size = Vector2(42, 15))      # before it is on screen it still measures itself with the default font
+	return l

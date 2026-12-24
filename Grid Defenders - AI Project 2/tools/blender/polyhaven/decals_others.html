@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf8><style>*{margin:0}body{background:transparent}div{position:absolute;left:0;top:0;width:100vw;height:100vh;display:none;align-items:center;justify-content:center;white-space:nowrap}
+#fp_name{font:italic 700 118px Georgia,serif;color:#c21a68;letter-spacing:.03em}#fp_touch{font:700 60px Bahnschrift,Arial;color:#c21a68;letter-spacing:.06em;flex-direction:column;line-height:1.1}
+#bit_name{font:900 122px Consolas,monospace;color:#15161c;letter-spacing:.06em}#bit_up{flex-direction:column;color:#15161c;font:700 74px Bahnschrift,Arial;line-height:1}#bit_up b{font-size:150px;line-height:.9;letter-spacing:.1em}#bit_code{background:#f1ede0}
+#bit_code i{position:absolute;top:10px;bottom:10px;background:#15161c}</style>
+<div id=fp_name>First Place</div><div id=fp_touch><span>LOOK</span><span>DON'T TOUCH</span></div><div id=bit_name>BITRUNNER</div><div id=bit_up><b>&uarr;&uarr;</b><span>THIS</span><span>SIDE UP</span></div><div id=bit_code></div>
+<script>const s=document.getElementById(location.hash.slice(1));s.style.display='flex';if(s.id=='bit_code')for(let x=16,i=0;x<490;i++){const w=[5,9,5,14,7,11][(i*7+i*i)%6];s.innerHTML+=`<i style="left:${x}px;width:${w}px"></i>`;x+=w+[6,9,5,12][(i*5)%4]}</script>

@@ -25,7 +25,7 @@ random.seed(7)
 # pos (Blender world), tear radii, soot radii, gone = the piece is missing altogether (a wingtip, a fin)
 def H(pos, tear, soot, gone=False): return dict(pos=Vector(pos), tear=tear[S], soot=soot[S] * (1.3 if S == 0 else 1.0), gone=gone)
 SHIPS = {
-    "rhys": dict(hull=["Body"], wear=(0.30, 0.42, 0.60), thick=0.035, flat=True, hits=[
+    "rhys": dict(hull=["Body"], wear=(0.30, 0.42, 0.60), thick=0.035, flat=False, hits=[
         H((-0.95, -1.05, 0.0), (0.13, 0.22, 0.33), (0.40, 0.65, 0.95)),
         H((0.28, -1.75, 0.45), (0.09, 0.17, 0.27), (0.38, 0.60, 0.90)),
         H((-0.32, -0.35, 0.10), (0.0, 0.10, 0.17), (0.18, 0.36, 0.55)),
@@ -34,7 +34,7 @@ SHIPS = {
         H((0.06, 1.9, 0.08), (0.0, 0.0, 0.07), (0.25, 0.50, 0.85)),
         H((0.30, 0.55, 0.05), (0.0, 0.07, 0.12), (0.12, 0.30, 0.42)),
     ]),
-    "pixel": dict(hull=["Body"], wear=(0.28, 0.40, 0.56), thick=0.045, flat=True, hits=[
+    "pixel": dict(hull=["Body"], wear=(0.28, 0.40, 0.56), thick=0.045, flat=False, hits=[
         H((0.42, -0.66, 0.66), (0.14, 0.24, 0.36), (0.42, 0.65, 0.95)),
         H((-0.38, -0.78, -0.28), (0.0, 0.17, 0.27), (0.25, 0.45, 0.70)),
         H((0.52, 0.72, 0.56), (0.0, 0.10, 0.17), (0.20, 0.34, 0.50)),

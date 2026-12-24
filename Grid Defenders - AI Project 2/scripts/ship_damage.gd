@@ -41,8 +41,11 @@ static func attach(ship: Node3D, id: String) -> ShipDamage:
 		if c is Node3D:
 			d.model = c
 			break
+	var look := id                                       # the damaged looks that belong to the model in use (--ab=PLAIN has its own)
+	if ShipBuilder.ab_variant() != "" and ResourceLoader.exists("%s%s_%s_dmg1.glb" % [DIR, id, ShipBuilder.ab_variant()]):
+		look = "%s_%s" % [id, ShipBuilder.ab_variant()]
 	for n in [1, 2, 3]:
-		d.looks[n] = load("%s%s_dmg%d.glb" % [DIR, id, n])
+		d.looks[n] = load("%s%s_dmg%d.glb" % [DIR, look, n])
 	ship.add_child(d)
 	d._remember(d.model)
 	return d

@@ -93,6 +93,8 @@ func _make_tile(c: Dictionary) -> Button:
 	star.position = Vector2(74, 0)
 	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(star)
+	if Game.is_maybe(c.id):
+		b.add_child(UI.maybe_tag(Vector2(5, 5)))
 	b.set_meta("star", star)
 	b.focus_entered.connect(func(): _select(c.id))
 	b.mouse_entered.connect(func(): b.grab_focus())

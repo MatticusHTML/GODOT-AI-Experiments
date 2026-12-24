@@ -57,6 +57,11 @@ func character(id: String) -> Dictionary:
 	return speakers.get(id, {})
 
 
+## True for the pilots who are not on the main roster yet ("status" in data/characters.json).
+func is_maybe(id: String) -> bool:
+	return character(id).get("status", "") == "maybe"
+
+
 func is_enemy(id: String) -> bool:
 	return bool(speakers.get(id, {}).get("enemy", false))
 
