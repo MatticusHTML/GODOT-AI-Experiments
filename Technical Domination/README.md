@@ -6,6 +6,10 @@ First demo, 2026-12-26. One house, 5v5, attack or defend.
 
 ## How to play it
 
+**Quick way (Windows):** double click `Play.bat`. It looks for Godot 4.8 in the usual folders. The first start takes a minute.
+
+**From the editor:**
+
 1. Open Godot 4.8, click **Import** and pick `project.godot` in this folder. The first time takes a minute.
 2. Press **F5**.
 3. Pick ATTACK, DEFEND, or WATCH (AI against AI), and Easy / Normal / Hard.
